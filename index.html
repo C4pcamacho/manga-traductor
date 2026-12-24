@@ -12,9 +12,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&family=Patrick+Hand&family=Permanent+Marker&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-vista="inicio">
+<section id="inicio">
+ <h2>Manga<br>Traductor</h2>
+ <p>¿Qué quieres hacer hoy?</p>
+ <a class="opcion" href="#manual"><b>Editar manualmente</b><span>Borra y escribe la traducción tú mismo</span></a>
+ <a class="opcion" href="#auto"><b>Traducción automática</b><span>Próximamente</span></a>
+</section>
+<section id="auto">
+ <h2>Muy pronto</h2>
+ <p>La traducción automática está en construcción.</p>
+ <a class="opcion" href="#inicio"><b>‹ Volver al inicio</b></a>
+</section>
 <header>
- <h1>Manga Traductor</h1>
+ <a class="btn" id="volver" href="#inicio" aria-label="Volver al inicio">‹</a>
+ <span class="hueco"></span>
  <label class="btn" aria-label="Abrir página"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
  <button id="undo" aria-label="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
  <button id="save">Guardar</button>
@@ -28,16 +40,9 @@
 </main>
 <footer>
  <div class="cab"><b>Herramientas</b><button id="tirador" aria-label="Cerrar herramientas">✕</button></div>
- <nav>
-  <button data-m="move" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Mover</button>
-  <button data-m="erase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l10-10 6 6-9 9H8zM9 10l6 6M11 20h9"/></svg>Borrar</button>
-  <button data-m="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Texto</button>
- </nav>
  <input id="txt" type="text" placeholder="Escribe la traducción…">
  <div class="grupo">
   <label class="fila">Fuente<select id="fuente"><option>Comic Neue</option><option>Bangers</option><option>Patrick Hand</option><option>Permanent Marker</option><option>Nunito</option></select></label>
-  <label class="fila">Tamaño<input id="size" type="range" min="2" max="120" value="30"></label>
-  <label class="fila">Color del texto<input id="color" type="color" value="#000000"></label>
   <div class="fila"><label><input id="borde" type="checkbox"> Contorno</label><input id="cborde" type="color" value="#ffffff" aria-label="Color del contorno"></div>
  </div>
  <div class="grupo fila">Zoom
@@ -45,7 +50,16 @@
  </div>
 </footer>
 <div id="velo"></div>
-<button id="abrir">☰ Herramientas</button>
+<div id="dock">
+ <div id="talla" hidden><input id="size" type="range" min="2" max="120" value="30" aria-label="Tamaño"><output id="nsize">30</output></div>
+ <div class="pastilla">
+  <button data-m="move" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Mover</button>
+  <button data-m="erase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l10-10 6 6-9 9H8zM9 10l6 6M11 20h9"/></svg>Borrar</button>
+  <button data-m="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Texto</button>
+  <input id="color" type="color" value="#000000" aria-label="Color del texto">
+  <button id="abrir">⋯<span>Ajustes</span></button>
+ </div>
+</div>
 <div id="lupa" hidden><canvas width="260" height="260"></canvas></div>
 <div id="puntero" hidden></div>
 <script src="app.js"></script>

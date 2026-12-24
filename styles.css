@@ -37,7 +37,6 @@ main canvas{margin:auto;flex-shrink:0}
 #vacio{margin:auto}
 /* panel lateral de herramientas */
 #velo{position:fixed;inset:0;z-index:14;background:#0008;opacity:0;pointer-events:none;transition:opacity .28s}
-#abrir{position:fixed;z-index:13;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));flex-direction:row;gap:8px;font-size:14px;padding:10px 16px;border-radius:30px;background:var(--yellow);border-color:#000;color:var(--ink);box-shadow:3px 3px 0 var(--red)}
 
 /* ---- Panel de herramientas ---- */
 footer{position:fixed;z-index:15;left:8px;top:calc(8px + env(safe-area-inset-top));max-height:calc(100dvh - 16px);width:min(76vw,272px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:18px;font-size:13px;font-weight:800;transform:translateX(-110%);visibility:hidden;transition:transform .25s ease,visibility .25s}
@@ -64,3 +63,28 @@ input[type=color]::-webkit-color-swatch{border:0}
 .grupo.fila{padding:4px 10px}
 .grupo span{display:flex;gap:6px}
 footer input[type=checkbox]{width:16px;height:16px;vertical-align:-3px;accent-color:var(--red)}
+
+/* ---- Vistas: cada una muestra solo lo suyo ---- */
+body:not([data-vista=manual]) :is(header,main,footer,#velo,#dock,#lupa,#puntero){display:none!important}
+body:not([data-vista=inicio]) #inicio,body:not([data-vista=auto]) #auto{display:none}
+#inicio,#auto{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(#2b2d42 1.5px,transparent 1.6px) 0 0/14px 14px;animation:puntos 3s linear infinite}
+h2{margin:0;font:400 54px/1 "Bangers",Impact,sans-serif;letter-spacing:2px;text-shadow:4px 4px 0 var(--red)}
+.opcion{display:flex;flex-direction:column;gap:4px;width:100%;max-width:330px;padding:16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);color:var(--txt);text-decoration:none;text-align:left}
+.opcion b{font-size:17px;color:var(--yellow)}
+.opcion span{font-size:13px;opacity:.75}
+/* ---- Editor ---- */
+header{border-bottom:0;background:var(--ink)}
+.hueco{flex:1}
+#volver{font-size:26px;text-decoration:none;border-radius:50%}
+header :is(.btn,#undo){border-radius:50%}
+main{padding-bottom:132px}
+#dock{position:fixed;z-index:10;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:420px;margin:auto;display:flex;flex-direction:column;gap:8px}
+#talla{display:flex;align-items:center;gap:10px;padding:4px 12px;border-radius:30px;background:#191a27d9}
+#talla input{flex:1;width:auto}
+#nsize{min-width:40px;text-align:center;font-size:12px;font-weight:800}
+.pastilla{display:flex;align-items:center;justify-content:space-around;padding:6px;border-radius:36px;background:#191a27f2;border:1px solid var(--line)}
+.pastilla button{border:0;background:none;border-radius:26px;min-width:56px;min-height:48px;font-size:10px}
+.pastilla button.on{background:var(--red)}
+.pastilla input[type=color]{width:34px;height:34px;border-color:#fff}
+#abrir{font-size:18px;line-height:1}
+#abrir span{font-size:10px}

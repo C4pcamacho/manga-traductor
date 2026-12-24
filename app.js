@@ -23,7 +23,7 @@ function draw(showSel=true){
 function fit(){
   const m=document.querySelector('main');m.classList.add('conimg');
   // con zoom 1 la página entra completa en la pantalla
-  const k=Math.min((m.clientWidth-16)/c.width,(m.clientHeight-16)/c.height);
+  const k=Math.min((m.clientWidth-16)/c.width,(m.clientHeight-140)/c.height);
   c.style.width=c.width*k*zoom+'px';
   c.style.imageRendering=k*zoom>2?'pixelated':'auto';
 }
@@ -241,3 +241,18 @@ const cargar=()=>document.fonts.load(`bold 30px "${$('fuente').value}"`).finally
 $('fuente').onchange=()=>{edit('f',$('fuente').value);cargar()};
 $('borde').onchange=$('cborde').oninput=()=>edit('o',borde());
 cargar();
+
+// ---- Vistas (una sola página, cambia según el #) ----
+function vista(){
+  const v=location.hash.slice(1);
+  document.body.dataset.vista=['manual','auto'].includes(v)?v:'inicio';
+  panel.classList.remove('abierta');lupa.hidden=punt.hidden=true;
+  if(v==='manual'&&c.width)fit();
+}
+addEventListener('hashchange',vista);
+vista();
+document.querySelectorAll('[data-m]').forEach(o=>o.addEventListener('click',()=>{
+  $('talla').hidden=o.dataset.m==='move';
+  if(o.dataset.m==='text')abrir(true);
+}));
+$('size').addEventListener('input',()=>$('nsize').value=$('size').value);
