@@ -1,64 +1,84 @@
 <div align="center">
 
-<img src="icon-192.png" alt="Logo de Manga Traductor" width="120">
+<img src="portada.svg" alt="Manga Traductor" width="100%">
 
-# Manga Traductor
+<a href="https://c4pcamacho.github.io/manga-traductor/"><img src="boton.svg" alt="Editar en línea" width="100%"></a>
 
-**Limpia y traduce mangas, manhwas y manhuas desde tu celular.**
-
-[![Abrir la app](https://img.shields.io/badge/▶_Abrir_la_app-ffd23f?style=for-the-badge)](https://c4pcamacho.github.io/manga-traductor/)
-
-![Licencia](https://img.shields.io/badge/licencia-GPL--3.0-1d2b53)
-![Plataforma](https://img.shields.io/badge/plataforma-Android_|_Web-1d2b53)
-![Estado](https://img.shields.io/badge/estado-primera_versión-e5383b)
+![Gratis](https://img.shields.io/badge/100%25-gratis-ffd23f?style=for-the-badge)
+![Open source](https://img.shields.io/badge/open-source-ff4d5a?style=for-the-badge)
+![Sin cuentas](https://img.shields.io/badge/sin-cuentas-3457d5?style=for-the-badge)
 
 </div>
 
----
+> [!NOTE]
+> Tus imágenes se editan **en tu propio celular**. No se suben a ningún servidor.
 
-## ✨ ¿Qué puedes hacer?
+<img src="s-funciones.svg" alt="Herramientas" width="100%">
 
-| | Función | Para qué sirve |
+| Herramienta | Qué haces | Úsala cuando... |
 |:-:|---|---|
-| 📂 | **Abrir página** | Carga una imagen desde tu galería |
-| 🧽 | **Borrar** | Tapa el texto original con el color del globo |
-| ✍️ | **Texto** | Escribe tu traducción y arrástrala a su lugar |
-| 🔍 | **Zoom** | Acerca para trabajar los detalles |
-| ↩️ | **Deshacer** | Corrige tus últimos cambios |
-| 💾 | **Guardar** | Descarga la página terminada en PNG |
+| ✋ **Mover** | Arrastras la página | quieres cambiar de zona |
+| 🧽 **Borrar** | Pintas con el dedo o lápiz | hay letras pequeñas |
+| ⬛ **Área** | Arrastras un rectángulo y se rellena | hay un bloque grande |
+| ✍️ **Texto** | Escribes la traducción | el globo ya está limpio |
+| 🎨 **Color** | Eliges color (o **Auto**) | el fondo no es blanco |
+| ↩️ ↪️ | Deshaces o rehaces | te equivocaste |
+| 💾 **Guardar** | Descargas un PNG | terminaste la página |
 
-## 🚀 Cómo usarla
+<details>
+<summary><b>🔤 Ver fuentes y detalles del texto</b></summary>
 
-1. Abre la app y toca **Abrir página**.
-2. Elige **Borrar** y empieza el trazo sobre el fondo del globo.
-3. Elige **Texto**, escribe la traducción y toca la imagen.
-4. Toca **Guardar**.
+- **Fuentes:** Comic Neue, Bangers, Patrick Hand, Permanent Marker y Nunito.
+- **Contorno:** hace legible el texto sobre dibujos.
+- **Salto de línea:** escribe `/`, por ejemplo `¿Qué haces / aquí?`
 
-> 💡 Usa `/` para saltar de línea. Ejemplo: `¿Qué haces / aquí?`
+</details>
 
-## 🗺️ Próximos pasos
+<details>
+<summary><b>🔍 Lupa y puntero</b></summary>
 
-- [x] Borrado manual y texto editable
-- [x] Más fuentes estilo cómic y contorno de texto
-- [ ] Detección automática de globos
-- [ ] Lectura del texto original (japonés, coreano y chino)
-- [ ] Reconstrucción del dibujo detrás de las letras
-- [ ] APK para Android
+Al tocar con Borrar o Texto aparece una **gota con zoom** encima de tu dedo, para ver exactamente dónde estás tocando.
 
-## 🤝 Colabora
+</details>
 
-¿Tienes una idea o encontraste un error? Abre un [issue](https://github.com/C4pcamacho/manga-traductor/issues) o envía un pull request.
+<img src="s-gestos.svg" alt="Gestos con los dedos" width="100%">
 
-## ⚖️ Uso responsable
+| Gesto | Sin texto seleccionado | Con texto seleccionado |
+|:-:|---|---|
+| 🤏 Juntar o separar dos dedos | Zoom a la página | Cambia el tamaño del texto |
+| 🔄 Girar dos dedos | No hace nada | Gira el texto |
+| 👆 Arrastrar un texto | Lo selecciona y lo mueve | Lo mueve |
+| 👉 Tocar fuera | Con Texto, crea uno nuevo | Quita la selección |
 
-Usa páginas propias o con permiso, y apoya a los autores comprando sus obras oficiales.
+<img src="s-uso.svg" alt="Cómo se usa" width="100%">
 
-## 📄 Licencia
+> **1️⃣ Entra** → toca **Editar manualmente** y luego **Abrir página**.
 
-Distribuido bajo la [GPL-3.0](LICENSE).
+> **2️⃣ Limpia** → usa **Área** o **Borrar** sobre el texto original.
+
+> **3️⃣ Traduce** → toca **Texto**, escribe, cierra el panel y toca el globo.
+
+> **4️⃣ Guarda** → toca **Guardar** y ¡listo! 🎉
+
+> [!TIP]
+> Si **Auto** toma un color equivocado, deshaz y empieza el trazo sobre una parte limpia.
+
+<img src="s-futuro.svg" alt="Próximos pasos" width="100%">
+
+- [x] Edición manual, gestos, lupa y fuentes
+- [ ] 🤖 Traducción automática
+- [ ] 💬 Detección de globos
+- [ ] 🖌️ Reconstrucción del dibujo
+- [ ] 📱 APK para Android
+
+---
 
 <div align="center">
 
-Hecho por [**C4pcamacho**](https://github.com/C4pcamacho) · ⭐ Deja una estrella si te sirve
+**¿Una idea o un error?** [Cuéntalo aquí](https://github.com/C4pcamacho/manga-traductor/issues) 💬
+
+_Usa páginas propias o con permiso y apoya a los autores._
+
+[GPL-3.0](LICENSE) · [Seguridad](SECURITY.md) · Hecho por [**C4pcamacho**](https://github.com/C4pcamacho) ⭐
 
 </div>
