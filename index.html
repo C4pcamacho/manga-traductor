@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manga Traductor</title>
@@ -10,63 +10,7 @@
 <meta name="theme-color" content="#191a27">
 <meta name="color-scheme" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&family=Patrick+Hand&family=Permanent+Marker&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--ink:#0f0f17;--panel:#191a27;--line:#32344a;--txt:#f6f4ee;--yellow:#ffd23f;--red:#ff4d5a}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-body{margin:0;font-family:"Nunito",system-ui,sans-serif;background:var(--ink);color:var(--txt);height:100vh;height:100dvh;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--panel);border-bottom:3px solid var(--yellow)}
-h1{margin:0 auto 0 0;font:400 25px/1 "Bangers",Impact,sans-serif;letter-spacing:1px;text-shadow:2px 2px 0 var(--red);white-space:nowrap}
-button,.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:var(--ink);color:var(--txt);font:800 11px "Nunito",system-ui,sans-serif}
-button:active,.btn:active{transform:scale(.94)}
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#save{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
-main{flex:1;overflow:auto;padding:8px;background:radial-gradient(#2b2d42 1.5px,transparent 1.6px) 0 0/14px 14px}
-canvas{display:block;margin:auto;background:#fff;box-shadow:0 8px 30px #000a}
-#vacio{display:flex;flex-direction:column;align-items:center;gap:30px;margin:14vh 16px 0;text-align:center}
-.globo{position:relative;background:#fff;color:var(--ink);border:4px solid #000;border-radius:50%;padding:34px 30px;font:400 28px/1.15 "Bangers",Impact,sans-serif;letter-spacing:1px;box-shadow:7px 7px 0 var(--red)}
-.globo::after{content:"";position:absolute;left:24%;bottom:-24px;border:13px solid transparent;border-top:18px solid #fff;border-bottom:0}
-#vacio .btn{flex-direction:row;font-size:17px;padding:14px 24px;background:var(--yellow);color:var(--ink);border:3px solid #000;box-shadow:4px 4px 0 var(--red)}
-footer{background:var(--panel);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
-input[type=text]{width:100%;padding:12px 14px;font:16px "Nunito",system-ui,sans-serif;border:2px solid var(--line);border-radius:12px;background:var(--ink);color:var(--txt)}
-input[type=text]:focus{outline:0;border-color:var(--yellow)}
-.fila{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800}
-input[type=range]{flex:1;accent-color:var(--yellow)}
-input[type=color]{width:40px;height:32px;border:0;padding:0;background:none}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-button.on{background:var(--red);border-color:var(--red);color:#fff}
-/* fondo animado */
-main{animation:puntos 3s linear infinite}
-@keyframes puntos{to{background-position:28px 28px}}
-#vacio{position:relative;isolation:isolate}
-#vacio::before{content:"";position:absolute;z-index:-1;top:-90px;left:50%;width:420px;height:420px;margin-left:-210px;border-radius:50%;background:repeating-conic-gradient(#ffd23f26 0 4deg,transparent 4deg 15deg);-webkit-mask:radial-gradient(transparent 25%,#000 45%,transparent 70%);mask:radial-gradient(transparent 25%,#000 45%,transparent 70%);animation:girar 40s linear infinite}
-@keyframes girar{to{transform:rotate(360deg)}}
-.globo{animation:flotar 3s ease-in-out infinite}
-@keyframes flotar{50%{transform:translateY(-10px) rotate(-2deg)}}
-main{overflow-x:auto;overflow-y:auto}
-@media (prefers-reduced-motion:reduce){main,.globo,#vacio::before{animation:none}}
-/* lupa, puntero y barra plegable */
-#lupa{position:fixed;width:130px;height:130px;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);border:4px solid var(--yellow);background:#fff;overflow:hidden;pointer-events:none;z-index:20;box-shadow:0 6px 20px #000a}
-#lupa canvas{width:130px;height:130px;margin:-4px;transform:rotate(45deg) scale(1.02);box-shadow:none}
-#puntero{position:fixed;left:0;top:0;border:2px solid #fff;outline:2px solid var(--red);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:19}
-#puntero::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:var(--red);border-radius:50%}
-main.conimg,main.conimg canvas{touch-action:none!important}
-/* imagen centrada */
-main{display:flex;flex-direction:column}
-main canvas{margin:auto;flex-shrink:0}
-#vacio{margin:auto}
-/* panel lateral de herramientas */
-footer{position:fixed;z-index:15;top:0;bottom:0;left:0;width:min(84vw,330px);overflow-y:auto;gap:14px;border-radius:0 22px 22px 0;border:0;padding-top:calc(12px + env(safe-area-inset-top));transform:translateX(-105%);visibility:hidden;transition:transform .28s ease,visibility .28s}
-footer.abierta{transform:none;visibility:visible;box-shadow:12px 0 40px #000a}
-footer nav{grid-template-columns:1fr}
-footer nav button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:12px 16px}
-footer .fila{flex-wrap:wrap}
-#tirador{flex-direction:row;align-self:flex-end;font-size:13px}
-#velo{position:fixed;inset:0;z-index:14;background:#0008;opacity:0;pointer-events:none;transition:opacity .28s}
-footer.abierta~#velo{opacity:1;pointer-events:auto}
-#abrir{position:fixed;z-index:13;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));flex-direction:row;gap:8px;font-size:14px;padding:10px 16px;border-radius:30px;background:var(--yellow);border-color:#000;color:var(--ink);box-shadow:3px 3px 0 var(--red)}
-select{flex:1;padding:10px;font-size:15px;border-radius:12px;border:2px solid var(--line);background:var(--ink);color:var(--txt)}
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header>
