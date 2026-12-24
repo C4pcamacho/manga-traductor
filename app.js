@@ -133,12 +133,6 @@ c.addEventListener('pointerup',soltar);
 c.addEventListener('pointercancel',soltar);
 c.addEventListener('pointerleave',()=>{if(!down){punt.hidden=true;lupa.hidden=true}});
 
-// ---- Barra plegable ----
-$('tirador').onclick=()=>{
-  const oculta=document.querySelector('footer').classList.toggle('oculta');
-  $('tirador').setAttribute('aria-expanded',!oculta);
-  if(c.width)fit();
-};
 addEventListener('resize',()=>{if(c.width)fit()});
 
 // ---- Gestos: un dedo mueve (modo Mover), dos dedos hacen zoom ----
@@ -175,3 +169,26 @@ const levantar=e=>{dedos.delete(e.pointerId);if(!dedos.size)gesto=false};
 addEventListener('pointerup',levantar,true);
 addEventListener('pointercancel',levantar,true);
 document.querySelector('footer').addEventListener('transitionend',()=>{if(c.width)fit()});
+
+// ---- Panel lateral ----
+const panel=document.querySelector('footer');
+const abrir=v=>panel.classList.toggle('abierta',v);
+$('abrir').onclick=()=>abrir(true);
+$('tirador').onclick=$('velo').onclick=()=>abrir(false);
+// al elegir una herramienta manual, el panel se esconde
+document.querySelectorAll('[data-m]').forEach(o=>o.addEventListener('click',()=>abrir(false)));
+// deslizar: a la derecha desde el borde izquierdo abre, a la izquierda cierra
+let ini=null;
+addEventListener('touchstart',e=>{
+  const t=e.touches[0];
+  ini=e.touches.length===1&&e.target.type!=='range'?{x:t.clientX,y:t.clientY}:null;
+},{passive:true});
+addEventListener('touchend',e=>{
+  if(!ini)return;
+  const t=e.changedTouches[0],dx=t.clientX-ini.x,dy=Math.abs(t.clientY-ini.y);
+  if(Math.abs(dx)>70&&dy<50){
+    if(dx<0)abrir(false);
+    else if(ini.x<60)abrir(true);
+  }
+  ini=null;
+},{passive:true});
