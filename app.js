@@ -27,7 +27,11 @@ function fit(){
   c.style.width=c.width*k*zoom+'px';
   c.style.imageRendering=k*zoom>2?'pixelated':'auto';
 }
+let rehacer=[];
+const estado=()=>{const k=document.createElement('canvas');k.width=base.width;k.height=base.height;k.getContext('2d').drawImage(base,0,0);return{k,texts:texts.map(t=>({...t}))}};
+function volver(de,a){const s=de.pop();if(!s)return;a.push(estado());b.drawImage(s.k,0,0);texts=s.texts;sel=null;draw()}
 function snapshot(){
+  rehacer=[];
   const k=document.createElement('canvas');k.width=base.width;k.height=base.height;
   k.getContext('2d').drawImage(base,0,0);
   hist.push({k,texts:texts.map(t=>({...t}))});
@@ -43,7 +47,7 @@ $('file').onchange=e=>{
   img.onload=()=>{
     if(img.width*img.height>40e6){URL.revokeObjectURL(img.src);return alert('La imagen es demasiado grande. Divídela en partes.')}
     base.width=c.width=img.width;base.height=c.height=img.height;
-    b.drawImage(img,0,0);texts=[];hist=[];sel=null;zoom=1;
+    b.drawImage(img,0,0);texts=[];hist=[];rehacer=[];sel=null;zoom=1;
     name=f.name.replace(/\.\w+$/,'');$('vacio').hidden=true;
     fit();draw();URL.revokeObjectURL(img.src);
   };
@@ -63,10 +67,8 @@ function stroke(p){
 }
 $('zin').onclick=()=>{zoom=Math.min(40,zoom*1.4);fit()};
 $('zout').onclick=()=>{zoom=Math.max(.5,zoom/1.4);fit()};
-$('undo').onclick=()=>{
-  const h=hist.pop();if(!h)return;
-  b.drawImage(h.k,0,0);texts=h.texts;sel=null;draw();
-};
+$('undo').onclick=()=>volver(hist,rehacer);
+$('redo').onclick=()=>volver(rehacer,hist);
 $('save').onclick=()=>{
   if(!c.width)return alert('Primero abre una página.');
   draw(false);
@@ -79,7 +81,15 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 
 addEventListener('resize',()=>{if(c.width)fit()});
 // ---- Borrar y texto ----
-let toque=null,arrastre=null;
+let toque=null,arrastre=null,caja=null,colorAuto=true;
+function relleno(p){
+  if(!colorAuto)return $('color').value;
+  const d=b.getImageData(p.x|0,p.y|0,1,1).data;
+  return `rgb(${d[0]},${d[1]},${d[2]})`;
+}
+function auto(v){colorAuto=v;$('cauto').classList.toggle('on',v);$('cauto').setAttribute('aria-pressed',v)}
+$('cauto').onclick=()=>auto(!colorAuto);
+$('color').addEventListener('input',()=>{if(mode==='erase'||mode==='area')auto(false)});
 function textoEn(p){
   return [...texts].reverse().find(t=>{
     const dx=p.x-t.x,dy=p.y-t.y,a=-(t.r||0),m=12*p.k;
@@ -100,9 +110,9 @@ c.onpointerdown=e=>{
   c.setPointerCapture(e.pointerId);
   if(mode==='erase'){
     snapshot();down=true;
-    const d=b.getImageData(p.x|0,p.y|0,1,1).data;
-    b.strokeStyle=`rgb(${d[0]},${d[1]},${d[2]})`;stroke(p);return;
+    b.strokeStyle=relleno(p);stroke(p);return;
   }
+  if(mode==='area'){down=true;caja={x:p.x,y:p.y,w:0,h:0,c:relleno(p)};return}
   const hit=textoEn(p),inicio={x:e.clientX,y:e.clientY};
   if(hit){seleccionar(hit);down=true;arrastre={...inicio,movido:false}}
   else toque=inicio;
@@ -110,6 +120,11 @@ c.onpointerdown=e=>{
 c.onpointermove=e=>{
   if(!down)return;const p=pos(e);
   if(mode==='erase')return stroke(p);
+  if(caja){
+    caja.w=p.x-caja.x;caja.h=p.y-caja.y;draw();
+    x.save();x.strokeStyle='#ff4d5a';x.lineWidth=2*p.k;x.setLineDash([8*p.k,6*p.k]);
+    x.strokeRect(caja.x,caja.y,caja.w,caja.h);x.restore();return;
+  }
   if(!arrastre||!sel)return;
   if(!arrastre.movido){
     if(Math.hypot(e.clientX-arrastre.x,e.clientY-arrastre.y)<6)return;
@@ -118,6 +133,10 @@ c.onpointermove=e=>{
   sel.x+=p.x-last.x;sel.y+=p.y-last.y;last=p;draw();
 };
 c.onpointerup=e=>{
+  if(caja){
+    if(Math.abs(caja.w)>2&&Math.abs(caja.h)>2){snapshot();b.fillStyle=caja.c;b.fillRect(caja.x,caja.y,caja.w,caja.h)}
+    caja=null;down=false;draw();return;
+  }
   // un toque fuera quita la selección; sin selección, crea el texto
   if(toque&&Math.hypot(e.clientX-toque.x,e.clientY-toque.y)<10){
     if(sel)seleccionar(null);
@@ -129,7 +148,7 @@ c.onpointerup=e=>{
   }
   down=false;toque=arrastre=null;
 };
-c.onpointercancel=()=>{down=false;toque=arrastre=null};
+c.onpointercancel=()=>{caja=null;draw();down=false;toque=arrastre=null};
 function edit(k,v){if(sel){sel[k]=v;draw()}}
 $('txt').oninput=e=>edit('v',e.target.value);
 $('color').oninput=e=>edit('c',e.target.value);
@@ -179,9 +198,9 @@ area.addEventListener('pointerdown',e=>{
   // el primer dedo pudo haber pintado: se deshace
   if(!gesto){
     if(sel)snapshot();
-    else if(hist[hist.length-1]!==previo)$('undo').click();
+    else if(hist[hist.length-1]!==previo){$('undo').click();rehacer.pop()}
   }
-  toque=arrastre=null;
+  toque=arrastre=null;if(caja){caja=null;draw()}
   gesto=true;down=false;lupa.hidden=punt.hidden=true;
   antes=centro();
 },true);

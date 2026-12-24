@@ -29,6 +29,7 @@
  <span class="hueco"></span>
  <label class="btn" aria-label="Abrir página"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
  <button id="undo" aria-label="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
+ <button id="redo" aria-label="Rehacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button>
  <button id="save">Guardar</button>
 </header>
 <main>
@@ -51,10 +52,11 @@
 </footer>
 <div id="velo"></div>
 <div id="dock">
- <div id="talla" hidden><input id="size" type="range" min="2" max="120" value="30" aria-label="Tamaño"><output id="nsize">30</output></div>
+ <div id="talla" hidden><button id="cauto" class="on" aria-pressed="true">Auto</button><input id="size" type="range" min="2" max="200" value="30" aria-label="Tamaño"><output id="nsize">30</output></div>
  <div class="pastilla">
   <button data-m="move" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Mover</button>
   <button data-m="erase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l10-10 6 6-9 9H8zM9 10l6 6M11 20h9"/></svg>Borrar</button>
+  <button data-m="area"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg>Área</button>
   <button data-m="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Texto</button>
   <input id="color" type="color" value="#000000" aria-label="Color del texto">
   <button id="abrir">⋯<span>Ajustes</span></button>
