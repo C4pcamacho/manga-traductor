@@ -15,15 +15,15 @@
 
 <img src="s-funciones.svg" alt="Herramientas" width="100%">
 
-| Herramienta | Qué haces | Úsala cuando... |
-|:-:|---|---|
-| ✋ **Mover** | Arrastras la página | quieres cambiar de zona |
-| 🧽 **Borrar** | Pintas con el dedo o lápiz | hay letras pequeñas |
-| ⬛ **Área** | Arrastras un rectángulo y se rellena | hay un bloque grande |
-| ✍️ **Texto** | Escribes la traducción | el globo ya está limpio |
-| 🎨 **Color** | Eliges color (o **Auto**) | el fondo no es blanco |
-| ↩️ ↪️ | Deshaces o rehaces | te equivocaste |
-| 💾 **Guardar** | Descargas un PNG | terminaste la página |
+| Herramienta | Para qué |
+|:-:|---|
+| ✋ **Mover** | Desplazarte por la página |
+| 🧽 **Borrar** | Quitar letras pequeñas |
+| ⬛ **Área** | Tapar bloques grandes |
+| ✍️ **Texto** | Escribir la traducción |
+| 🎨 **Color** | Elegir color o dejar **Auto** |
+| ↩️ ↪️ | Deshacer y rehacer |
+| 💾 **Guardar** | Descargar en PNG |
 
 <details>
 <summary><b>🔤 Ver fuentes y detalles del texto</b></summary>
@@ -43,12 +43,13 @@ Al tocar con Borrar o Texto aparece una **gota con zoom** encima de tu dedo, par
 
 <img src="s-gestos.svg" alt="Gestos con los dedos" width="100%">
 
-| Gesto | Sin texto seleccionado | Con texto seleccionado |
-|:-:|---|---|
-| 🤏 Juntar o separar dos dedos | Zoom a la página | Cambia el tamaño del texto |
-| 🔄 Girar dos dedos | No hace nada | Gira el texto |
-| 👆 Arrastrar un texto | Lo selecciona y lo mueve | Lo mueve |
-| 👉 Tocar fuera | Con Texto, crea uno nuevo | Quita la selección |
+| Gesto | Qué hace |
+|:-:|---|
+| 🤏 Dos dedos | **Zoom** a la página |
+| 🤏 Dos dedos con texto elegido | **Cambia su tamaño** |
+| 🔄 Girar con texto elegido | **Gira** el texto |
+| 👆 Arrastrar un texto | **Lo mueve** |
+| 👉 Tocar fuera | **Quita** la selección |
 
 <img src="s-uso.svg" alt="Cómo se usa" width="100%">
 
