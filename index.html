@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manga Traductor</title>
 <link rel="manifest" href="manifest.json">
@@ -33,12 +35,22 @@ input[type=range]{flex:1;accent-color:var(--yellow)}
 input[type=color]{width:40px;height:32px;border:0;padding:0;background:none}
 nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 button.on{background:var(--red);border-color:var(--red);color:#fff}
+/* fondo animado */
+main{animation:puntos 3s linear infinite}
+@keyframes puntos{to{background-position:28px 28px}}
+#vacio{position:relative;isolation:isolate}
+#vacio::before{content:"";position:absolute;z-index:-1;top:-90px;left:50%;width:420px;height:420px;margin-left:-210px;border-radius:50%;background:repeating-conic-gradient(#ffd23f26 0 4deg,transparent 4deg 15deg);-webkit-mask:radial-gradient(transparent 25%,#000 45%,transparent 70%);mask:radial-gradient(transparent 25%,#000 45%,transparent 70%);animation:girar 40s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+.globo{animation:flotar 3s ease-in-out infinite}
+@keyframes flotar{50%{transform:translateY(-10px) rotate(-2deg)}}
+main{overflow-x:auto;overflow-y:auto}
+@media (prefers-reduced-motion:reduce){main,.globo,#vacio::before{animation:none}}
 </style>
 </head>
 <body>
 <header>
  <h1>Manga Traductor</h1>
- <label class="btn" aria-label="Abrir página"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg><input id="file" type="file" accept="image/*" hidden></label>
+ <label class="btn" aria-label="Abrir página"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
  <button id="undo" aria-label="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
  <button id="save">Guardar</button>
 </header>
@@ -63,96 +75,6 @@ button.on{background:var(--red);border-color:var(--red);color:#fff}
   <button id="zin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6M11 8v6"/></svg>Acercar</button>
  </nav>
 </footer>
-<script>
-const $=id=>document.getElementById(id);
-const c=$('c'),x=c.getContext('2d');
-const base=document.createElement('canvas'),b=base.getContext('2d',{willReadFrequently:true});
-let mode='move',zoom=1,texts=[],hist=[],sel=null,down=false,last,name='pagina';
-
-function draw(showSel=true){
-  x.drawImage(base,0,0);
-  for(const t of texts){
-    x.font=`bold ${t.s}px "Comic Neue","Comic Sans MS",sans-serif`;
-    x.textAlign='center';x.textBaseline='middle';x.fillStyle=t.c;
-    const lines=t.v.split('/'),h=t.s*1.15;
-    lines.forEach((l,i)=>x.fillText(l.trim(),t.x,t.y+(i-(lines.length-1)/2)*h));
-    t.w=Math.max(...lines.map(l=>x.measureText(l.trim()).width));t.h=lines.length*h;
-    if(showSel&&t===sel){x.strokeStyle='#e5383b';x.lineWidth=2;x.strokeRect(t.x-t.w/2,t.y-t.h/2,t.w,t.h)}
-  }
-}
-function fit(){c.style.width=(document.querySelector('main').clientWidth-16)*zoom+'px'}
-function snapshot(){
-  const k=document.createElement('canvas');k.width=base.width;k.height=base.height;
-  k.getContext('2d').drawImage(base,0,0);
-  hist.push({k,texts:texts.map(t=>({...t}))});
-  if(hist.length>8)hist.shift();
-}
-$('file').onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
-  const img=new Image();
-  img.onload=()=>{
-    base.width=c.width=img.width;base.height=c.height=img.height;
-    b.drawImage(img,0,0);texts=[];hist=[];sel=null;zoom=1;
-    name=f.name.replace(/\.\w+$/,'');$('vacio').hidden=true;
-    fit();draw();URL.revokeObjectURL(img.src);
-  };
-  img.onerror=()=>alert('No se pudo abrir la imagen. Prueba con JPG o PNG.');
-  img.src=URL.createObjectURL(f);
-};
-document.querySelectorAll('[data-m]').forEach(btn=>btn.onclick=()=>{
-  mode=btn.dataset.m;sel=null;
-  document.querySelectorAll('[data-m]').forEach(o=>o.classList.toggle('on',o===btn));
-  c.style.touchAction=mode==='move'?'auto':'none';
-  if(c.width)draw();
-});
-const pos=e=>{const r=c.getBoundingClientRect(),k=c.width/r.width;return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k,k}};
-function stroke(p){
-  b.lineWidth=+$('size').value*p.k;b.lineCap='round';
-  b.beginPath();b.moveTo(last.x,last.y);b.lineTo(p.x+.1,p.y);b.stroke();last=p;draw();
-}
-c.onpointerdown=e=>{
-  if(mode==='move')return;
-  const p=pos(e);down=true;last=p;c.setPointerCapture(e.pointerId);
-  if(mode==='erase'){
-    snapshot();
-    // toma el color del punto donde empieza el trazo
-    const d=b.getImageData(p.x|0,p.y|0,1,1).data;
-    b.strokeStyle=`rgb(${d[0]},${d[1]},${d[2]})`;stroke(p);return;
-  }
-  const hit=[...texts].reverse().find(t=>Math.abs(p.x-t.x)<t.w/2&&Math.abs(p.y-t.y)<t.h/2);
-  if(hit){snapshot();sel=texts[texts.indexOf(hit)];$('txt').value=sel.v;$('color').value=sel.c}
-  else if($('txt').value.trim()){
-    snapshot();
-    sel={v:$('txt').value,x:p.x,y:p.y,s:+$('size').value*p.k,c:$('color').value};
-    texts.push(sel);
-  }else{down=false;$('txt').focus();return}
-  draw();
-};
-c.onpointermove=e=>{
-  if(!down)return;const p=pos(e);
-  if(mode==='erase')stroke(p);
-  else if(sel){sel.x+=p.x-last.x;sel.y+=p.y-last.y;last=p;draw()}
-};
-c.onpointerup=c.onpointercancel=()=>down=false;
-function edit(k,v){if(sel){sel[k]=v;draw()}}
-$('txt').oninput=e=>edit('v',e.target.value);
-$('color').oninput=e=>edit('c',e.target.value);
-$('size').oninput=e=>{if(sel&&mode==='text')edit('s',e.target.value*c.width/c.getBoundingClientRect().width)};
-$('zin').onclick=()=>{zoom=Math.min(5,zoom*1.3);fit()};
-$('zout').onclick=()=>{zoom=Math.max(.5,zoom/1.3);fit()};
-$('undo').onclick=()=>{
-  const h=hist.pop();if(!h)return;
-  b.drawImage(h.k,0,0);texts=h.texts;sel=null;draw();
-};
-$('save').onclick=()=>{
-  if(!c.width)return alert('Primero abre una página.');
-  draw(false);
-  c.toBlob(bl=>{
-    const a=document.createElement('a');a.href=URL.createObjectURL(bl);
-    a.download=name+'-traducida.png';a.click();draw();
-  });
-};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-</script>
+<script src="app.js"></script>
 </body>
 </html>
