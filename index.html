@@ -45,6 +45,27 @@ main{animation:puntos 3s linear infinite}
 @keyframes flotar{50%{transform:translateY(-10px) rotate(-2deg)}}
 main{overflow-x:auto;overflow-y:auto}
 @media (prefers-reduced-motion:reduce){main,.globo,#vacio::before{animation:none}}
+/* lupa, puntero y barra plegable */
+#lupa{position:fixed;width:130px;height:130px;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);border:4px solid var(--yellow);background:#fff;overflow:hidden;pointer-events:none;z-index:20;box-shadow:0 6px 20px #000a}
+#lupa canvas{width:130px;height:130px;margin:-4px;transform:rotate(45deg) scale(1.02);box-shadow:none}
+#puntero{position:fixed;left:0;top:0;border:2px solid #fff;outline:2px solid var(--red);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:19}
+#puntero::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:var(--red);border-radius:50%}
+footer{gap:0;padding-top:0}
+#tirador{width:100%;min-height:34px;flex-direction:row;gap:8px;border:0;background:none;font-size:12px}
+#tirador::before{content:"▼"}
+footer.oculta #tirador::before{content:"▲"}
+.caja{display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s}
+.cont{overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:10px}
+footer.oculta .caja{grid-template-rows:0fr;visibility:hidden}
+@media (orientation:landscape) and (max-height:600px){
+ body{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto}
+ header{grid-column:1/-1}
+ footer{width:300px;overflow:auto;border-radius:0}
+ footer.oculta{width:56px}
+ footer.oculta #tirador{font-size:0}
+ footer.oculta #tirador::before{font-size:14px}
+}
+main.conimg,main.conimg canvas{touch-action:none!important}
 </style>
 </head>
 <body>
@@ -62,9 +83,11 @@ main{overflow-x:auto;overflow-y:auto}
  <canvas id="c" width="0" height="0"></canvas>
 </main>
 <footer>
+ <button id="tirador" aria-expanded="true">Herramientas</button>
+ <div class="caja"><div class="cont">
  <input id="txt" type="text" placeholder="Escribe la traducción y toca la imagen">
  <div class="fila">
-  <label for="size">Tamaño</label><input id="size" type="range" min="8" max="120" value="30">
+  <label for="size">Tamaño</label><input id="size" type="range" min="2" max="120" value="30">
   <label for="color">Color</label><input id="color" type="color" value="#000000">
  </div>
  <nav>
@@ -74,7 +97,10 @@ main{overflow-x:auto;overflow-y:auto}
   <button id="zout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6"/></svg>Alejar</button>
   <button id="zin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6M11 8v6"/></svg>Acercar</button>
  </nav>
+</div></div>
 </footer>
+<div id="lupa" hidden><canvas width="260" height="260"></canvas></div>
+<div id="puntero" hidden></div>
 <script src="app.js"></script>
 </body>
 </html>
