@@ -12,7 +12,7 @@ function draw(showSel=true){
     const lines=t.v.split('/'),h=t.s*1.15;
     lines.forEach((l,i)=>{
       const y=(i-(lines.length-1)/2)*h;
-      if(t.o){x.strokeStyle=t.o;x.lineWidth=t.s*.22;x.lineJoin='round';x.strokeText(l.trim(),0,y)}
+      if(t.o){x.strokeStyle=t.o;x.lineWidth=t.ow;x.lineJoin='round';x.strokeText(l.trim(),0,y)}
       x.fillText(l.trim(),0,y);
     });
     t.w=Math.max(...lines.map(l=>x.measureText(l.trim()).width));t.h=lines.length*h;
@@ -100,7 +100,7 @@ function seleccionar(t){
     $('txt').value=t.v;$('color').value=t.c;$('fuente').value=t.f;
     $('borde').checked=!!t.o;if(t.o)$('cborde').value=t.o;
   }else $('txt').value='';
-  draw();
+  sync();draw();
 }
 c.onpointerdown=e=>{
   const p=pos(e);last=p;toque=arrastre=null;
@@ -138,7 +138,7 @@ c.onpointerup=e=>{
     if(sel)seleccionar(null);
     else if(mode==='text'&&$('txt').value.trim()){
       const p=pos(e);snapshot();
-      sel={v:$('txt').value,x:p.x,y:p.y,r:0,s:+$('size').value*p.k,c:$('color').value,f:$('fuente').value,o:borde()};
+      sel={v:$('txt').value,x:p.x,y:p.y,r:0,s:+$('tsize').value*U(),ow:+$('tgrosor').value*U(),c:$('color').value,f:$('fuente').value,o:borde()};
       texts.push(sel);draw();
     }
   }
@@ -148,7 +148,6 @@ c.onpointercancel=()=>{caja=null;draw();down=false;toque=arrastre=null};
 function edit(k,v){if(sel){sel[k]=v;draw()}}
 $('txt').oninput=e=>edit('v',e.target.value);
 $('color').oninput=e=>edit('c',e.target.value);
-$('size').oninput=e=>{if(sel)edit('s',e.target.value*c.width/c.getBoundingClientRect().width)};
 const lupa=$('lupa'),punt=$('puntero'),lc=lupa.querySelector('canvas'),l=lc.getContext('2d');
 const AUMENTO=2.5;
 function puntero(e){
@@ -204,7 +203,7 @@ area.addEventListener('pointermove',e=>{
     const n=centro(),r=c.getBoundingClientRect();
     if(sel){
       const k=c.width/r.width;
-      sel.s=Math.max(4,sel.s*n.d/antes.d);
+      escalar(Math.max(4,sel.s*n.d/antes.d));sync();
       sel.r=(sel.r||0)+n.a-antes.a;
       sel.x+=(n.x-antes.x)*k;sel.y+=(n.y-antes.y)*k;
       antes=n;draw();return;
@@ -256,7 +255,35 @@ function vista(){
 addEventListener('hashchange',vista);
 vista();
 document.querySelectorAll('[data-m]').forEach(o=>o.addEventListener('click',()=>{
-  $('talla').hidden=o.dataset.m==='move';
+  const m=o.dataset.m;
+  $('talla').hidden=m!=='erase'&&m!=='area';
+  $('size').hidden=$('nsize').hidden=m!=='erase';
   if(o.dataset.m==='text')abrir(true);
 }));
 $('size').addEventListener('input',()=>$('nsize').value=$('size').value);
+
+function U(){return c.width/360}
+function escalar(s){sel.ow*=s/sel.s;sel.s=s}
+function sync(){
+  if(sel){$('tsize').value=Math.round(sel.s/U());$('tgrosor').value=Math.round(sel.ow/U())}
+  $('ntsize').value=$('tsize').value;$('ntgrosor').value=$('tgrosor').value;
+  $('ctexto').value=$('color').value;
+  const f=$('fuente').value;
+  $('fnombre').textContent=f;$('fnombre').style.fontFamily=`"${f}"`;
+  [...$('flist').children].forEach(o=>o.setAttribute('aria-pressed',o.textContent===f));
+  $('tgrosor').disabled=!$('borde').checked;
+  $('filagrosor').classList.toggle('apagado',!$('borde').checked);
+}
+function lista(v){$('flist').hidden=!v;$('fbtn').setAttribute('aria-expanded',v)}
+for(const op of $('fuente').options){
+  const o=document.createElement('button');o.type='button';o.textContent=op.value;o.style.fontFamily=`"${op.value}"`;
+  o.onclick=()=>{$('fuente').value=op.value;$('fuente').onchange();lista(false);sync()};
+  $('flist').append(o);
+}
+$('fbtn').onclick=()=>lista($('flist').hidden);
+$('tsize').oninput=()=>{if(sel){escalar($('tsize').value*U());draw()}sync()};
+$('tgrosor').oninput=()=>{edit('ow',$('tgrosor').value*U());sync()};
+$('ctexto').oninput=()=>{$('color').value=$('ctexto').value;edit('c',$('ctexto').value)};
+$('color').addEventListener('input',sync);
+$('borde').addEventListener('change',sync);
+sync();

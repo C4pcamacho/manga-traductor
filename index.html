@@ -45,8 +45,20 @@
  <div class="cab"><b>Herramientas</b><button id="tirador" aria-label="Cerrar herramientas">✕</button></div>
  <input id="txt" type="text" placeholder="Escribe la traducción…">
  <div class="grupo">
-  <label class="fila">Fuente<select id="fuente"><option>Comic Neue</option><option>Bangers</option><option>Patrick Hand</option><option>Permanent Marker</option><option>Nunito</option></select></label>
-  <div class="fila"><label><input id="borde" type="checkbox"> Contorno</label><input id="cborde" type="color" value="#ffffff" aria-label="Color del contorno"></div>
+  <button type="button" id="fbtn" class="fila" aria-expanded="false" aria-controls="flist"><small>Fuente</small><span id="fnombre">Comic Neue</span><i>▾</i></button>
+  <div id="flist" hidden></div>
+  <select id="fuente" hidden><option>Comic Neue</option><option>Bangers</option><option>Patrick Hand</option><option>Permanent Marker</option><option>Nunito</option></select>
+ </div>
+ <div class="grupo">
+  <div class="colores">
+   <label class="muestra"><input id="ctexto" type="color" value="#000000"><span><b>A</b> Texto</span></label>
+   <label class="muestra"><input id="cborde" type="color" value="#ffffff"><span><b class="hueca">A</b> Contorno</span></label>
+  </div>
+  <label class="fila">Activar contorno<input id="borde" type="checkbox"></label>
+ </div>
+ <div class="grupo">
+  <label class="fila">Tamaño<input id="tsize" type="range" min="6" max="120" value="24"><output id="ntsize">24</output></label>
+  <label class="fila" id="filagrosor">Grosor<input id="tgrosor" type="range" min="1" max="16" value="5"><output id="ntgrosor">5</output></label>
  </div>
  <div class="grupo fila">Zoom
   <span><button id="zout" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6"/></svg></button><button id="zin" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6M11 8v6"/></svg></button></span>
