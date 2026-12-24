@@ -22,7 +22,6 @@ function draw(showSel=true){
 }
 function fit(){
   const m=document.querySelector('main');m.classList.add('conimg');
-  // con zoom 1 la página entra completa en la pantalla
   const k=Math.min((m.clientWidth-16)/c.width,(m.clientHeight-140)/c.height);
   c.style.width=c.width*k*zoom+'px';
   c.style.imageRendering=k*zoom>2?'pixelated':'auto';
@@ -40,7 +39,6 @@ function snapshot(){
 $('file').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   e.target.value='';
-  // solo imágenes comunes y de tamaño razonable
   if(!['image/png','image/jpeg','image/webp'].includes(f.type))return alert('Usa una imagen JPG, PNG o WEBP.');
   if(f.size>30*1024*1024)return alert('La imagen pesa más de 30 MB.');
   const img=new Image();
@@ -80,7 +78,6 @@ $('save').onclick=()=>{
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 
 addEventListener('resize',()=>{if(c.width)fit()});
-// ---- Borrar y texto ----
 let toque=null,arrastre=null,caja=null,colorAuto=true;
 function relleno(p){
   if(!colorAuto)return $('color').value;
@@ -137,7 +134,6 @@ c.onpointerup=e=>{
     if(Math.abs(caja.w)>2&&Math.abs(caja.h)>2){snapshot();b.fillStyle=caja.c;b.fillRect(caja.x,caja.y,caja.w,caja.h)}
     caja=null;down=false;draw();return;
   }
-  // un toque fuera quita la selección; sin selección, crea el texto
   if(toque&&Math.hypot(e.clientX-toque.x,e.clientY-toque.y)<10){
     if(sel)seleccionar(null);
     else if(mode==='text'&&$('txt').value.trim()){
@@ -153,7 +149,6 @@ function edit(k,v){if(sel){sel[k]=v;draw()}}
 $('txt').oninput=e=>edit('v',e.target.value);
 $('color').oninput=e=>edit('c',e.target.value);
 $('size').oninput=e=>{if(sel)edit('s',e.target.value*c.width/c.getBoundingClientRect().width)};
-// ---- Lupa y puntero ----
 const lupa=$('lupa'),punt=$('puntero'),lc=lupa.querySelector('canvas'),l=lc.getContext('2d');
 const AUMENTO=2.5;
 function puntero(e){
@@ -167,13 +162,11 @@ function verLupa(e){
   const p=pos(e),lado=130*p.k/AUMENTO;
   l.fillStyle='#333';l.fillRect(0,0,260,260);
   l.drawImage(c,p.x-lado/2,p.y-lado/2,lado,lado,0,0,260,260);
-  // círculo del pincel y punto exacto
   const r=mode==='erase'?+$('size').value*AUMENTO:14;
   l.strokeStyle='#ff4d5a';l.lineWidth=3;
   l.beginPath();l.arc(130,130,r,0,7);l.stroke();
   l.fillStyle='#ff4d5a';l.fillRect(127,127,6,6);
   lupa.hidden=false;
-  // arriba del dedo; si no cabe, a un lado
   let x=e.clientX-65,y=e.clientY-190;
   if(y<8){y=Math.max(8,e.clientY-65);x=e.clientX<innerWidth/2?e.clientX+60:e.clientX-190}
   lupa.style.left=Math.max(8,Math.min(innerWidth-138,x))+'px';
@@ -186,7 +179,6 @@ const soltar=e=>{lupa.hidden=true;if(e.pointerType==='touch')punt.hidden=true};
 c.addEventListener('pointerup',soltar);
 c.addEventListener('pointercancel',soltar);
 c.addEventListener('pointerleave',()=>{if(!down){punt.hidden=true;lupa.hidden=true}});
-// ---- Gestos: un dedo mueve (modo Mover), dos dedos hacen zoom ----
 const area=document.querySelector('main'),dedos=new Map();
 let gesto=false,antes=null,previo;
 const centro=()=>{const[a,z]=[...dedos.values()];return{a:Math.atan2(z.y-a.y,z.x-a.x),x:(a.x+z.x)/2,y:(a.y+z.y)/2,d:Math.hypot(a.x-z.x,a.y-z.y)||1}};
@@ -195,7 +187,6 @@ area.addEventListener('pointerdown',e=>{
   dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(dedos.size===1){previo=hist[hist.length-1];return}
   e.stopPropagation();
-  // el primer dedo pudo haber pintado: se deshace
   if(!gesto){
     if(sel)snapshot();
     else if(hist[hist.length-1]!==previo){$('undo').click();rehacer.pop()}
@@ -212,7 +203,6 @@ area.addEventListener('pointermove',e=>{
     e.stopPropagation();
     const n=centro(),r=c.getBoundingClientRect();
     if(sel){
-      // con un texto elegido, los dos dedos solo cambian el texto
       const k=c.width/r.width;
       sel.s=Math.max(4,sel.s*n.d/antes.d);
       sel.r=(sel.r||0)+n.a-antes.a;
@@ -232,14 +222,11 @@ const levantar=e=>{dedos.delete(e.pointerId);if(!dedos.size)gesto=false};
 addEventListener('pointerup',levantar,true);
 addEventListener('pointercancel',levantar,true);
 document.querySelector('footer').addEventListener('transitionend',()=>{if(c.width)fit()});
-// ---- Panel lateral ----
 const panel=document.querySelector('footer');
 const abrir=v=>panel.classList.toggle('abierta',v);
 $('abrir').onclick=()=>abrir(true);
 $('tirador').onclick=$('velo').onclick=()=>abrir(false);
-// al elegir una herramienta manual, el panel se esconde
 document.querySelectorAll('[data-m]').forEach(o=>o.addEventListener('click',()=>abrir(false)));
-// deslizar: a la derecha desde el borde izquierdo abre, a la izquierda cierra
 let ini=null;
 addEventListener('touchstart',e=>{
   const t=e.touches[0];
@@ -254,14 +241,12 @@ addEventListener('touchend',e=>{
   }
   ini=null;
 },{passive:true});
-// ---- Fuentes y contorno ----
 function borde(){return $('borde').checked?$('cborde').value:null}
 const cargar=()=>document.fonts.load(`bold 30px "${$('fuente').value}"`).finally(()=>{if(c.width)draw()});
 $('fuente').onchange=()=>{edit('f',$('fuente').value);cargar()};
 $('borde').onchange=$('cborde').oninput=()=>edit('o',borde());
 cargar();
 
-// ---- Vistas (una sola página, cambia según el #) ----
 function vista(){
   const v=location.hash.slice(1);
   document.body.dataset.vista=['manual','auto'].includes(v)?v:'inicio';

@@ -53,7 +53,7 @@ Al tocar con Borrar o Texto aparece una **gota con zoom** encima de tu dedo, par
 
 <img src="s-uso.svg" alt="Cómo se usa" width="100%">
 
-> **1️⃣ Entra** → toca **Editar manualmente** y luego **Abrir página**.
+> **1️⃣ Entra** → toca **Editar manualmente** y luego **Añadir**.
 
 > **2️⃣ Limpia** → usa **Área** o **Borrar** sobre el texto original.
 
@@ -63,6 +63,34 @@ Al tocar con Borrar o Texto aparece una **gota con zoom** encima de tu dedo, par
 
 > [!TIP]
 > Si **Auto** toma un color equivocado, deshaz y empieza el trazo sobre una parte limpia.
+
+## 📰 Actualizaciones
+
+<details open>
+<summary><b>🆕 Diseño y navegación</b></summary>
+
+- Menú de inicio con vistas separadas y barra flotante.
+- Panel de ajustes compacto y botón **Añadir**.
+- Estilo manga con fondo animado.
+
+</details>
+
+<details>
+<summary><b>✍️ Edición</b></summary>
+
+- Herramienta **Área**, color del borrador y **Rehacer**.
+- 5 fuentes, contorno y texto que se agranda y gira con dos dedos.
+- Lupa, puntero, zoom y página centrada.
+
+</details>
+
+<details>
+<summary><b>🛡️ Seguridad y primera versión</b></summary>
+
+- Política de contenido, límites de imagen y modo sin conexión.
+- Abrir, borrar, escribir y guardar.
+
+</details>
 
 <img src="s-futuro.svg" alt="Próximos pasos" width="100%">
 
