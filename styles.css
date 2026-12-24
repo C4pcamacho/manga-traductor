@@ -91,7 +91,7 @@ header > :is(.btn, button) { border-radius: 50%; }
 header > #save { padding: 0 16px; border-radius: 30px; background: var(--yellow); color: var(--ink); }
 
 main {
-  flex: 1; overflow: auto;
+  flex: 1; overflow: auto; overscroll-behavior: none;
   display: flex; flex-direction: column;
   padding: 8px 8px 132px;
   background: var(--puntos);
@@ -101,48 +101,17 @@ main canvas { margin: auto; flex-shrink: 0; background: #fff; box-shadow: 0 8px 
 main.conimg, main.conimg canvas { touch-action: none; }
 
 /* pantalla sin imagen */
-#vacio {
-  position: relative; isolation: isolate; margin: auto;
-  display: flex; flex-direction: column; align-items: center; gap: 30px;
-  text-align: center;
-}
-#vacio::before {   /* rayos que giran */
-  content: ""; position: absolute; z-index: -1;
-  top: -90px; left: 50%; margin-left: -210px;
-  width: 420px; height: 420px; border-radius: 50%;
-  background: repeating-conic-gradient(#ffd23f26 0 4deg, transparent 4deg 15deg);
-  -webkit-mask: radial-gradient(transparent 25%, #000 45%, transparent 70%);
-  mask: radial-gradient(transparent 25%, #000 45%, transparent 70%);
-  animation: girar 40s linear infinite;
-}
-.globo {
-  position: relative; padding: 34px 30px;
-  border: 4px solid #000; border-radius: 50%;
-  background: #fff; color: var(--ink);
-  font: 400 28px/1.15 var(--titulo); letter-spacing: 1px;
-  box-shadow: 7px 7px 0 var(--red);
-  animation: flotar 3s ease-in-out infinite;
-}
-/* colita unida al globo, con su borde */
-.globo::before, .globo::after {
-  content: ""; position: absolute; left: 24%; top: calc(100% - 9px);
-  border: 17px solid transparent; border-top: 30px solid #000; border-bottom: 0;
-}
-.globo::after {
-  top: calc(100% - 10px); margin-left: 5px;
-  border-width: 12px 12px 0; border-top: 22px solid #fff;
-}
+#vacio { margin: auto; }
 #vacio .btn {
-  padding: 14px 24px; font-size: 17px;
+  width: 150px; height: 150px; gap: 8px; border-radius: 50%;
   border: 3px solid #000; background: var(--yellow); color: var(--ink);
-  box-shadow: 4px 4px 0 var(--red);
+  font-size: 18px; box-shadow: 5px 5px 0 var(--red);
 }
+#vacio svg { width: 60px; height: 60px; }
 
 @keyframes puntos { to { background-position: 28px 28px; } }
-@keyframes girar  { to { transform: rotate(360deg); } }
-@keyframes flotar { 50% { transform: translateY(-10px) rotate(-2deg); } }
 @media (prefers-reduced-motion: reduce) {
-  #inicio, #auto, main, .globo, #vacio::before { animation: none; }
+  #inicio, #auto, main { animation: none; }
 }
 
 /* ---------- 5. Barra inferior ---------- */
