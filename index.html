@@ -27,31 +27,22 @@
  <canvas id="c" width="0" height="0"></canvas>
 </main>
 <footer>
- <button id="tirador" aria-label="Cerrar herramientas">✕ Cerrar</button>
- <div class="caja"><div class="cont">
- <input id="txt" type="text" placeholder="Escribe la traducción y toca la imagen">
- <div class="fila">
-  <label for="size">Tamaño</label><input id="size" type="range" min="2" max="120" value="30">
-  <label for="color">Color</label><input id="color" type="color" value="#000000">
- </div>
- <div class="fila">
-  <label for="fuente">Fuente</label>
-  <select id="fuente">
-   <option>Comic Neue</option><option>Bangers</option><option>Patrick Hand</option><option>Permanent Marker</option><option>Nunito</option>
-  </select>
- </div>
- <div class="fila">
-  <label><input id="borde" type="checkbox"> Contorno</label>
-  <input id="cborde" type="color" value="#ffffff" aria-label="Color del contorno">
- </div>
+ <div class="cab"><b>Herramientas</b><button id="tirador" aria-label="Cerrar herramientas">✕</button></div>
  <nav>
   <button data-m="move" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Mover</button>
   <button data-m="erase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l10-10 6 6-9 9H8zM9 10l6 6M11 20h9"/></svg>Borrar</button>
   <button data-m="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Texto</button>
-  <button id="zout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6"/></svg>Alejar</button>
-  <button id="zin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6M11 8v6"/></svg>Acercar</button>
  </nav>
-</div></div>
+ <input id="txt" type="text" placeholder="Escribe la traducción…">
+ <div class="grupo">
+  <label class="fila">Fuente<select id="fuente"><option>Comic Neue</option><option>Bangers</option><option>Patrick Hand</option><option>Permanent Marker</option><option>Nunito</option></select></label>
+  <label class="fila">Tamaño<input id="size" type="range" min="2" max="120" value="30"></label>
+  <label class="fila">Color del texto<input id="color" type="color" value="#000000"></label>
+  <div class="fila"><label><input id="borde" type="checkbox"> Contorno</label><input id="cborde" type="color" value="#ffffff" aria-label="Color del contorno"></div>
+ </div>
+ <div class="grupo fila">Zoom
+  <span><button id="zout" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6"/></svg></button><button id="zin" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6M11 8v6"/></svg></button></span>
+ </div>
 </footer>
 <div id="velo"></div>
 <button id="abrir">☰ Herramientas</button>
