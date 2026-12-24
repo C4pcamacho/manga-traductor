@@ -5,43 +5,63 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manga Traductor</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1d2b53">
+<meta name="theme-color" content="#191a27">
+<meta name="color-scheme" content="dark">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:#d9dde6;color:#1d2b53;height:100vh;height:100dvh;display:flex;flex-direction:column}
-header,footer{background:#1d2b53;color:#fff;padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-header b{margin-right:auto}
-main{flex:1;overflow:auto;padding:8px}
-canvas{display:block;margin:auto;background:#fff}
-button,.btn{border:0;border-radius:6px;padding:10px 12px;background:#fff;color:#1d2b53;font-size:14px}
-button.on{background:#ffd23f}
-button:disabled{opacity:.4}
-input[type=text]{flex:1 1 100%;padding:10px;font-size:16px;border-radius:6px;border:0}
-label{font-size:13px;display:flex;align-items:center;gap:4px}
-input[type=range]{width:110px}
-#vacio{text-align:center;margin-top:30vh}
+:root{color-scheme:dark;--ink:#0f0f17;--panel:#191a27;--line:#32344a;--txt:#f6f4ee;--yellow:#ffd23f;--red:#ff4d5a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;font-family:"Nunito",system-ui,sans-serif;background:var(--ink);color:var(--txt);height:100vh;height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--panel);border-bottom:3px solid var(--yellow)}
+h1{margin:0 auto 0 0;font:400 25px/1 "Bangers",Impact,sans-serif;letter-spacing:1px;text-shadow:2px 2px 0 var(--red);white-space:nowrap}
+button,.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:var(--ink);color:var(--txt);font:800 11px "Nunito",system-ui,sans-serif}
+button:active,.btn:active{transform:scale(.94)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#save{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+main{flex:1;overflow:auto;padding:8px;background:radial-gradient(#2b2d42 1.5px,transparent 1.6px) 0 0/14px 14px}
+canvas{display:block;margin:auto;background:#fff;box-shadow:0 8px 30px #000a}
+#vacio{display:flex;flex-direction:column;align-items:center;gap:30px;margin:14vh 16px 0;text-align:center}
+.globo{position:relative;background:#fff;color:var(--ink);border:4px solid #000;border-radius:50%;padding:34px 30px;font:400 28px/1.15 "Bangers",Impact,sans-serif;letter-spacing:1px;box-shadow:7px 7px 0 var(--red)}
+.globo::after{content:"";position:absolute;left:24%;bottom:-24px;border:13px solid transparent;border-top:18px solid #fff;border-bottom:0}
+#vacio .btn{flex-direction:row;font-size:17px;padding:14px 24px;background:var(--yellow);color:var(--ink);border:3px solid #000;box-shadow:4px 4px 0 var(--red)}
+footer{background:var(--panel);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+input[type=text]{width:100%;padding:12px 14px;font:16px "Nunito",system-ui,sans-serif;border:2px solid var(--line);border-radius:12px;background:var(--ink);color:var(--txt)}
+input[type=text]:focus{outline:0;border-color:var(--yellow)}
+.fila{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800}
+input[type=range]{flex:1;accent-color:var(--yellow)}
+input[type=color]{width:40px;height:32px;border:0;padding:0;background:none}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+button.on{background:var(--red);border-color:var(--red);color:#fff}
 </style>
 </head>
 <body>
 <header>
- <b>Manga Traductor</b>
- <label class="btn">Abrir página<input id="file" type="file" accept="image/*" hidden></label>
- <button id="undo">Deshacer</button>
+ <h1>Manga Traductor</h1>
+ <label class="btn" aria-label="Abrir página"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg><input id="file" type="file" accept="image/*" hidden></label>
+ <button id="undo" aria-label="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
  <button id="save">Guardar</button>
 </header>
 <main>
- <p id="vacio">Toca “Abrir página” para elegir una imagen.</p>
+ <div id="vacio">
+  <div class="globo">¡Tu página<br>va aquí!</div>
+  <label class="btn" for="file">Abrir página</label>
+ </div>
  <canvas id="c" width="0" height="0"></canvas>
 </main>
 <footer>
- <button data-m="move" class="on">Mover</button>
- <button data-m="erase">Borrar</button>
- <button data-m="text">Texto</button>
- <button id="zout" aria-label="Alejar">−</button>
- <button id="zin" aria-label="Acercar">+</button>
- <label>Tamaño <input id="size" type="range" min="8" max="120" value="30"></label>
- <label>Color del texto <input id="color" type="color" value="#000000"></label>
  <input id="txt" type="text" placeholder="Escribe la traducción y toca la imagen">
+ <div class="fila">
+  <label for="size">Tamaño</label><input id="size" type="range" min="8" max="120" value="30">
+  <label for="color">Color</label><input id="color" type="color" value="#000000">
+ </div>
+ <nav>
+  <button data-m="move" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Mover</button>
+  <button data-m="erase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l10-10 6 6-9 9H8zM9 10l6 6M11 20h9"/></svg>Borrar</button>
+  <button data-m="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Texto</button>
+  <button id="zout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6"/></svg>Alejar</button>
+  <button id="zin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6M11 8v6"/></svg>Acercar</button>
+ </nav>
 </footer>
 <script>
 const $=id=>document.getElementById(id);
