@@ -6,10 +6,14 @@ let mode='move',zoom=1,texts=[],hist=[],sel=null,down=false,last,name='pagina';
 function draw(showSel=true){
   x.drawImage(base,0,0);
   for(const t of texts){
-    x.font=`bold ${t.s}px "Comic Neue","Comic Sans MS",sans-serif`;
+    x.font=`bold ${t.s}px "${t.f}",sans-serif`;
     x.textAlign='center';x.textBaseline='middle';x.fillStyle=t.c;
     const lines=t.v.split('/'),h=t.s*1.15;
-    lines.forEach((l,i)=>x.fillText(l.trim(),t.x,t.y+(i-(lines.length-1)/2)*h));
+    lines.forEach((l,i)=>{
+      const y=t.y+(i-(lines.length-1)/2)*h;
+      if(t.o){x.strokeStyle=t.o;x.lineWidth=t.s*.22;x.lineJoin='round';x.strokeText(l.trim(),t.x,y)}
+      x.fillText(l.trim(),t.x,y);
+    });
     t.w=Math.max(...lines.map(l=>x.measureText(l.trim()).width));t.h=lines.length*h;
     if(showSel&&t===sel){x.strokeStyle='#e5383b';x.lineWidth=2;x.strokeRect(t.x-t.w/2,t.y-t.h/2,t.w,t.h)}
   }
@@ -65,10 +69,10 @@ c.onpointerdown=e=>{
     b.strokeStyle=`rgb(${d[0]},${d[1]},${d[2]})`;stroke(p);return;
   }
   const hit=[...texts].reverse().find(t=>Math.abs(p.x-t.x)<t.w/2&&Math.abs(p.y-t.y)<t.h/2);
-  if(hit){snapshot();sel=texts[texts.indexOf(hit)];$('txt').value=sel.v;$('color').value=sel.c}
+  if(hit){snapshot();sel=texts[texts.indexOf(hit)];$('txt').value=sel.v;$('color').value=sel.c;$('fuente').value=sel.f;$('borde').checked=!!sel.o;if(sel.o)$('cborde').value=sel.o}
   else if($('txt').value.trim()){
     snapshot();
-    sel={v:$('txt').value,x:p.x,y:p.y,s:+$('size').value*p.k,c:$('color').value};
+    sel={v:$('txt').value,x:p.x,y:p.y,s:+$('size').value*p.k,c:$('color').value,f:$('fuente').value,o:borde()};
     texts.push(sel);
   }else{down=false;$('txt').focus();return}
   draw();
@@ -192,3 +196,10 @@ addEventListener('touchend',e=>{
   }
   ini=null;
 },{passive:true});
+
+// ---- Fuentes y contorno ----
+function borde(){return $('borde').checked?$('cborde').value:null}
+const cargar=()=>document.fonts.load(`bold 30px "${$('fuente').value}"`).finally(()=>{if(c.width)draw()});
+$('fuente').onchange=()=>{edit('f',$('fuente').value);cargar()};
+$('borde').onchange=$('cborde').oninput=()=>edit('o',borde());
+cargar();

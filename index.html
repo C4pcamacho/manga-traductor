@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#191a27">
 <meta name="color-scheme" content="dark">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&family=Patrick+Hand&family=Permanent+Marker&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#0f0f17;--panel:#191a27;--line:#32344a;--txt:#f6f4ee;--yellow:#ffd23f;--red:#ff4d5a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -65,6 +65,7 @@ footer .fila{flex-wrap:wrap}
 #velo{position:fixed;inset:0;z-index:14;background:#0008;opacity:0;pointer-events:none;transition:opacity .28s}
 footer.abierta~#velo{opacity:1;pointer-events:auto}
 #abrir{position:fixed;z-index:13;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));flex-direction:row;gap:8px;font-size:14px;padding:10px 16px;border-radius:30px;background:var(--yellow);border-color:#000;color:var(--ink);box-shadow:3px 3px 0 var(--red)}
+select{flex:1;padding:10px;font-size:15px;border-radius:12px;border:2px solid var(--line);background:var(--ink);color:var(--txt)}
 </style>
 </head>
 <body>
@@ -88,6 +89,16 @@ footer.abierta~#velo{opacity:1;pointer-events:auto}
  <div class="fila">
   <label for="size">Tamaño</label><input id="size" type="range" min="2" max="120" value="30">
   <label for="color">Color</label><input id="color" type="color" value="#000000">
+ </div>
+ <div class="fila">
+  <label for="fuente">Fuente</label>
+  <select id="fuente">
+   <option>Comic Neue</option><option>Bangers</option><option>Patrick Hand</option><option>Permanent Marker</option><option>Nunito</option>
+  </select>
+ </div>
+ <div class="fila">
+  <label><input id="borde" type="checkbox"> Contorno</label>
+  <input id="cborde" type="color" value="#ffffff" aria-label="Color del contorno">
  </div>
  <nav>
   <button data-m="move" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Mover</button>

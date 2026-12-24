@@ -39,7 +39,7 @@
 ## 🗺️ Próximos pasos
 
 - [x] Borrado manual y texto editable
-- [ ] Más fuentes estilo cómic y contorno de texto
+- [x] Más fuentes estilo cómic y contorno de texto
 - [ ] Detección automática de globos
 - [ ] Lectura del texto original (japonés, coreano y chino)
 - [ ] Reconstrucción del dibujo detrás de las letras
