@@ -109,7 +109,7 @@ c.onpointerdown=e=>{
     snapshot();down=true;
     b.strokeStyle=relleno(p);stroke(p);return;
   }
-  if(mode==='area'){down=true;caja={x:p.x,y:p.y,w:0,h:0,c:relleno(p)};return}
+  if(mode==='area'||mode==='trad'){down=true;caja={x:p.x,y:p.y,w:0,h:0,c:relleno(p)};return}
   const hit=textoEn(p),inicio={x:e.clientX,y:e.clientY};
   if(hit){seleccionar(hit);down=true;arrastre={...inicio,movido:false}}
   else toque=inicio;
@@ -130,6 +130,7 @@ c.onpointermove=e=>{
   sel.x+=p.x-last.x;sel.y+=p.y-last.y;last=p;draw();
 };
 c.onpointerup=e=>{
+  if(caja&&mode==='trad'){const zona=caja;caja=null;down=false;draw();if(window.traducirZona)traducirZona(zona);return}
   if(caja){
     if(Math.abs(caja.w)>2&&Math.abs(caja.h)>2){snapshot();b.fillStyle=caja.c;b.fillRect(caja.x,caja.y,caja.w,caja.h)}
     caja=null;down=false;draw();return;

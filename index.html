@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https: http://localhost:8000 http://127.0.0.1:8000; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' blob:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' data: blob: https: http://localhost:8000 http://127.0.0.1:8000; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manga Traductor</title>
@@ -36,7 +36,8 @@
   <ul>
    <li><b>✍️ Editor manual</b>Borra, rellena áreas y escribe tu traducción.</li>
    <li><b>🎨 Estilos</b>Fuentes, colores, contorno y gestos con los dedos.</li>
-   <li><b>⚡ CronosJC</b>Traducción automática en Colab. En desarrollo, necesita internet.</li>
+   <li><b>⚡ Traducir globo</b>Beta en tu celular: marca el texto. La primera vez descarga modelos.</li>
+   <li><b>☁️ CronosJC</b>Traducción automática en Colab. En desarrollo, necesita internet.</li>
   </ul>
   <button id="bempezar" type="button">Empezar</button>
  </div>
@@ -95,6 +96,7 @@
 <div id="zoomcaja"><button id="zout" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6"/></svg></button><button id="zin" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6M11 8v6"/></svg></button></div>
 <div id="pincel" hidden></div>
 <div id="dock">
+ <div id="tbar" hidden><select id="tidioma" aria-label="Idioma del texto"><option value="jpn">Japonés</option><option value="kor">Coreano</option><option value="eng">Inglés</option></select><span id="tinfo" role="status">Marca un recuadro sobre el texto de un globo.</span></div>
  <p id="ayuda" hidden></p>
  <div id="talla" hidden><button id="cauto" class="on" aria-pressed="true">Auto</button><input id="size" type="range" min="2" max="200" value="30" aria-label="Tamaño"><output id="nsize">30</output></div>
  <div class="pastilla">
@@ -102,6 +104,7 @@
   <button data-m="erase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l10-10 6 6-9 9H8zM9 10l6 6M11 20h9"/></svg>Borrar</button>
   <button data-m="area"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg>Área</button>
   <button data-m="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Texto</button>
+  <button data-m="trad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.500 3v2M11 5c-1 4-4 7-7 8M6 9c1 2 3 3.500 5 4M13 21l4-10 4 10M14.500 18h5"/></svg>Traducir</button>
   <input id="color" type="color" value="#000000" aria-label="Color del texto">
   <button id="abrir">⋯<span>Ajustes</span></button>
  </div>
@@ -109,6 +112,7 @@
 <div id="lupa" hidden><canvas width="260" height="260"></canvas></div>
 <div id="puntero" hidden></div>
 <script src="app.js"></script>
+<script src="local.js"></script>
 <script src="color.js"></script>
 </body>
 </html>

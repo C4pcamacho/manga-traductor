@@ -53,3 +53,7 @@ body:not([data-vista=manual]) #pincel { display: none; }
 #bienvenida li { padding: 12px 14px; border: 3px solid #000; border-radius: 14px; background: var(--panel); box-shadow: 4px 4px 0 var(--red); font-size: 13px; text-align: left; }
 #bienvenida li b { display: block; font-size: 16px; color: var(--yellow); }
 #bempezar { width: 100%; max-width: 330px; font-size: 17px; background: var(--yellow); color: #000; }
+#tbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 3px solid #000; border-radius: 16px; background: var(--panel); box-shadow: 4px 4px 0 var(--red); font-size: 12px; font-weight: 800; }
+#tbar select { width: auto; padding: 6px; }
+#tinfo { flex: 1; max-height: 48px; overflow: auto; }
+.pastilla button { min-width: 40px; padding: 4px; }
