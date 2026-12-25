@@ -23,6 +23,7 @@
 <section id="auto">
  <h2>Auto</h2>
  <p>Tu página se envía a tu servidor AteneaJC.</p>
+ <label class="btn">Importar traducción (.json)<input id="ajson" type="file" accept=".json,application/json" hidden></label>
  <input id="aurl" type="text" inputmode="url" placeholder="https://tu-atenea.trycloudflare.com" aria-label="Dirección de AteneaJC">
  <select id="amodo" aria-label="Modo"><option value="offline">Traducir al español</option><option value="none">Solo limpiar globos</option></select>
  <label class="btn">Añadir página<input id="afile" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
@@ -72,7 +73,9 @@
  </footer>
 <div id="velo"></div>
 <div id="zoomcaja"><button id="zout" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6"/></svg></button><button id="zin" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6M11 8v6"/></svg></button></div>
+<div id="pincel" hidden></div>
 <div id="dock">
+ <p id="ayuda" hidden></p>
  <div id="talla" hidden><button id="cauto" class="on" aria-pressed="true">Auto</button><input id="size" type="range" min="2" max="200" value="30" aria-label="Tamaño"><output id="nsize">30</output></div>
  <div class="pastilla">
   <button data-m="move" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Mover</button>
