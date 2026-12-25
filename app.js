@@ -9,7 +9,7 @@ function draw(showSel=true){
     x.font=`bold ${t.s}px "${t.f}",sans-serif`;
     x.save();x.translate(t.x,t.y);x.rotate(t.r||0);
     x.textAlign='center';x.textBaseline='middle';x.fillStyle=t.c;
-    const lines=t.v.split('/'),h=t.s*1.15;
+    const lines=t.v.split(/\n|\//),h=t.s*1.15;
     lines.forEach((l,i)=>{
       const y=(i-(lines.length-1)/2)*h;
       if(t.o){x.strokeStyle=t.o;x.lineWidth=t.ow;x.lineJoin='round';x.strokeText(l.trim(),0,y)}
@@ -287,3 +287,44 @@ $('ctexto').oninput=()=>{$('color').value=$('ctexto').value;edit('c',$('ctexto')
 $('color').addEventListener('input',sync);
 $('borde').addEventListener('change',sync);
 sync();
+
+$('txt').onfocus=()=>{if(sel)snapshot()};
+$('tdel').onclick=()=>{
+  if(!sel)return;
+  snapshot();texts=texts.filter(t=>t!==sel);seleccionar(null);
+};
+$('tdup').onclick=()=>{
+  if(!sel)return;
+  snapshot();
+  const copia={...sel,x:sel.x+20*U(),y:sel.y+20*U()};
+  texts.push(copia);seleccionar(copia);
+};
+let ultimo=null,cuando=0;
+c.addEventListener('pointerup',()=>{
+  const ahora=Date.now();
+  if(mode!=='erase'&&sel&&sel===ultimo&&ahora-cuando<350){abrir(true);setTimeout(()=>$('txt').focus(),280)}
+  ultimo=sel;cuando=ahora;
+});
+
+function ayuda(){
+  const a=$('ayuda');a.hidden=mode!=='erase'&&mode!=='area';
+  a.textContent=$('cauto').classList.contains('on')
+    ?'Auto activado: copia el color del punto donde empiezas. Ej.: empieza en lo blanco del globo y pintará blanco.'
+    :'Auto apagado: pinta con el color del círculo. Toca Auto para que lo copie de la página.';
+}
+let ocultar;
+$('size').addEventListener('input',()=>{
+  const p=$('pincel'),d=+$('size').value;
+  p.hidden=false;p.style.width=p.style.height=d+'px';
+  clearTimeout(ocultar);ocultar=setTimeout(()=>p.hidden=true,900);
+});
+for(const id of ['cauto','color'])$(id).addEventListener(id==='color'?'input':'click',ayuda);
+document.querySelectorAll('[data-m]').forEach(o=>o.addEventListener('click',ayuda));
+
+const bienvenida=v=>$('bienvenida').hidden=!v;
+try{bienvenida(!localStorage.getItem('visto'))}catch(e){bienvenida(true)}
+$('bempezar').onclick=()=>{bienvenida(false);try{localStorage.setItem('visto','1')}catch(e){}};
+$('mabrir').onclick=()=>$('menu').hidden=false;
+$('mcerrar').onclick=()=>$('menu').hidden=true;
+$('menu').onclick=e=>{if(e.target===$('menu'))$('menu').hidden=true};
+$('mver').onclick=()=>{$('menu').hidden=true;bienvenida(true)};
