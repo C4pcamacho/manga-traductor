@@ -2,7 +2,7 @@
   const CDN='https://cdn.jsdelivr.net/npm/';
   const modelos={};
   let lector=null,idiomaLector='',ocupado=false;
-  const aviso=t=>$('tinfo').textContent=t;
+  const aviso=t=>{$('tinfo').textContent=t;if(window.alProgreso)alProgreso(t)};
   const cargarScript=src=>new Promise((ok,mal)=>{
     const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();mal(new Error('sin conexión'))};document.head.append(s);
   });
@@ -64,7 +64,8 @@
       if(idioma==='jpn'&&r.h>r.w*1.2)idioma='jpn_vert';
       aviso('Leyendo el texto…');
       const original=await leer(recorte(r),idioma);
-      if(!original)throw new Error('no pude leer texto, ajusta el recuadro');
+      const patron={jpn:/[\u3040-\u30ff\u4e00-\u9faf]{2}/,jpn_vert:/[\u3040-\u30ff\u4e00-\u9faf]{2}/,kor:/[\uac00-\ud7a3]{2}/,eng:/[A-Za-z]{2}/}[idioma];
+      if(!patron.test(original))throw new Error('no pude leer texto, ajusta el recuadro');
       aviso('Traduciendo…');
       const base_={eng:'',kor:'opus-mt-ko-en'}[idioma]??'opus-mt-ja-en';
       const ingles=base_?await traducir(base_,original):original;
@@ -72,9 +73,18 @@
       await document.fonts.load('bold 30px "Comic Neue"');
       if(pagina!==name+c.width+'x'+c.height)throw new Error('cambiaste de página');
       escribir(r,frase);
-      aviso(`Leí: ${original}`);
+      aviso(`Leí: ${original}`);ocupado=false;return true;
     }catch(err){aviso('No se pudo: '+(err.message||err))}
-    ocupado=false;
+    ocupado=false;return false;
   };
+  window.CJ={async preparar(idioma,barra){
+    const lienzo=document.createElement('canvas');lienzo.width=lienzo.height=64;
+    lienzo.getContext('2d').fillRect(0,0,8,8);
+    barra(5);await leer(lienzo,idioma);
+    if(idioma==='jpn'){barra(25);await leer(lienzo,'jpn_vert')}
+    barra(40);
+    if(idioma!=='eng')await traducir(idioma==='kor'?'opus-mt-ko-en':'opus-mt-ja-en','a');
+    barra(70);await traducir('opus-mt-en-es','hello');barra(100);
+  }};
   document.querySelectorAll('[data-m]').forEach(o=>o.addEventListener('click',()=>$('tbar').hidden=o.dataset.m!=='trad'));
 })();

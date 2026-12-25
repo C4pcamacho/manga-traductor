@@ -37,7 +37,7 @@
    <li><b>✍️ Editor manual</b>Borra, rellena áreas y escribe tu traducción.</li>
    <li><b>🎨 Estilos</b>Fuentes, colores, contorno y gestos con los dedos.</li>
    <li><b>⚡ Traducir globo</b>Beta en tu celular: marca el texto. La primera vez descarga modelos.</li>
-   <li><b>☁️ CronosJC</b>Traducción automática en Colab. En desarrollo, necesita internet.</li>
+   <li><b>📱 CronosJC</b>Traduce capítulos en tu teléfono. En desarrollo.</li>
   </ul>
   <button id="bempezar" type="button">Empezar</button>
  </div>
@@ -48,10 +48,15 @@
 </section>
 <section id="auto">
  <h2>CronosJC</h2>
- <p class="chip">🚧 En desarrollo · muy crudo</p>
- <a class="btn encendido" id="atraducir" href="https://colab.research.google.com/github/C4pcamacho/manga-traductor/blob/main/CronosJC.ipynb" target="_blank" rel="noopener">⚡ Abrir CronosJC</a>
- <p>Se abre en Google Colab con tu cuenta de Google.</p>
- <p>1. Toca ▶<br>2. Elige las páginas del capítulo<br>3. Espera: se descarga en español</p>
+ <p class="chip">📱 Todo en tu teléfono · en desarrollo</p>
+ <select id="cidioma" aria-label="Idioma del manga"><option value="jpn">Japonés</option><option value="kor">Coreano</option><option value="eng">Inglés</option></select>
+ <button class="btn" id="apreparar" type="button">⬇ Preparar traductor (una vez, con Wi-Fi)</button>
+ <label class="btn subir">⬆ Subir capítulo<input id="afile" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden></label>
+ <button id="atraducir" type="button" disabled>⚡ Traducir</button>
+ <div id="abarra" hidden><div class="riel"><div id="arelleno"></div></div><span id="apct">0%</span></div>
+ <p id="ainfo" role="status"></p>
+ <button id="abajar" type="button" hidden>⬇ Descargar capítulo</button>
+ <button id="arevisar" type="button" hidden>✎ Revisar última página</button>
  <a href="#inicio">‹ Volver al inicio</a>
 </section>
 <header>
@@ -113,6 +118,7 @@
 <div id="puntero" hidden></div>
 <script src="app.js"></script>
 <script src="local.js"></script>
+<script src="auto.js"></script>
 <script src="color.js"></script>
 </body>
 </html>
