@@ -6,14 +6,16 @@ let mode='move',zoom=1,texts=[],hist=[],sel=null,down=false,last,name='pagina';
 function draw(showSel=true){
   x.drawImage(base,0,0);
   for(const t of texts){
-    x.font=`bold ${t.s}px "${t.f}",sans-serif`;
+    x.font=`${t.b===false?400:700} ${t.s}px "${t.f}",sans-serif`;
     x.save();x.translate(t.x,t.y);x.rotate(t.r||0);
     x.textAlign='center';x.textBaseline='middle';x.fillStyle=t.c;
     const lines=t.v.split(/\n|\//),h=t.s*1.15;
     lines.forEach((l,i)=>{
-      const y=(i-(lines.length-1)/2)*h;
-      if(t.o){x.strokeStyle=t.o;x.lineWidth=t.ow;x.lineJoin='round';x.strokeText(l.trim(),0,y)}
-      x.fillText(l.trim(),0,y);
+      const y=(i-(lines.length-1)/2)*h,w=Math.max(...lines.map(q=>x.measureText(q.trim()).width)),half=x.measureText(l.trim()).width/2;
+      const px=t.al==='left'?half-w/2:t.al==='right'?w/2-half:0;
+      x.globalAlpha=t.op??1;x.shadowColor=t.sh?'#000a':'transparent';x.shadowBlur=x.shadowOffsetY=t.sh?t.s*.12:0;
+      if(t.o){x.strokeStyle=t.o;x.lineWidth=t.ow;x.lineJoin='round';x.strokeText(l.trim(),px,y)}
+      x.fillText(l.trim(),px,y);x.globalAlpha=1;x.shadowColor='transparent';
     });
     t.w=Math.max(...lines.map(l=>x.measureText(l.trim()).width));t.h=lines.length*h;
     if(showSel&&t===sel){x.strokeStyle='#e5383b';x.lineWidth=2;x.strokeRect(-t.w/2,-t.h/2,t.w,t.h)}
@@ -34,7 +36,7 @@ function snapshot(){
   const k=document.createElement('canvas');k.width=base.width;k.height=base.height;
   k.getContext('2d').drawImage(base,0,0);
   hist.push({k,texts:texts.map(t=>({...t}))});
-  if(hist.length>8)hist.shift();
+  while(hist.length>Math.max(2,Math.min(8,Math.floor(48e6/(base.width*base.height)))))hist.shift();
 }
 $('file').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
@@ -262,7 +264,7 @@ document.querySelectorAll('[data-m]').forEach(o=>o.addEventListener('click',()=>
   const m=o.dataset.m;
   $('talla').hidden=m!=='erase'&&m!=='area';
   $('size').hidden=$('nsize').hidden=m!=='erase';
-  if(o.dataset.m==='text')abrir(true);
+  if(o.dataset.m==='text'&&window.nuevoTexto)nuevoTexto();
 }));
 $('size').addEventListener('input',()=>$('nsize').value=$('size').value);
 
@@ -292,7 +294,9 @@ $('color').addEventListener('input',sync);
 $('borde').addEventListener('change',sync);
 sync();
 
-$('txt').onfocus=()=>{if(sel)snapshot()};
+let anotado=false;
+$('txt').onfocus=()=>anotado=false;
+$('txt').addEventListener('beforeinput',()=>{if(sel&&!anotado){snapshot();anotado=true}});
 $('tdel').onclick=()=>{
   if(!sel)return;
   snapshot();texts=texts.filter(t=>t!==sel);seleccionar(null);
@@ -306,7 +310,7 @@ $('tdup').onclick=()=>{
 let ultimo=null,cuando=0;
 c.addEventListener('pointerup',()=>{
   const ahora=Date.now();
-  if(mode!=='erase'&&sel&&sel===ultimo&&ahora-cuando<350){abrir(true);setTimeout(()=>$('txt').focus(),280)}
+  if(mode!=='erase'&&sel&&sel===ultimo&&ahora-cuando<350)abrirTexto();
   ultimo=sel;cuando=ahora;
 });
 
