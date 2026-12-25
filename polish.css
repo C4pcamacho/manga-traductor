@@ -1,0 +1,166 @@
+/* Manga Traductor · pulido visual conservador */
+:root {
+  --curva: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Evita desplazamientos horizontales accidentales sin interferir con los gestos */
+html, body {
+  overflow-x: hidden;
+}
+
+/* Controles: respuesta rápida y accesibilidad */
+button, .btn, .opcion {
+  transition:
+    transform .15s var(--curva),
+    border-color .2s ease,
+    filter .2s ease,
+    opacity .2s ease,
+    box-shadow .2s ease;
+}
+
+:is(button, .btn, a, select, textarea, input):focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+button:disabled,
+.btn:has(input:disabled) {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+button:active,
+.btn:active {
+  transform: scale(.97);
+}
+
+/* Tarjetas de inicio */
+.opcion {
+  position: relative;
+  border: 2px solid var(--line);
+  border-left: 6px solid var(--red);
+  box-shadow: 0 7px 20px #0006;
+}
+
+.opcion::after {
+  content: "›";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--yellow);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.opcion b,
+.opcion span {
+  padding-right: 26px;
+}
+
+@media (hover: hover) {
+  .opcion:hover,
+  button:hover,
+  .btn:hover {
+    filter: brightness(1.1);
+  }
+
+  .opcion:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px #0008;
+  }
+}
+
+/* Respeto de las zonas seguras de Android */
+header {
+  padding-top: calc(10px + env(safe-area-inset-top));
+}
+
+#menu nav {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+#bienvenida {
+  padding-top: calc(24px + env(safe-area-inset-top));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+/* Entradas suaves sin sustituir la animación de fondo original */
+#inicio h2,
+#inicio > p,
+#inicio .opcion {
+  animation: aparecer .35s var(--curva) both;
+}
+
+#inicio > p { animation-delay: .04s; }
+#inicio .opcion:nth-of-type(1) { animation-delay: .08s; }
+#inicio .opcion:nth-of-type(2) { animation-delay: .13s; }
+
+#menu nav {
+  animation: deslizar .28s var(--curva);
+}
+
+#paleta .hoja,
+#bienvenida ul {
+  animation: subir .3s var(--curva);
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes subir {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes deslizar {
+  from { transform: translateX(-12px); opacity: .7; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Pantallas horizontales y de poca altura */
+@media (orientation: landscape) and (max-height: 500px) {
+  #inicio,
+  #auto {
+    justify-content: flex-start;
+    padding-top: 54px;
+    padding-bottom: 18px;
+  }
+
+  #inicio h2 {
+    font-size: 38px;
+  }
+
+  #auto h2 {
+    font-size: 38px;
+  }
+
+  #dock {
+    max-width: 520px;
+    bottom: calc(4px + env(safe-area-inset-bottom));
+  }
+
+  #ayuda {
+    display: none;
+  }
+}
+
+/* Reduce movimiento cuando el sistema lo solicita */
+@media (prefers-reduced-motion: reduce) {
+  #inicio h2,
+  #inicio > p,
+  #inicio .opcion,
+  #menu nav,
+  #paleta .hoja,
+  #bienvenida ul {
+    animation: none !important;
+  }
+
+  button,
+  .btn,
+  .opcion {
+    transition: none !important;
+  }
+}
