@@ -12,26 +12,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&family=Patrick+Hand&family=Permanent+Marker&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="manga.css">
+<link rel="stylesheet" href="auto.css">
 </head>
 <body data-vista="inicio">
 <section id="inicio">
  <h2>Manga<br>Traductor</h2>
  <p>¿Qué quieres hacer hoy?</p>
  <a class="opcion" href="#manual"><b>Editar manualmente</b><span>Borra y escribe la traducción tú mismo</span></a>
- <a class="opcion" href="#auto"><b>Traducción automática</b><span>En prueba: necesita AteneaJC</span></a>
+ <a class="opcion" href="#auto"><b>Traducción automática</b><span>En desarrollo: muy crudo todavía</span></a>
 </section>
 <section id="auto">
- <h2>Auto</h2>
- <p>Tu página se envía a tu servidor AteneaJC.</p>
- <label class="btn">Importar traducción (.json)<input id="ajson" type="file" accept=".json,application/json" hidden></label>
- <input id="aurl" type="text" inputmode="url" placeholder="https://tu-atenea.trycloudflare.com" aria-label="Dirección de AteneaJC">
- <select id="amodo" aria-label="Modo"><option value="offline">Traducir al español</option><option value="none">Solo limpiar globos</option></select>
- <label class="btn">Añadir página<input id="afile" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
- <button id="atraducir" type="button" disabled>Iniciar CronosJC</button>
+ <h2>CronosJC</h2>
+ <p class="chip">🚧 En desarrollo · muy crudo</p>
+ <label class="btn subir">⬆ Subir capítulo<input id="afile" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden></label>
+ <button id="atraducir" type="button" disabled>⚡ Traducir con CronosJC</button>
+ <div id="abarra" hidden><div class="riel"><div id="arelleno"></div></div><span id="apct">0%</span></div>
  <p id="ainfo" role="status"></p>
- <img id="ares" alt="Página" hidden>
- <button id="aeditar" type="button" hidden>Editar manualmente</button>
- <a class="opcion" href="#inicio"><b>‹ Volver al inicio</b></a>
+ <button id="abajar" type="button" hidden>⬇ Descargar capítulo</button>
+ <details><summary>⚙ Servidor AteneaJC</summary><input id="aurl" type="text" inputmode="url" placeholder="https://tu-servidor" aria-label="Dirección del servidor"><p>Las páginas se envían a ese servidor.</p></details>
+ <a href="#inicio">‹ Volver al inicio</a>
 </section>
 <header>
  <a class="btn" id="volver" href="#inicio" aria-label="Volver al inicio">‹</a>

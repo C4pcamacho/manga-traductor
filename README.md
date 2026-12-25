@@ -64,9 +64,33 @@ Al tocar con Borrar o Texto aparece una **gota con zoom** encima de tu dedo, par
 > [!TIP]
 > Si **Auto** toma un color equivocado, deshaz y empieza el trazo sobre una parte limpia.
 
+## ⚡ Modo automático (CronosJC)
+
+> [!WARNING]
+> **En desarrollo y muy crudo.** Todavía no hay un servidor público, así que la web aún no traduce sola.
+
+La idea: subir un capítulo, tocar **Traducir** y descargarlo en español. Por ahora se prueba con [manga-image-translator](https://github.com/zyddnys/manga-image-translator) en un cuaderno de Colab; los textos pueden necesitar corrección.
+
 ## 📰 Actualizaciones
 
 <details open>
+<summary><b>⚡ CronosJC: primeras pruebas</b></summary>
+
+- Primera página japonesa traducida al español en Colab.
+- Página automática con diseño propio, carga por capítulo, barra de progreso y descarga en ZIP.
+
+</details>
+
+<details>
+<summary><b>✨ Mejoras del editor</b></summary>
+
+- Texto multilínea, duplicar, borrar y doble toque para editar.
+- Menú de fuentes, selector de color propio, tamaño y grosor de contorno.
+- Zoom lateral, vista del pincel y explicación de **Auto**.
+
+</details>
+
+<details>
 <summary><b>🆕 Diseño y navegación</b></summary>
 
 - Menú de inicio con vistas separadas y barra flotante.
