@@ -67,9 +67,11 @@ Al tocar con Borrar o Texto aparece una **gota con zoom** encima de tu dedo, par
 ## ⚡ Modo automático (CronosJC)
 
 > [!WARNING]
-> **En desarrollo y muy crudo.** Todavía no hay un servidor público, así que la web aún no traduce sola.
+> **En desarrollo y muy crudo.** Las traducciones pueden fallar y necesitan revisión.
 
-La idea: subir un capítulo, tocar **Traducir** y descargarlo en español. Por ahora se prueba con [manga-image-translator](https://github.com/zyddnys/manga-image-translator) en un cuaderno de Colab; los textos pueden necesitar corrección.
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/C4pcamacho/manga-traductor/blob/main/CronosJC.ipynb)
+
+Abre el cuaderno, toca ▶, elige las páginas de tu capítulo y se descargan en español. Usa tu propia cuenta de Google; la GPU gratis no siempre está disponible.
 
 ## 📰 Actualizaciones
 
@@ -123,6 +125,33 @@ La idea: subir un capítulo, tocar **Traducir** y descargarlo en español. Por a
 - [ ] 💬 Detección de globos
 - [ ] 🖌️ Reconstrucción del dibujo
 - [ ] 📱 APK para Android
+
+## 🙌 Créditos
+
+**Motor de traducción**
+
+| Proyecto | Autores | Para qué | Licencia |
+|---|---|---|---|
+| [manga-image-translator](https://github.com/zyddnys/manga-image-translator) | zyddnys y colaboradores | Detectar, leer, traducir y escribir | GPL-3.0 |
+| [M2M-100](https://github.com/facebookresearch/fairseq/tree/main/examples/m2m_100) | Meta AI | Traducción | MIT |
+| [LaMa](https://github.com/advimman/lama) | Samsung AI y colaboradores | Reconstruir el fondo | Apache-2.0 |
+| [AnimeMangaInpainting](https://huggingface.co/dreMaz/AnimeMangaInpainting) | dreMaz | Modelo de fondo para manga | Ver su página |
+| [CTranslate2](https://github.com/OpenNMT/CTranslate2) | OpenNMT | Ejecutar el traductor | MIT |
+
+**Diseño y pruebas**
+
+- Tipografías de [Google Fonts](https://fonts.google.com): Bangers, Comic Neue, Patrick Hand y Nunito (OFL), y Permanent Marker (Apache-2.0).
+- Página de prueba: [Pepper&Carrot](https://www.peppercarrot.com) de **David Revoy** y sus traductores, CC BY 4.0. El texto fue sustituido por una traducción automática.
+- Insignias de [Shields.io](https://shields.io), alojamiento en GitHub Pages y ejecución en Google Colab.
+
+**Inteligencia artificial**
+
+- **Claude**, de Anthropic, ayudó a escribir el código, el diseño y la documentación.
+- **CronosJC** es el nombre de nuestro cuaderno; los modelos que usa son los de la tabla.
+
+**Idea y dirección:** [C4pcamacho](https://github.com/C4pcamacho)
+
+---
 
 ---
 

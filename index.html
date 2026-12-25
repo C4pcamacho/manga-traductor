@@ -24,12 +24,9 @@
 <section id="auto">
  <h2>CronosJC</h2>
  <p class="chip">🚧 En desarrollo · muy crudo</p>
- <label class="btn subir">⬆ Subir capítulo<input id="afile" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden></label>
- <button id="atraducir" type="button" disabled>⚡ Traducir con CronosJC</button>
- <div id="abarra" hidden><div class="riel"><div id="arelleno"></div></div><span id="apct">0%</span></div>
- <p id="ainfo" role="status"></p>
- <button id="abajar" type="button" hidden>⬇ Descargar capítulo</button>
- <details><summary>⚙ Servidor AteneaJC</summary><input id="aurl" type="text" inputmode="url" placeholder="https://tu-servidor" aria-label="Dirección del servidor"><p>Las páginas se envían a ese servidor.</p></details>
+ <a class="btn encendido" id="atraducir" href="https://colab.research.google.com/github/C4pcamacho/manga-traductor/blob/main/CronosJC.ipynb" target="_blank" rel="noopener">⚡ Abrir CronosJC</a>
+ <p>Se abre en Google Colab con tu cuenta de Google.</p>
+ <p>1. Toca ▶<br>2. Elige las páginas del capítulo<br>3. Espera: se descarga en español</p>
  <a href="#inicio">‹ Volver al inicio</a>
 </section>
 <header>
@@ -89,6 +86,5 @@
 <div id="puntero" hidden></div>
 <script src="app.js"></script>
 <script src="color.js"></script>
-<script src="auto.js"></script>
 </body>
 </html>
