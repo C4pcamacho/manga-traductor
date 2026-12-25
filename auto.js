@@ -19,10 +19,13 @@
     estado(`${paginas.length} página(s) listas.`);botones();
   };
   async function abrirPagina(f){
-    const img=new Image();img.src=URL.createObjectURL(f);await img.decode();URL.revokeObjectURL(img.src);
-    if(img.width*img.height>40e6)throw new Error('una página es demasiado grande');
-    base.width=c.width=img.width;base.height=c.height=img.height;b.drawImage(img,0,0);
-    texts=[];hist=[];rehacer=[];sel=null;zoom=1;name=f.name.replace(/\.\w+$/,'');$('vacio').hidden=true;draw();
+    const url=URL.createObjectURL(f);
+    try{
+      const img=new Image();img.src=url;await img.decode();
+      if(img.width*img.height>40e6)throw new Error('una página es demasiado grande');
+      base.width=c.width=img.width;base.height=c.height=img.height;b.drawImage(img,0,0);
+      texts=[];hist=[];rehacer=[];sel=null;zoom=1;name=f.name.replace(/\.\w+$/,'');$('vacio').hidden=true;draw();
+    }finally{URL.revokeObjectURL(url)}
   }
   function globos(){
     const k=Math.min(1,600/c.width),W=Math.round(c.width*k),H=Math.round(c.height*k);
@@ -58,6 +61,7 @@
         }
         draw(false);
         const png=await new Promise(ok=>c.toBlob(ok,'image/png'));
+        if(!png)throw new Error('no se pudo generar el PNG de una página');
         hechas.push(new Uint8Array(await png.arrayBuffer()));
         draw();barra((n+1)/paginas.length*100);
       }
@@ -82,9 +86,10 @@
     return new Blob([...partes,...indice,new Uint8Array([...num(0x06054b50,4),...num(0,4),...num(t,2),...num(t,2),...num(tam,4),...num(pos,4),...num(0,2)])],{type:'application/zip'});
   }
   $('abajar').onclick=()=>{
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(zip(hechas.map((d,i)=>[String(i+1).padStart(3,'0')+'.png',d])));
-    a.download='capitulo-traducido.zip';a.click();
+    const blob=zip(hechas.map((d,i)=>[String(i+1).padStart(3,'0')+'.png',d]));
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='capitulo-traducido.zip';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   $('arevisar').onclick=()=>location.hash='manual';
   botones();
