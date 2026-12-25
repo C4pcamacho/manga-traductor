@@ -11,17 +11,23 @@
 <meta name="color-scheme" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&family=Patrick+Hand&family=Permanent+Marker&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="manga.css">
 </head>
 <body data-vista="inicio">
 <section id="inicio">
  <h2>Manga<br>Traductor</h2>
  <p>¿Qué quieres hacer hoy?</p>
  <a class="opcion" href="#manual"><b>Editar manualmente</b><span>Borra y escribe la traducción tú mismo</span></a>
- <a class="opcion" href="#auto"><b>Traducción automática</b><span>Próximamente</span></a>
+ <a class="opcion" href="#auto"><b>Traducción automática</b><span>En desarrollo: detección de globos</span></a>
 </section>
 <section id="auto">
- <h2>Muy pronto</h2>
- <p>La traducción automática está en construcción.</p>
+ <h2>Auto</h2>
+ <p>Fase 1: detectar globos. Lectura y traducción aún no están listas.</p>
+ <label class="btn">Añadir página<input id="afile" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+ <button id="adetect" type="button" disabled>Detectar globos</button>
+ <p id="ainfo" role="status"></p>
+ <canvas id="acanvas" width="0" height="0"></canvas>
+ <ol class="pasos"><li>Detectar globos (en prueba)</li><li>Leer el texto</li><li>Traducir</li><li>Escribir en la página</li></ol>
  <a class="opcion" href="#inicio"><b>‹ Volver al inicio</b></a>
 </section>
 <header>
@@ -60,11 +66,9 @@
   <label class="fila">Tamaño<input id="tsize" type="range" min="6" max="120" value="24"><output id="ntsize">24</output></label>
   <label class="fila" id="filagrosor">Grosor<input id="tgrosor" type="range" min="1" max="16" value="5"><output id="ntgrosor">5</output></label>
  </div>
- <div class="grupo fila">Zoom
-  <span><button id="zout" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6"/></svg></button><button id="zin" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6M11 8v6"/></svg></button></span>
- </div>
-</footer>
+ </footer>
 <div id="velo"></div>
+<div id="zoomcaja"><button id="zout" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6"/></svg></button><button id="zin" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5M8 11h6M11 8v6"/></svg></button></div>
 <div id="dock">
  <div id="talla" hidden><button id="cauto" class="on" aria-pressed="true">Auto</button><input id="size" type="range" min="2" max="200" value="30" aria-label="Tamaño"><output id="nsize">30</output></div>
  <div class="pastilla">
@@ -79,5 +83,7 @@
 <div id="lupa" hidden><canvas width="260" height="260"></canvas></div>
 <div id="puntero" hidden></div>
 <script src="app.js"></script>
+<script src="color.js"></script>
+<script src="auto.js"></script>
 </body>
 </html>

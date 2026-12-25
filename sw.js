@@ -1,5 +1,5 @@
-const CACHE='manga-v8';
-const FILES=['./','index.html','styles.css','app.js','manifest.json','icon-192.png','icon-512.png'];
+const CACHE='manga-v9';
+const FILES=['./','index.html','styles.css','manga.css','app.js','color.js','auto.js','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));
   self.skipWaiting();
