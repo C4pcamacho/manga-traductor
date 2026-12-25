@@ -2,165 +2,118 @@
 
 <img src="portada.svg" alt="Manga Traductor" width="100%">
 
-<a href="https://c4pcamacho.github.io/manga-traductor/"><img src="boton.svg" alt="Editar en línea" width="100%"></a>
+[🇪🇸 ESPAÑOL](#español) · [🇬🇧 ENGLISH](#english)
 
-![Gratis](https://img.shields.io/badge/100%25-gratis-ffd23f?style=for-the-badge)
-![Open source](https://img.shields.io/badge/open-source-ff4d5a?style=for-the-badge)
-![Sin cuentas](https://img.shields.io/badge/sin-cuentas-3457d5?style=for-the-badge)
+## Español
+
+<a href="https://c4pcamacho.github.io/manga-traductor/"><img src="boton.svg" alt="Editar en línea" width="100%"></a>
 
 </div>
 
 > [!NOTE]
-> Tus imágenes se editan **en tu propio celular**. No se suben a ningún servidor.
+> Tus páginas se procesan **en tu teléfono**.
 
 <img src="s-funciones.svg" alt="Herramientas" width="100%">
 
-| Herramienta | Para qué |
+| | Editor manual |
 |:-:|---|
-| ✋ **Mover** | Desplazarte por la página |
-| 🧽 **Borrar** | Quitar letras pequeñas |
-| ⬛ **Área** | Tapar bloques grandes |
-| ✍️ **Texto** | Escribir la traducción |
-| 🎨 **Color** | Elegir color o dejar **Auto** |
-| ↩️ ↪️ | Deshacer y rehacer |
-| 💾 **Guardar** | Descargar en PNG |
+| 🧽 | Borrador y relleno por área, con color automático |
+| ✍️ | Texto en vivo: teclado, estilo y fuente |
+| 🎨 | Negrita, sombra, contorno, alineación y opacidad |
+| ↻ | Girar y redimensionar texto; girar la página |
+| 🔍 | Lupa, puntero y zoom |
+| 💾 | Deshacer, rehacer y guardar en PNG |
 
-<details>
-<summary><b>🔤 Ver fuentes y detalles del texto</b></summary>
+<img src="s-gestos.svg" alt="Gestos" width="100%">
 
-- **Fuentes:** Comic Neue, Bangers, Patrick Hand, Permanent Marker y Nunito.
-- **Contorno:** hace legible el texto sobre dibujos.
-- **Salto de línea:** escribe `/`, por ejemplo `¿Qué haces / aquí?`
+- 🤏 Dos dedos: zoom. Con un texto elegido, cambia su tamaño y lo gira.
+- 👆 Arrastra un texto para moverlo; tócalo dos veces para editarlo.
 
-</details>
-
-<details>
-<summary><b>🔍 Lupa y puntero</b></summary>
-
-Al tocar con Borrar o Texto aparece una **gota con zoom** encima de tu dedo, para ver exactamente dónde estás tocando.
-
-</details>
-
-<img src="s-gestos.svg" alt="Gestos con los dedos" width="100%">
-
-| Gesto | Qué hace |
-|:-:|---|
-| 🤏 Dos dedos | **Zoom** a la página |
-| 🤏 Dos dedos con texto elegido | **Cambia su tamaño** |
-| 🔄 Girar con texto elegido | **Gira** el texto |
-| 👆 Arrastrar un texto | **Lo mueve** |
-| 👉 Tocar fuera | **Quita** la selección |
-
-<img src="s-uso.svg" alt="Cómo se usa" width="100%">
-
-> **1️⃣ Entra** → toca **Editar manualmente** y luego **Añadir**.
-
-> **2️⃣ Limpia** → usa **Área** o **Borrar** sobre el texto original.
-
-> **3️⃣ Traduce** → toca **Texto**, escribe, cierra el panel y toca el globo.
-
-> **4️⃣ Guarda** → toca **Guardar** y ¡listo! 🎉
-
-> [!TIP]
-> Si **Auto** toma un color equivocado, deshaz y empieza el trazo sobre una parte limpia.
-
-## ⚡ Modo automático (CronosJC)
+<img src="s-uso.svg" alt="Traducción automática" width="100%">
 
 > [!WARNING]
-> **En desarrollo y muy crudo.** Las traducciones pueden fallar y necesitan revisión.
+> **CronosJC está en desarrollo.** Puede saltarse globos y equivocarse.
 
-[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/C4pcamacho/manga-traductor/blob/main/CronosJC.ipynb)
-
-Abre el cuaderno, toca ▶, elige las páginas de tu capítulo y se descargan en español. Usa tu propia cuenta de Google; la GPU gratis no siempre está disponible.
+1. Elige japonés, coreano o inglés.
+2. Prepara el traductor una vez, con Wi-Fi.
+3. Sube tus páginas.
+4. Toca **Traducir** y descarga o revisa.
 
 ## 📰 Actualizaciones
 
-<details open>
-<summary><b>⚡ CronosJC: primeras pruebas</b></summary>
-
-- Primera página japonesa traducida al español en Colab.
-- Página automática con diseño propio, carga por capítulo, barra de progreso y descarga en ZIP.
-
-</details>
-
-<details>
-<summary><b>✨ Mejoras del editor</b></summary>
-
-- Texto multilínea, duplicar, borrar y doble toque para editar.
-- Menú de fuentes, selector de color propio, tamaño y grosor de contorno.
-- Zoom lateral, vista del pincel y explicación de **Auto**.
-
-</details>
-
-<details>
-<summary><b>🆕 Diseño y navegación</b></summary>
-
-- Menú de inicio con vistas separadas y barra flotante.
-- Panel de ajustes compacto y botón **Añadir**.
-- Estilo manga con fondo animado.
-
-</details>
-
-<details>
-<summary><b>✍️ Edición</b></summary>
-
-- Herramienta **Área**, color del borrador y **Rehacer**.
-- 5 fuentes, contorno y texto que se agranda y gira con dos dedos.
-- Lupa, puntero, zoom y página centrada.
-
-</details>
-
-<details>
-<summary><b>🛡️ Seguridad y primera versión</b></summary>
-
-- Política de contenido, límites de imagen y modo sin conexión.
-- Abrir, borrar, escribir y guardar.
-
-</details>
+- Inicio renovado, menú animado y **español o inglés**.
+- Editor de texto en vivo y giro de texto y página.
+- Traducción en el teléfono, ayudas con botón **?** y fondo animado.
+- App para Android, pantalla de carga y bienvenida.
 
 <img src="s-futuro.svg" alt="Próximos pasos" width="100%">
 
-- [x] Edición manual, gestos, lupa y fuentes
-- [ ] 🤖 Traducción automática
-- [ ] 💬 Detección de globos
-- [ ] 🖌️ Reconstrucción del dibujo
-- [ ] 📱 APK para Android
+- [ ] Mejor detección de globos
+- [ ] Pegatinas, filtros y recorte
 
 ## 🙌 Créditos
 
-**Motor de traducción**
+[Tesseract.js](https://github.com/naptha/tesseract.js) · [Transformers.js](https://github.com/huggingface/transformers.js) · [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) (Helsinki-NLP, versiones de Xenova) · [manga-image-translator](https://github.com/zyddnys/manga-image-translator) (cuaderno de Colab) · [Google Fonts](https://fonts.google.com) · Pruebas con [Pepper&Carrot](https://www.peppercarrot.com) de David Revoy (CC BY 4.0) · Ayuda de **Claude** (Anthropic)
 
-| Proyecto | Autores | Para qué | Licencia |
-|---|---|---|---|
-| [manga-image-translator](https://github.com/zyddnys/manga-image-translator) | zyddnys y colaboradores | Detectar, leer, traducir y escribir | GPL-3.0 |
-| [M2M-100](https://github.com/facebookresearch/fairseq/tree/main/examples/m2m_100) | Meta AI | Traducción | MIT |
-| [LaMa](https://github.com/advimman/lama) | Samsung AI y colaboradores | Reconstruir el fondo | Apache-2.0 |
-| [AnimeMangaInpainting](https://huggingface.co/dreMaz/AnimeMangaInpainting) | dreMaz | Modelo de fondo para manga | Ver su página |
-| [CTranslate2](https://github.com/OpenNMT/CTranslate2) | OpenNMT | Ejecutar el traductor | MIT |
-
-**Diseño y pruebas**
-
-- Tipografías de [Google Fonts](https://fonts.google.com): Bangers, Comic Neue, Patrick Hand y Nunito (OFL), y Permanent Marker (Apache-2.0).
-- Página de prueba: [Pepper&Carrot](https://www.peppercarrot.com) de **David Revoy** y sus traductores, CC BY 4.0. El texto fue sustituido por una traducción automática.
-- Insignias de [Shields.io](https://shields.io), alojamiento en GitHub Pages y ejecución en Google Colab.
-
-**Inteligencia artificial**
-
-- **Claude**, de Anthropic, ayudó a escribir el código, el diseño y la documentación.
-- **CronosJC** es el nombre de nuestro cuaderno; los modelos que usa son los de la tabla.
-
-**Idea y dirección:** [C4pcamacho](https://github.com/C4pcamacho)
-
----
+Idea y dirección: [C4pcamacho](https://github.com/C4pcamacho) · [GPL-3.0](LICENSE) · [Seguridad](SECURITY.md)
 
 ---
 
 <div align="center">
 
-**¿Una idea o un error?** [Cuéntalo aquí](https://github.com/C4pcamacho/manga-traductor/issues) 💬
+<img src="portada.svg" alt="Manga Traductor" width="100%">
 
-_Usa páginas propias o con permiso y apoya a los autores._
+[🇪🇸 ESPAÑOL](#español) · [🇬🇧 ENGLISH](#english)
 
-[GPL-3.0](LICENSE) · [Seguridad](SECURITY.md) · Hecho por [**C4pcamacho**](https://github.com/C4pcamacho) ⭐
+## English
+
+<a href="https://c4pcamacho.github.io/manga-traductor/"><img src="boton.svg" alt="Edit online" width="100%"></a>
 
 </div>
+
+> [!NOTE]
+> Your pages are processed **on your phone**.
+
+<img src="s-funciones.svg" alt="Herramientas" width="100%">
+
+| | Manual editor |
+|:-:|---|
+| 🧽 | Eraser and area fill with automatic color |
+| ✍️ | Live text: keyboard, style and font |
+| 🎨 | Bold, shadow, outline, alignment and opacity |
+| ↻ | Rotate and resize text; rotate the page |
+| 🔍 | Magnifier, pointer and zoom |
+| 💾 | Undo, redo and save as PNG |
+
+<img src="s-gestos.svg" alt="Gestures" width="100%">
+
+- 🤏 Two fingers: zoom. With a text selected, resize and rotate it.
+- 👆 Drag a text to move it; double-tap to edit it.
+
+<img src="s-uso.svg" alt="Traducción automática" width="100%">
+
+> [!WARNING]
+> **CronosJC is in development.** It may miss bubbles and make mistakes.
+
+1. Pick Japanese, Korean or English.
+2. Prepare the translator once, on Wi-Fi.
+3. Upload your pages.
+4. Tap **Translate**, then download or review. Output is in Spanish.
+
+## 📰 Updates
+
+- New home screen, animated menu, **Spanish or English** interface.
+- Live text editor, text and page rotation.
+- On-phone translation, **?** help buttons and animated background.
+- Android app, loading and welcome screens.
+
+<img src="s-futuro.svg" alt="Próximos pasos" width="100%">
+
+- [ ] Better bubble detection
+- [ ] Stickers, filters and crop
+
+## 🙌 Credits
+
+[Tesseract.js](https://github.com/naptha/tesseract.js) · [Transformers.js](https://github.com/huggingface/transformers.js) · [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) (Helsinki-NLP, Xenova versions) · [manga-image-translator](https://github.com/zyddnys/manga-image-translator) (Colab notebook) · [Google Fonts](https://fonts.google.com) · Tested with [Pepper&Carrot](https://www.peppercarrot.com) by David Revoy (CC BY 4.0) · Assisted by **Claude** (Anthropic)
+
+Idea and direction: [C4pcamacho](https://github.com/C4pcamacho) · [GPL-3.0](LICENSE) · [Security](SECURITY.md)

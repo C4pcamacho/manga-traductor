@@ -31,3 +31,34 @@ body.saliendo :is(#inicio,#auto,header,main,#dock){opacity:0;transform:scale(.96
 .idiomas button.on{background:linear-gradient(135deg,#7b2ff7,#00b4d8);border-color:#57e6ff}
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
 .tira,.rejilla,.hojat .fila,.hojat .grupo{flex-shrink:0}
+
+#inicio h2::before{content:"";display:block;width:104px;height:104px;margin:0 auto 14px;border:3px solid #000;border-radius:28px;background:url(icon-192.png) center/cover;box-shadow:7px 7px 0 var(--red);animation:flota 3s ease-in-out infinite alternate}
+.opcion{flex-direction:row!important;flex-wrap:wrap;padding-left:66px!important;min-height:78px;align-content:center;background:linear-gradient(120deg,#23253a,#15162200)!important}
+.opcion b,.opcion span{width:100%}
+.opcion::before{position:absolute;left:18px;top:50%;translate:0 -50%;font-size:30px;content:"✍️"}
+.opcion[href="#auto"]::before{content:"⚡"}
+.firma{font-size:11px;opacity:.6}
+#menu nav{overflow-y:auto}
+#menu nav>*{animation:entraizq .4s var(--curva) backwards}
+#menu nav>:nth-child(2){animation-delay:.05s}#menu nav>:nth-child(3){animation-delay:.1s}#menu nav>:nth-child(4){animation-delay:.15s}#menu nav>:nth-child(n+5){animation-delay:.2s}
+.avatar{width:62px;height:62px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;font:400 34px var(--titulo);color:#000;background:conic-gradient(var(--yellow),var(--red),#7b2ff7,var(--yellow));border:3px solid #000;animation:flota 2s ease-in-out infinite alternate!important}
+.ficha{font-size:12px;line-height:1.6;padding:10px;border:1px solid var(--line);border-radius:12px}
+.letras i{display:inline-block;font-style:normal;white-space:pre;animation:ola 1.6s ease-in-out infinite;animation-delay:calc(var(--n)*.07s)}
+#auto>a[href="#inicio"]{display:block;flex-shrink:0;padding:13px 24px;border-radius:30px;border:2px solid #57e6ff;text-decoration:none;font-weight:800;box-shadow:0 0 18px #57e6ff66}
+.paso{position:relative}
+.paso small,#ayuda{display:none!important}
+.paso.ver small{display:block!important}
+#ayuda.ver{display:block!important}
+.duda{min-width:28px!important;min-height:28px!important;width:28px!important;padding:0!important;border-radius:50%;font-size:14px}
+.paso>.duda{position:absolute;top:8px;right:8px}
+#dock>.duda{align-self:flex-end}
+#tx{max-height:40dvh;gap:5px;padding-top:7px}
+#tx textarea#txt{height:44px}
+#tx button{min-height:34px;padding:4px}
+#tx .rejilla button{font-size:10px}
+#tx .muestra input[type=color]{width:34px;height:34px}
+#tx .muestra::after{display:none}
+#tx .fila{min-height:32px}
+@keyframes flota{to{transform:translateY(-8px)}}
+@keyframes entraizq{from{opacity:0;transform:translateX(-30px)}}
+@keyframes ola{30%{transform:translateY(-6px);color:#fff}60%{transform:none}}

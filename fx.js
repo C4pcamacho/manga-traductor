@@ -88,3 +88,76 @@
     setTimeout(()=>{location.hash=a.getAttribute('href');document.body.classList.remove('saliendo')},180);
   });
 })();
+
+(()=>{
+  const crear=(tag,clase,texto)=>{const e=document.createElement(tag);if(clase)e.className=clase;if(texto)e.textContent=texto;return e};
+  function letras(el){
+    const t=el.textContent;el.textContent='';el.classList.add('letras');el.setAttribute('aria-label',t);
+    [...t].forEach((l,n)=>{const i=crear('i','',l);i.style.setProperty('--n',n);el.append(i)});
+  }
+  const nav=document.querySelector('#menu nav'),autor=nav.querySelector('p');
+  autor.before(crear('div','avatar','C'));
+  const ficha=crear('div','ficha','Editor manual · Traductor en el teléfono · Código abierto GPL-3.0');
+  autor.after(ficha);
+  for(const [t,u] of [['Reportar un error','issues'],['Seguridad','security']]){
+    const a=crear('a','',t);a.href='https://github.com/C4pcamacho/manga-traductor/'+u;a.target='_blank';a.rel='noopener';$('mcerrar').before(a);
+  }
+  const lang=crear('button','','🌐 English');lang.type='button';$('mver').after(lang);
+  document.querySelector('#inicio').append(crear('p','firma','Creado por C4pcamacho'));
+
+  const dudas=[];
+  const duda=(caja,donde)=>{const q=crear('button','duda','?');q.type='button';q.setAttribute('aria-label','Ayuda');donde.append(q);dudas.push([q,caja])};
+  document.querySelectorAll('.paso').forEach(p=>duda(p,p));
+  const dq=$('dock');duda($('ayuda'),dq);dq.prepend(dq.lastElementChild);
+  const q0=dudas[dudas.length-1][0];
+  document.querySelectorAll('[data-m]').forEach(o=>o.addEventListener('click',()=>q0.hidden=!['erase','area'].includes(o.dataset.m)));
+  q0.hidden=true;
+  document.addEventListener('pointerdown',e=>{
+    for(const[q,caja]of dudas){
+      if(e.target===q)caja.classList.toggle('ver');
+      else if(!caja.contains(e.target))caja.classList.remove('ver');
+    }
+  });
+
+  const girar=crear('button','asa','↻');girar.type='button';girar.setAttribute('aria-label','Girar texto');girar.hidden=true;document.body.append(girar);
+  const dibujar=draw;
+  draw=function(v){
+    dibujar(v);
+    girar.hidden=!(sel&&location.hash==='#manual');
+    if(girar.hidden)return;
+    const r=c.getBoundingClientRect(),k=r.width/c.width,a=sel.r||0,dx=-((sel.w||0)*k/2+14),dy=-((sel.h||0)*k/2+14);
+    girar.style.left=r.left+sel.x*k+dx*Math.cos(a)-dy*Math.sin(a)-17+'px';
+    girar.style.top=r.top+sel.y*k+dx*Math.sin(a)+dy*Math.cos(a)-17+'px';
+  };
+  document.querySelector('main').addEventListener('scroll',()=>{if(sel)draw()});
+  addEventListener('hashchange',()=>girar.hidden=true);
+  let giro=null;
+  const angulo=e=>{const r=c.getBoundingClientRect(),k=r.width/c.width;return Math.atan2(e.clientY-r.top-sel.y*k,e.clientX-r.left-sel.x*k)};
+  girar.onpointerdown=e=>{girar.setPointerCapture(e.pointerId);snapshot();giro=angulo(e)-(sel.r||0)};
+  girar.onpointermove=e=>{if(giro!==null&&sel){sel.r=angulo(e)-giro;draw()}};
+  girar.onpointerup=girar.onpointercancel=()=>giro=null;
+
+  const medida=(w,h)=>{base.width=c.width=w;base.height=c.height=h};
+  volver=(de,a)=>{const s=de.pop();if(!s)return;a.push(estado());medida(s.k.width,s.k.height);b.drawImage(s.k,0,0);texts=s.texts;sel=null;fit();draw()};
+  const rot=crear('button','','⟳');rot.type='button';rot.setAttribute('aria-label','Girar página');$('zoomcaja').append(rot);
+  rot.onclick=()=>{
+    if(!c.width)return;
+    snapshot();
+    const k=hist[hist.length-1].k,H=k.height;
+    medida(H,k.width);
+    b.save();b.translate(H,0);b.rotate(Math.PI/2);b.drawImage(k,0,0);b.restore();
+    texts=texts.map(t=>({...t,x:H-t.y,y:t.x,r:(t.r||0)+Math.PI/2}));sel=null;fit();draw();
+  };
+
+  const EN={'¿Qué quieres hacer hoy?':'What do you want to do today?','Editar manualmente':'Edit manually','Borra y escribe la traducción tú mismo':'Erase and write the translation yourself','Traducción automática':'Auto translation','En desarrollo: muy crudo todavía':'In development: still very rough','Autor de la app':'App author','¿Qué incluye?':'What is included?','Proyecto en GitHub':'Project on GitHub','Reportar un error':'Report a bug','Seguridad':'Security','Cerrar':'Close','Editor manual · Traductor en el teléfono · Código abierto GPL-3.0':'Manual editor · On-phone translator · Open source GPL-3.0','Creado por C4pcamacho':'Made by C4pcamacho','¡Bienvenido!':'Welcome!','Empezar':'Start','Guardar':'Save','Añadir':'Add','Mover':'Move','Borrar':'Erase','Área':'Area','Texto':'Text','Traducir':'Translate','Ajustes':'Settings','Idioma del manga':'Manga language','El idioma que está escrito en tus páginas.':'The language written on your pages.','Preparar traductor':'Prepare translator','Descarga los modelos una sola vez. Usa Wi-Fi.':'Downloads the models once. Use Wi-Fi.','Subir páginas':'Upload pages','Elige una o varias imágenes del capítulo.':'Pick one or more chapter images.','Al terminar podrás descargar o revisar.':'When done you can download or review.','Japonés':'Japanese','Coreano':'Korean','Inglés':'English','⬇ Preparar traductor (una vez, con Wi-Fi)':'⬇ Prepare translator (once, on Wi-Fi)','⬆ Subir capítulo':'⬆ Upload chapter','⚡ Traducir':'⚡ Translate','⬇ Descargar capítulo':'⬇ Download chapter','‹ Volver al inicio':'‹ Back to home','📱 Todo en tu teléfono · en desarrollo':'📱 All on your phone · in development','⌨ Teclado':'⌨ Keyboard','A Estilo':'A Style','T Fuente':'T Font','Negrita':'Bold','Sombra':'Shadow','Contorno':'Outline','Opacidad':'Opacity','Tamaño':'Size','Grosor':'Width','Fuente':'Font'};
+  let ingles=false;
+  try{ingles=localStorage.getItem('idioma')==='en'}catch(e){}
+  lang.onclick=()=>{try{localStorage.setItem('idioma',ingles?'es':'en')}catch(e){}location.reload()};
+  if(ingles){
+    lang.textContent='🌐 Español';document.documentElement.lang='en';
+    const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+    while((n=w.nextNode())){const t=n.data.trim();if(EN[t])n.data=n.data.replace(t,EN[t])}
+  }
+  letras(document.querySelector('#auto h2'));
+  letras(document.querySelector('#auto>a[href="#inicio"]'));
+})();
