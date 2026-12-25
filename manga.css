@@ -29,3 +29,27 @@ footer .acciones button { flex-direction: row; }
 #aurl, #amodo { width: 100%; max-width: 330px; flex-shrink: 0; padding: 10px; font-size: 16px; }
 #ares { max-width: 100%; border: 3px solid #000; box-shadow: 5px 5px 0 var(--red); }
 #auto button:disabled { opacity: .4; }
+#pincel { position: fixed; z-index: 18; left: 50%; top: 45%; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid var(--red); background: #ffd23f55; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+#ayuda { margin: 0; padding: 8px 14px; border-radius: 14px; border: 2px solid #000; background: #fff; color: #000; font-size: 12px; font-weight: 800; line-height: 1.35; }
+body:not([data-vista=manual]) #pincel { display: none; }
+#carga { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(#2b2d42 1.5px, transparent 1.6px) 0 0 / 14px 14px var(--ink); animation: irse .4s 1.6s forwards; }
+#carga img { border-radius: 28px; border: 3px solid #000; box-shadow: 7px 7px 0 var(--red); animation: latir 1s ease-in-out infinite alternate; }
+#carga b { font: 400 34px var(--titulo); letter-spacing: 2px; text-shadow: 3px 3px 0 var(--red); }
+#carga i { width: 180px; height: 10px; border: 2px solid #000; border-radius: 10px; background: linear-gradient(var(--yellow), var(--yellow)) 0 0 / 0 100% no-repeat #fff; animation: llenar 1.5s ease-out forwards; }
+@keyframes llenar { to { background-size: 100% 100%; } }
+@keyframes latir { to { transform: scale(1.07) rotate(-3deg); } }
+@keyframes irse { to { opacity: 0; visibility: hidden; } }
+#mabrir { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 12px; font-size: 20px; background: var(--panel); border: 2px solid #000; box-shadow: 3px 3px 0 var(--red); }
+#menu { position: fixed; inset: 0; z-index: 40; background: #000a; text-align: left; }
+#menu nav { width: min(74vw, 270px); height: 100%; display: flex; flex-direction: column; gap: 14px; padding: calc(20px + env(safe-area-inset-top)) 16px 20px; background: var(--panel); border-right: 3px solid #000; box-shadow: 6px 0 0 var(--red); }
+#menu nav > b { font: 400 26px var(--titulo); color: var(--yellow); letter-spacing: 1px; }
+#menu p { margin: 0; font-size: 17px; font-weight: 800; }
+#menu small { font-size: 11px; opacity: .6; }
+#menu a { color: var(--txt); font-size: 13px; }
+#mcerrar { margin-top: auto; }
+#bienvenida { position: fixed; inset: 0; z-index: 90; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 18px; padding: 24px; background: var(--ink); }
+#bienvenida h2 { font-size: 42px; }
+#bienvenida ul { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 330px; display: flex; flex-direction: column; gap: 12px; }
+#bienvenida li { padding: 12px 14px; border: 3px solid #000; border-radius: 14px; background: var(--panel); box-shadow: 4px 4px 0 var(--red); font-size: 13px; text-align: left; }
+#bienvenida li b { display: block; font-size: 16px; color: var(--yellow); }
+#bempezar { width: 100%; max-width: 330px; font-size: 17px; background: var(--yellow); color: #000; }
