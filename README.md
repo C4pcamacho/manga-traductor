@@ -57,24 +57,26 @@
 
 Idea y dirección: [C4pcamacho](https://github.com/C4pcamacho) · [GPL-3.0](LICENSE) · [Seguridad](SECURITY.md)
 
+<br><br><br>
+
 ---
 
-<div align="center">
+<img src="separador.svg" alt="English version" width="100%">
 
-<img src="portada.svg" alt="Manga Traductor" width="100%">
-
-[🇪🇸 ESPAÑOL](#español) · [🇬🇧 ENGLISH](#english)
+<br><br>
 
 ## English
 
-<a href="https://c4pcamacho.github.io/manga-traductor/"><img src="boton.svg" alt="Edit online" width="100%"></a>
+<img src="portada-en.svg" alt="Manga Traductor" width="100%">
+
+<a href="https://c4pcamacho.github.io/manga-traductor/"><img src="boton-en.svg" alt="Edit online" width="100%"></a>
 
 </div>
 
 > [!NOTE]
 > Your pages are processed **on your phone**.
 
-<img src="s-funciones.svg" alt="Herramientas" width="100%">
+<img src="s-funciones-en.svg" alt="Herramientas" width="100%">
 
 | | Manual editor |
 |:-:|---|
@@ -85,12 +87,12 @@ Idea y dirección: [C4pcamacho](https://github.com/C4pcamacho) · [GPL-3.0](LICE
 | 🔍 | Magnifier, pointer and zoom |
 | 💾 | Undo, redo and save as PNG |
 
-<img src="s-gestos.svg" alt="Gestures" width="100%">
+<img src="s-gestos-en.svg" alt="Gestures" width="100%">
 
 - 🤏 Two fingers: zoom. With a text selected, resize and rotate it.
 - 👆 Drag a text to move it; double-tap to edit it.
 
-<img src="s-uso.svg" alt="Traducción automática" width="100%">
+<img src="s-uso-en.svg" alt="Traducción automática" width="100%">
 
 > [!WARNING]
 > **CronosJC is in development.** It may miss bubbles and make mistakes.
@@ -107,7 +109,7 @@ Idea y dirección: [C4pcamacho](https://github.com/C4pcamacho) · [GPL-3.0](LICE
 - On-phone translation, **?** help buttons and animated background.
 - Android app, loading and welcome screens.
 
-<img src="s-futuro.svg" alt="Próximos pasos" width="100%">
+<img src="s-futuro-en.svg" alt="Próximos pasos" width="100%">
 
 - [ ] Better bubble detection
 - [ ] Stickers, filters and crop
