@@ -96,18 +96,43 @@
     [...t].forEach((l,n)=>{const i=crear('i','',l);i.style.setProperty('--n',n);el.append(i)});
   }
   const nav=document.querySelector('#menu nav'),autor=nav.querySelector('p');
-  autor.before(crear('div','avatar','C'));
+  const foto=crear('img','avatar');foto.src='avatar.jpg';foto.alt='Foto de C4pcamacho';autor.before(foto);
   const ficha=crear('div','ficha','Editor manual · Traductor en el teléfono · Código abierto GPL-3.0');
   autor.after(ficha);
-  for(const [t,u] of [['Reportar un error','issues'],['Seguridad','security']]){
+  for(const [t,u] of [['Seguridad','security']]){
     const a=crear('a','',t);a.href='https://github.com/C4pcamacho/manga-traductor/'+u;a.target='_blank';a.rel='noopener';$('mcerrar').before(a);
   }
+  const rep=crear('button','','🐞 Reportar un problema');rep.type='button';$('mver').after(rep);
+  const caja=crear('div');caja.id='reporte';caja.hidden=true;
+  caja.innerHTML=`<form><h3>¿Qué pasó? 🛠️</h3><p>Cuéntalo con tus palabras. No escribas datos personales.</p>
+  <select id="rtipo"><option>😵 Algo no funciona</option><option>🔤 La traducción salió mal</option><option>👀 Se ve raro</option><option>💡 Tengo una idea</option></select>
+  <textarea id="rtexto" rows="4" placeholder="Ejemplo: toqué Guardar y no pasó nada" required></textarea>
+  <button type="button" id="rshare">📤 Enviar desde mi teléfono</button>
+  <button type="button" id="rgit">🐙 Publicar en GitHub (pide cuenta)</button>
+  <button type="button" id="rno">Cancelar</button><p id="rinfo" role="status"></p></form>`;
+  document.body.append(caja);
+  const informe=()=>{
+    if(!$('rtexto').value.trim()){$('rinfo').textContent='Escribe primero qué pasó.';return null}
+    return{title:'Manga Traductor: '+$('rtipo').value,text:$('rtipo').value+'\n\n'+$('rtexto').value.trim()+'\n\nTeléfono y navegador: '+navigator.userAgent};
+  };
+  rep.onclick=()=>{$('menu').hidden=true;$('rinfo').textContent='';caja.hidden=false};
+  $('rno').onclick=()=>caja.hidden=true;
+  $('rshare').onclick=async()=>{
+    const r=informe();if(!r)return;
+    try{
+      if(navigator.share){await navigator.share(r);$('rinfo').textContent='¡Gracias! 💛'}
+      else{await navigator.clipboard.writeText(r.title+'\n'+r.text);$('rinfo').textContent='Copiado. Pégalo en un mensaje.'}
+    }catch(e){if(e.name!=='AbortError')$('rinfo').textContent='No se pudo enviar.'}
+  };
+  $('rgit').onclick=()=>{
+    const r=informe();if(!r)return;
+    window.open('https://github.com/C4pcamacho/manga-traductor/issues/new?title='+encodeURIComponent(r.title)+'&body='+encodeURIComponent(r.text),'_blank','noopener');
+  };
   const lang=crear('button','','🌐 English');lang.type='button';$('mver').after(lang);
   document.querySelector('#inicio').append(crear('p','firma','Creado por C4pcamacho'));
 
   const dudas=[];
   const duda=(caja,donde)=>{const q=crear('button','duda','?');q.type='button';q.setAttribute('aria-label','Ayuda');donde.append(q);dudas.push([q,caja])};
-  document.querySelectorAll('.paso').forEach(p=>duda(p,p));
   const dq=$('dock');duda($('ayuda'),dq);dq.prepend(dq.lastElementChild);
   const q0=dudas[dudas.length-1][0];
   document.querySelectorAll('[data-m]').forEach(o=>o.addEventListener('click',()=>q0.hidden=!['erase','area'].includes(o.dataset.m)));
@@ -149,7 +174,7 @@
     texts=texts.map(t=>({...t,x:H-t.y,y:t.x,r:(t.r||0)+Math.PI/2}));sel=null;fit();draw();
   };
 
-  const EN={'¿Qué quieres hacer hoy?':'What do you want to do today?','Editar manualmente':'Edit manually','Borra y escribe la traducción tú mismo':'Erase and write the translation yourself','Traducción automática':'Auto translation','En desarrollo: muy crudo todavía':'In development: still very rough','Autor de la app':'App author','¿Qué incluye?':'What is included?','Proyecto en GitHub':'Project on GitHub','Reportar un error':'Report a bug','Seguridad':'Security','Cerrar':'Close','Editor manual · Traductor en el teléfono · Código abierto GPL-3.0':'Manual editor · On-phone translator · Open source GPL-3.0','Creado por C4pcamacho':'Made by C4pcamacho','¡Bienvenido!':'Welcome!','Empezar':'Start','Guardar':'Save','Añadir':'Add','Mover':'Move','Borrar':'Erase','Área':'Area','Texto':'Text','Traducir':'Translate','Ajustes':'Settings','Idioma del manga':'Manga language','El idioma que está escrito en tus páginas.':'The language written on your pages.','Preparar traductor':'Prepare translator','Descarga los modelos una sola vez. Usa Wi-Fi.':'Downloads the models once. Use Wi-Fi.','Subir páginas':'Upload pages','Elige una o varias imágenes del capítulo.':'Pick one or more chapter images.','Al terminar podrás descargar o revisar.':'When done you can download or review.','Japonés':'Japanese','Coreano':'Korean','Inglés':'English','⬇ Preparar traductor (una vez, con Wi-Fi)':'⬇ Prepare translator (once, on Wi-Fi)','⬆ Subir capítulo':'⬆ Upload chapter','⚡ Traducir':'⚡ Translate','⬇ Descargar capítulo':'⬇ Download chapter','‹ Volver al inicio':'‹ Back to home','📱 Todo en tu teléfono · en desarrollo':'📱 All on your phone · in development','⌨ Teclado':'⌨ Keyboard','A Estilo':'A Style','T Fuente':'T Font','Negrita':'Bold','Sombra':'Shadow','Contorno':'Outline','Opacidad':'Opacity','Tamaño':'Size','Grosor':'Width','Fuente':'Font'};
+  const EN={'¿Qué quieres hacer hoy?':'What do you want to do today?','Editar manualmente':'Edit manually','Borra y escribe la traducción tú mismo':'Erase and write the translation yourself','Traducción automática':'Auto translation','En desarrollo: muy crudo todavía':'In development: still very rough','Autor de la app':'App author','¿Qué incluye?':'What is included?','Proyecto en GitHub':'Project on GitHub','🐞 Reportar un problema':'🐞 Report a problem','¿Qué pasó? 🛠️':'What happened? 🛠️','Cuéntalo con tus palabras. No escribas datos personales.':'Tell it in your own words. Do not write personal data.','😵 Algo no funciona':'😵 Something does not work','🔤 La traducción salió mal':'🔤 The translation is wrong','👀 Se ve raro':'👀 It looks odd','💡 Tengo una idea':'💡 I have an idea','📤 Enviar desde mi teléfono':'📤 Send from my phone','🐙 Publicar en GitHub (pide cuenta)':'🐙 Post on GitHub (account needed)','Cancelar':'Cancel','Seguridad':'Security','Cerrar':'Close','Editor manual · Traductor en el teléfono · Código abierto GPL-3.0':'Manual editor · On-phone translator · Open source GPL-3.0','Creado por C4pcamacho':'Made by C4pcamacho','¡Bienvenido!':'Welcome!','Empezar':'Start','Guardar':'Save','Añadir':'Add','Mover':'Move','Borrar':'Erase','Área':'Area','Texto':'Text','Traducir':'Translate','Ajustes':'Settings','Idioma del manga':'Manga language','El idioma que está escrito en tus páginas.':'The language written on your pages.','Preparar traductor':'Prepare translator','Descarga los modelos una sola vez. Usa Wi-Fi.':'Downloads the models once. Use Wi-Fi.','Subir páginas':'Upload pages','Elige una o varias imágenes del capítulo.':'Pick one or more chapter images.','Al terminar podrás descargar o revisar.':'When done you can download or review.','Japonés':'Japanese','Coreano':'Korean','Inglés':'English','⬇ Preparar traductor (una vez, con Wi-Fi)':'⬇ Prepare translator (once, on Wi-Fi)','⬆ Subir capítulo':'⬆ Upload chapter','⚡ Traducir':'⚡ Translate','⬇ Descargar capítulo':'⬇ Download chapter','‹ Volver al inicio':'‹ Back to home','📱 Todo en tu teléfono · en desarrollo':'📱 All on your phone · in development','⌨ Teclado':'⌨ Keyboard','A Estilo':'A Style','T Fuente':'T Font','Negrita':'Bold','Sombra':'Shadow','Contorno':'Outline','Opacidad':'Opacity','Tamaño':'Size','Grosor':'Width','Fuente':'Font'};
   let ingles=false;
   try{ingles=localStorage.getItem('idioma')==='en'}catch(e){}
   lang.onclick=()=>{try{localStorage.setItem('idioma',ingles?'es':'en')}catch(e){}location.reload()};

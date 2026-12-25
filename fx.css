@@ -62,3 +62,17 @@ body.saliendo :is(#inicio,#auto,header,main,#dock){opacity:0;transform:scale(.96
 @keyframes flota{to{transform:translateY(-8px)}}
 @keyframes entraizq{from{opacity:0;transform:translateX(-30px)}}
 @keyframes ola{30%{transform:translateY(-6px);color:#fff}60%{transform:none}}
+img.avatar{object-fit:cover;background:none;width:86px;height:86px}
+#reporte{position:fixed;inset:0;z-index:80;overflow-y:auto;display:flex;padding:16px;background:#000c}
+#reporte form{margin:auto;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;padding:16px;border:3px solid #000;border-radius:20px;background:var(--panel);box-shadow:6px 6px 0 var(--red)}
+#reporte h3{margin:0;font:400 28px var(--titulo);color:var(--yellow)}
+#reporte p{margin:0;font-size:13px}
+#reporte :is(select,textarea){width:100%;padding:10px;font-size:16px;border-radius:10px;background:var(--ink);color:var(--txt);border:1px solid var(--line)}
+#reporte button{font-size:14px}
+#rshare{background:var(--yellow);color:#000}
+#menu,#tx,#bienvenida,#paleta,#reporte{transition:opacity .25s,transform .25s var(--curva),display .25s allow-discrete}
+#menu[hidden],#tx[hidden],#bienvenida[hidden],#paleta[hidden],#reporte[hidden]{opacity:0;pointer-events:none}
+#tx[hidden]{transform:translateY(100%)}
+#menu nav{transition:transform .25s var(--curva)}
+#menu[hidden] nav{transform:translateX(-100%)}
+@starting-style{#menu,#tx,#bienvenida,#paleta,#reporte{opacity:0}}
