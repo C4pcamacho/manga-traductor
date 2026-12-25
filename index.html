@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https: http://localhost:8000 http://127.0.0.1:8000; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manga Traductor</title>
@@ -18,16 +18,18 @@
  <h2>Manga<br>Traductor</h2>
  <p>¿Qué quieres hacer hoy?</p>
  <a class="opcion" href="#manual"><b>Editar manualmente</b><span>Borra y escribe la traducción tú mismo</span></a>
- <a class="opcion" href="#auto"><b>Traducción automática</b><span>En desarrollo: detección de globos</span></a>
+ <a class="opcion" href="#auto"><b>Traducción automática</b><span>En prueba: necesita AteneaJC</span></a>
 </section>
 <section id="auto">
  <h2>Auto</h2>
- <p>Fase 1: detectar globos. Lectura y traducción aún no están listas.</p>
+ <p>Tu página se envía a tu servidor AteneaJC.</p>
+ <input id="aurl" type="text" inputmode="url" placeholder="https://tu-atenea.trycloudflare.com" aria-label="Dirección de AteneaJC">
+ <select id="amodo" aria-label="Modo"><option value="offline">Traducir al español</option><option value="none">Solo limpiar globos</option></select>
  <label class="btn">Añadir página<input id="afile" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
- <button id="adetect" type="button" disabled>Detectar globos</button>
+ <button id="atraducir" type="button" disabled>Iniciar CronosJC</button>
  <p id="ainfo" role="status"></p>
- <canvas id="acanvas" width="0" height="0"></canvas>
- <ol class="pasos"><li>Detectar globos (en prueba)</li><li>Leer el texto</li><li>Traducir</li><li>Escribir en la página</li></ol>
+ <img id="ares" alt="Página" hidden>
+ <button id="aeditar" type="button" hidden>Editar manualmente</button>
  <a class="opcion" href="#inicio"><b>‹ Volver al inicio</b></a>
 </section>
 <header>
@@ -49,7 +51,8 @@
 </main>
 <footer>
  <div class="cab"><b>Herramientas</b><button id="tirador" aria-label="Cerrar herramientas">✕</button></div>
- <input id="txt" type="text" placeholder="Escribe la traducción…">
+ <textarea id="txt" rows="2" placeholder="Escribe la traducción…" aria-label="Texto"></textarea>
+ <div class="acciones"><button type="button" id="tdup">⧉ Duplicar</button><button type="button" id="tdel">🗑 Borrar texto</button></div>
  <div class="grupo">
   <button type="button" id="fbtn" class="fila" aria-expanded="false" aria-controls="flist"><small>Fuente</small><span id="fnombre">Comic Neue</span><i>▾</i></button>
   <div id="flist" hidden></div>
