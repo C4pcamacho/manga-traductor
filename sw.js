@@ -1,4 +1,4 @@
-const CACHE='manga-v26';
+const CACHE='manga-v27';
 const FILES=['./','index.html','styles.css','manga.css','auto.css','polish.css','app.js','manga-engine.js','manga-worker.js','local.js','auto.js','fx.js','fx.css','opciones.js','opciones.css','avatar.jpg','color.js','manifest.json','icon-192.png','icon-512.png','icon-maskable.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));

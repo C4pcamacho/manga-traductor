@@ -24,7 +24,7 @@ imágenes ni páginas.
 - `local.js`: OCR y traducción locales, caché OCR por región, caché de traducción
   por página/modelo y aplicación de texto.
 - `auto.js`: importación, revisión visual, procesamiento por página, cancelación y ZIP.
-- `sw.js`: caché nueva `manga-v26`, que incluye los scripts del motor.
+- `sw.js`: caché nueva `manga-v27`, que incluye los scripts del motor.
 
 La interfaz existente conserva sus IDs y funciones. Los nuevos controles se
 añaden dentro de la vista automática y no sustituyen el editor Canvas.

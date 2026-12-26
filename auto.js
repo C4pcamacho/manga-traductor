@@ -48,14 +48,21 @@
   };
 
   async function abrirPagina(f,sesion){
-    const revision=++revisionPaginaCarga,url=URL.createObjectURL(f);
+    const revision=++revisionPaginaCarga;
+    let img=null,url=null;
     try{
-      const img=new Image();
-      await new Promise((ok,mal)=>{
-        img.onload=ok;
-        img.onerror=()=>mal(new Error('no se pudo abrir '+f.name+'. Usa JPG, PNG o WEBP.'));
-        img.src=url;
-      });
+      if(typeof createImageBitmap==='function'){
+        try{img=await createImageBitmap(f)}catch{}
+      }
+      if(!img){
+        url=URL.createObjectURL(f);
+        img=new Image();
+        await new Promise((ok,mal)=>{
+          img.onload=ok;
+          img.onerror=()=>mal(new Error('El navegador no pudo decodificar '+f.name+'. Comprueba que el archivo no esté dañado y que su contenido sea JPG, PNG o WEBP.'));
+          img.src=url;
+        });
+      }
       comprobarSesion(sesion);
       if(revision!==revisionPaginaCarga)throw new Error('la página cambió durante la carga');
       if(!img.width||!img.height||img.width*img.height>40e6)throw new Error('la página supera el límite seguro de 40 megapíxeles');
@@ -67,7 +74,10 @@
       $('vacio').hidden=true;
       draw();fit();
       return revision;
-    }finally{URL.revokeObjectURL(url)}
+    }finally{
+      if(typeof img?.close==='function')img.close();
+      if(url)URL.revokeObjectURL(url);
+    }
   }
 
   function dibujarRevision(){
