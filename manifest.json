@@ -28,8 +28,5 @@
   ],
   "id": "./",
   "orientation": "any",
-  "categories": [
-    "graphics",
-    "entertainment"
-  ]
+  "categories": ["graphics", "entertainment"]
 }

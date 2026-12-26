@@ -1,78 +1,453 @@
-body::before{content:"";position:fixed;inset:-56px;z-index:-1;background:radial-gradient(#3a3d5c 1.6px,transparent 1.8px) 0 0/28px 28px,radial-gradient(#ff4d5a30 1.6px,transparent 1.8px) 14px 14px/56px 56px;animation:deriva 9s linear infinite;pointer-events:none}
-body{isolation:isolate}
-main,#inicio,header,body[data-vista=auto] #auto{background:transparent!important}
-@keyframes deriva{to{transform:translate(56px,56px)}}
-#inicio,#auto,header,main,#dock{transition:opacity .18s,transform .18s}
-body.saliendo :is(#inicio,#auto,header,main,#dock){opacity:0;transform:scale(.96)}
-#volver{width:46px;height:46px;font-size:0;border:2px solid #000;background:var(--red);box-shadow:3px 3px 0 #000}
-#volver::before{content:"✕";font-size:20px;color:#fff}
-.opcion,#mabrir,#vacio .btn{animation:subir .4s var(--curva) backwards}
-.opcion+.opcion{animation-delay:.08s}
-#abrir{display:none}
-#tx{position:fixed;z-index:25;left:0;right:0;bottom:0;max-height:52dvh;display:flex;flex-direction:column;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#111119;border-top:3px solid var(--yellow);border-radius:20px 20px 0 0;animation:subir .25s var(--curva)}
-#tx .arriba{display:flex;gap:8px;align-items:center}
-#tx textarea#txt{flex:1;resize:none}
-#tok{background:var(--yellow);color:#000;font-size:20px}
-#tx .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#tx .tabs button.on{background:var(--yellow);color:#000}
-.hojat{overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:800}
-.hojat input[type=range]{flex:1;min-width:0;accent-color:var(--yellow)}
-.tira{display:flex;gap:10px;overflow-x:auto;padding:4px}
-.tira button{flex:0 0 32px;min-width:32px;min-height:32px;border-radius:50%;border:2px solid #fff}
-.rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.rejilla button.on{background:var(--yellow);color:#000}
-.asa{position:fixed;z-index:12;min-width:34px;min-height:34px;padding:0;border-radius:50%;background:#fff;color:#000;border:2px solid #000;touch-action:none;font-size:15px}
-.paso{width:100%;max-width:340px;flex-shrink:0;padding:12px;border:1px solid #57e6ff44;border-radius:18px;background:#10142bdd;display:flex;flex-direction:column;gap:8px;text-align:left}
-.paso b{color:#57e6ff;font-size:15px}
-.paso small{opacity:.75}
-.paso>:is(button,.btn){width:100%!important}
-.idiomas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.idiomas button{font-size:13px}
-.idiomas button.on{background:linear-gradient(135deg,#7b2ff7,#00b4d8);border-color:#57e6ff}
-@media(prefers-reduced-motion:reduce){body::before{animation:none}}
-.tira,.rejilla,.hojat .fila,.hojat .grupo{flex-shrink:0}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -56px;
+  z-index: -1;
+  background:
+    radial-gradient(#3a3d5c 1.6px, transparent 1.8px) 0 0/28px 28px,
+    radial-gradient(#ff4d5a30 1.6px, transparent 1.8px) 14px 14px/56px 56px;
+  animation: deriva 9s linear infinite;
+  pointer-events: none;
+}
+body {
+  isolation: isolate;
+}
+main,
+#inicio,
+header,
+body[data-vista="auto"] #auto {
+  background: transparent !important;
+}
+@keyframes deriva {
+  to {
+    transform: translate(56px, 56px);
+  }
+}
+#inicio,
+#auto,
+header,
+main,
+#dock {
+  transition:
+    opacity 0.18s,
+    transform 0.18s;
+}
+body.saliendo :is(#inicio, #auto, header, main, #dock) {
+  opacity: 0;
+  transform: scale(0.96);
+}
+#volver {
+  width: 46px;
+  height: 46px;
+  font-size: 0;
+  border: 2px solid #000;
+  background: var(--red);
+  box-shadow: 3px 3px 0 #000;
+}
+#volver::before {
+  content: "✕";
+  font-size: 20px;
+  color: #fff;
+}
+.opcion,
+#mabrir,
+#vacio .btn {
+  animation: subir 0.4s var(--curva) backwards;
+}
+.opcion + .opcion {
+  animation-delay: 0.08s;
+}
+#abrir {
+  display: none;
+}
+#tx {
+  position: fixed;
+  z-index: 25;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 52dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  background: #111119;
+  border-top: 3px solid var(--yellow);
+  border-radius: 20px 20px 0 0;
+  animation: subir 0.25s var(--curva);
+}
+#tx .arriba {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#tx textarea#txt {
+  flex: 1;
+  resize: none;
+}
+#tok {
+  background: var(--yellow);
+  color: #000;
+  font-size: 20px;
+}
+#tx .tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+#tx .tabs button.on {
+  background: var(--yellow);
+  color: #000;
+}
+.hojat {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.hojat input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--yellow);
+}
+.tira {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px;
+}
+.tira button {
+  flex: 0 0 32px;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.rejilla button.on {
+  background: var(--yellow);
+  color: #000;
+}
+.asa {
+  position: fixed;
+  z-index: 12;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+  touch-action: none;
+  font-size: 15px;
+}
+.paso {
+  width: 100%;
+  max-width: 340px;
+  flex-shrink: 0;
+  padding: 12px;
+  border: 1px solid #57e6ff44;
+  border-radius: 18px;
+  background: #10142bdd;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+.paso b {
+  color: #57e6ff;
+  font-size: 15px;
+}
+.paso small {
+  opacity: 0.75;
+}
+.paso > :is(button, .btn) {
+  width: 100% !important;
+}
+.idiomas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.idiomas button {
+  font-size: 13px;
+}
+.idiomas button.on {
+  background: linear-gradient(135deg, #7b2ff7, #00b4d8);
+  border-color: #57e6ff;
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+.tira,
+.rejilla,
+.hojat .fila,
+.hojat .grupo {
+  flex-shrink: 0;
+}
 
-#inicio h2::before{content:"";display:block;width:104px;height:104px;margin:0 auto 14px;border:3px solid #000;border-radius:28px;background:url(icon-192.png) center/cover;box-shadow:7px 7px 0 var(--red);animation:flota 3s ease-in-out infinite alternate}
-.opcion{flex-direction:row!important;flex-wrap:wrap;padding-left:66px!important;min-height:78px;align-content:center;background:linear-gradient(120deg,#23253a,#15162200)!important}
-.opcion b,.opcion span{width:100%}
-.opcion::before{position:absolute;left:18px;top:50%;translate:0 -50%;font-size:30px;content:"✍️"}
-.opcion[href="#auto"]::before{content:"⚡"}
-.firma{font-size:11px;opacity:.6}
-#menu nav{overflow-y:auto}
-#menu nav>*{animation:entraizq .4s var(--curva) backwards}
-#menu nav>:nth-child(2){animation-delay:.05s}#menu nav>:nth-child(3){animation-delay:.1s}#menu nav>:nth-child(4){animation-delay:.15s}#menu nav>:nth-child(n+5){animation-delay:.2s}
-.avatar{width:62px;height:62px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;font:400 34px var(--titulo);color:#000;background:conic-gradient(var(--yellow),var(--red),#7b2ff7,var(--yellow));border:3px solid #000;animation:flota 2s ease-in-out infinite alternate!important}
-.ficha{font-size:12px;line-height:1.6;padding:10px;border:1px solid var(--line);border-radius:12px}
-.letras i{display:inline-block;font-style:normal;white-space:pre;animation:ola 1.6s ease-in-out infinite;animation-delay:calc(var(--n)*.07s)}
-#auto>a[href="#inicio"]{display:block;flex-shrink:0;padding:13px 24px;border-radius:30px;border:2px solid #57e6ff;text-decoration:none;font-weight:800;box-shadow:0 0 18px #57e6ff66}
-.paso{position:relative}
-.paso small,#ayuda{display:none!important}
-.paso.ver small{display:block!important}
-#ayuda.ver{display:block!important}
-.duda{min-width:28px!important;min-height:28px!important;width:28px!important;padding:0!important;border-radius:50%;font-size:14px}
-.paso>.duda{position:absolute;top:8px;right:8px}
-#dock>.duda{align-self:flex-end}
-#tx{max-height:40dvh;gap:5px;padding-top:7px}
-#tx textarea#txt{height:44px}
-#tx button{min-height:34px;padding:4px}
-#tx .rejilla button{font-size:10px}
-#tx .muestra input[type=color]{width:34px;height:34px}
-#tx .muestra::after{display:none}
-#tx .fila{min-height:32px}
-@keyframes flota{to{transform:translateY(-8px)}}
-@keyframes entraizq{from{opacity:0;transform:translateX(-30px)}}
-@keyframes ola{30%{transform:translateY(-6px);color:#fff}60%{transform:none}}
-img.avatar{object-fit:cover;background:none;width:86px;height:86px}
-#reporte{position:fixed;inset:0;z-index:80;overflow-y:auto;display:flex;padding:16px;background:#000c}
-#reporte form{margin:auto;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;padding:16px;border:3px solid #000;border-radius:20px;background:var(--panel);box-shadow:6px 6px 0 var(--red)}
-#reporte h3{margin:0;font:400 28px var(--titulo);color:var(--yellow)}
-#reporte p{margin:0;font-size:13px}
-#reporte :is(select,textarea){width:100%;padding:10px;font-size:16px;border-radius:10px;background:var(--ink);color:var(--txt);border:1px solid var(--line)}
-#reporte button{font-size:14px}
-#rshare{background:var(--yellow);color:#000}
-#menu,#tx,#bienvenida,#paleta,#reporte{transition:opacity .25s,transform .25s var(--curva),display .25s allow-discrete}
-#menu[hidden],#tx[hidden],#bienvenida[hidden],#paleta[hidden],#reporte[hidden]{opacity:0;pointer-events:none}
-#tx[hidden]{transform:translateY(100%)}
-#menu nav{transition:transform .25s var(--curva)}
-#menu[hidden] nav{transform:translateX(-100%)}
-@starting-style{#menu,#tx,#bienvenida,#paleta,#reporte{opacity:0}}
+#inicio h2::before {
+  content: "";
+  display: block;
+  width: 104px;
+  height: 104px;
+  margin: 0 auto 14px;
+  border: 3px solid #000;
+  border-radius: 28px;
+  background: url(icon-192.png) center/cover;
+  box-shadow: 7px 7px 0 var(--red);
+  animation: flota 3s ease-in-out infinite alternate;
+}
+.opcion {
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  padding-left: 66px !important;
+  min-height: 78px;
+  align-content: center;
+  background: linear-gradient(120deg, #23253a, #15162200) !important;
+}
+.opcion b,
+.opcion span {
+  width: 100%;
+}
+.opcion::before {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 30px;
+  content: "✍️";
+}
+.opcion[href="#auto"]::before {
+  content: "⚡";
+}
+.firma {
+  font-size: 11px;
+  opacity: 0.6;
+}
+#menu nav {
+  overflow-y: auto;
+}
+#menu nav > * {
+  animation: entraizq 0.4s var(--curva) backwards;
+}
+#menu nav > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+#menu nav > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+#menu nav > :nth-child(4) {
+  animation-delay: 0.15s;
+}
+#menu nav > :nth-child(n + 5) {
+  animation-delay: 0.2s;
+}
+.avatar {
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 400 34px var(--titulo);
+  color: #000;
+  background: conic-gradient(var(--yellow), var(--red), #7b2ff7, var(--yellow));
+  border: 3px solid #000;
+  animation: flota 2s ease-in-out infinite alternate !important;
+}
+.ficha {
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.letras i {
+  display: inline-block;
+  font-style: normal;
+  white-space: pre;
+  animation: ola 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--n) * 0.07s);
+}
+#auto > a[href="#inicio"] {
+  display: block;
+  flex-shrink: 0;
+  padding: 13px 24px;
+  border-radius: 30px;
+  border: 2px solid #57e6ff;
+  text-decoration: none;
+  font-weight: 800;
+  box-shadow: 0 0 18px #57e6ff66;
+}
+.paso {
+  position: relative;
+}
+.paso small,
+#ayuda {
+  display: none !important;
+}
+.paso.ver small {
+  display: block !important;
+}
+#ayuda.ver {
+  display: block !important;
+}
+.duda {
+  min-width: 28px !important;
+  min-height: 28px !important;
+  width: 28px !important;
+  padding: 0 !important;
+  border-radius: 50%;
+  font-size: 14px;
+}
+.paso > .duda {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+#dock > .duda {
+  align-self: flex-end;
+}
+#tx {
+  max-height: 40dvh;
+  gap: 5px;
+  padding-top: 7px;
+}
+#tx textarea#txt {
+  height: 44px;
+}
+#tx button {
+  min-height: 34px;
+  padding: 4px;
+}
+#tx .rejilla button {
+  font-size: 10px;
+}
+#tx .muestra input[type="color"] {
+  width: 34px;
+  height: 34px;
+}
+#tx .muestra::after {
+  display: none;
+}
+#tx .fila {
+  min-height: 32px;
+}
+@keyframes flota {
+  to {
+    transform: translateY(-8px);
+  }
+}
+@keyframes entraizq {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+}
+@keyframes ola {
+  30% {
+    transform: translateY(-6px);
+    color: #fff;
+  }
+  60% {
+    transform: none;
+  }
+}
+img.avatar {
+  object-fit: cover;
+  background: none;
+  width: 86px;
+  height: 86px;
+}
+#reporte {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow-y: auto;
+  display: flex;
+  padding: 16px;
+  background: #000c;
+}
+#reporte form {
+  margin: auto;
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 3px solid #000;
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: 6px 6px 0 var(--red);
+}
+#reporte h3 {
+  margin: 0;
+  font: 400 28px var(--titulo);
+  color: var(--yellow);
+}
+#reporte p {
+  margin: 0;
+  font-size: 13px;
+}
+#reporte :is(select, textarea) {
+  width: 100%;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--txt);
+  border: 1px solid var(--line);
+}
+#reporte button {
+  font-size: 14px;
+}
+#rshare {
+  background: var(--yellow);
+  color: #000;
+}
+#menu,
+#tx,
+#bienvenida,
+#paleta,
+#reporte {
+  transition:
+    opacity 0.25s,
+    transform 0.25s var(--curva),
+    display 0.25s allow-discrete;
+}
+#menu[hidden],
+#tx[hidden],
+#bienvenida[hidden],
+#paleta[hidden],
+#reporte[hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+#tx[hidden] {
+  transform: translateY(100%);
+}
+#menu nav {
+  transition: transform 0.25s var(--curva);
+}
+#menu[hidden] nav {
+  transform: translateX(-100%);
+}
+@starting-style {
+  #menu,
+  #tx,
+  #bienvenida,
+  #paleta,
+  #reporte {
+    opacity: 0;
+  }
+}

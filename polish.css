@@ -1,21 +1,24 @@
 /* Manga Traductor · pulido visual conservador */
 :root {
-  --curva: cubic-bezier(.22, 1, .36, 1);
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Evita desplazamientos horizontales accidentales sin interferir con los gestos */
-html, body {
+html,
+body {
   overflow-x: hidden;
 }
 
 /* Controles: respuesta rápida y accesibilidad */
-button, .btn, .opcion {
+button,
+.btn,
+.opcion {
   transition:
-    transform .15s var(--curva),
-    border-color .2s ease,
-    filter .2s ease,
-    opacity .2s ease,
-    box-shadow .2s ease;
+    transform 0.15s var(--curva),
+    border-color 0.2s ease,
+    filter 0.2s ease,
+    opacity 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 :is(button, .btn, a, select, textarea, input):focus-visible {
@@ -25,13 +28,13 @@ button, .btn, .opcion {
 
 button:disabled,
 .btn:has(input:disabled) {
-  opacity: .45;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 button:active,
 .btn:active {
-  transform: scale(.97);
+  transform: scale(0.97);
 }
 
 /* Tarjetas de inicio */
@@ -89,35 +92,59 @@ header {
 #inicio h2,
 #inicio > p,
 #inicio .opcion {
-  animation: aparecer .35s var(--curva) both;
+  animation: aparecer 0.35s var(--curva) both;
 }
 
-#inicio > p { animation-delay: .04s; }
-#inicio .opcion:nth-of-type(1) { animation-delay: .08s; }
-#inicio .opcion:nth-of-type(2) { animation-delay: .13s; }
+#inicio > p {
+  animation-delay: 0.04s;
+}
+#inicio .opcion:nth-of-type(1) {
+  animation-delay: 0.08s;
+}
+#inicio .opcion:nth-of-type(2) {
+  animation-delay: 0.13s;
+}
 
 #menu nav {
-  animation: deslizar .28s var(--curva);
+  animation: deslizar 0.28s var(--curva);
 }
 
 #paleta .hoja,
 #bienvenida ul {
-  animation: subir .3s var(--curva);
+  animation: subir 0.3s var(--curva);
 }
 
 @keyframes aparecer {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes subir {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes deslizar {
-  from { transform: translateX(-12px); opacity: .7; }
-  to { transform: translateX(0); opacity: 1; }
+  from {
+    transform: translateX(-12px);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
 /* Pantallas horizontales y de poca altura */
