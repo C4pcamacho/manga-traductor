@@ -1,0 +1,37 @@
+name: Crear APK
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.7.1'
+      - name: Meter la web dentro de la app
+        run: |
+          unzip -q android.zip
+          mkdir -p android/app/src/main/assets android/app/src/main/res/drawable
+          cp *.html *.js *.css *.json *.png *.jpg android/app/src/main/assets/
+          cp icon-512.png android/app/src/main/res/drawable/icono.png
+      - name: Compilar
+        working-directory: android
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/clave.keystore"
+            export KEYSTORE_FILE="$RUNNER_TEMP/clave.keystore"
+          fi
+          gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manga-traductor-apk
+          path: android/app/build/outputs/apk/debug/*.apk
