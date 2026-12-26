@@ -10,7 +10,7 @@
       await CJ.preparar($('cidioma').value,barra);
       estado('Traductor guardado en tu teléfono.');
     }catch(e){estado('No se pudo descargar: '+(e.message||e))}
-    window.alProgreso=null;ocupado=false;botones();
+    finally{window.alProgreso=null;ocupado=false;botones()}
   };
   $('afile').onchange=e=>{
     paginas=[...e.target.files].filter(f=>['image/png','image/jpeg','image/webp'].includes(f.type)&&f.size<30e6)
@@ -19,12 +19,15 @@
     estado(`${paginas.length} página(s) listas.`);botones();
   };
   async function abrirPagina(f){
+    const revision=++revisionPagina;
     const url=URL.createObjectURL(f);
     try{
       const img=new Image();img.src=url;await img.decode();
+      if(revision!==revisionPagina)throw new Error('La página cambió durante la carga.');
       if(img.width*img.height>40e6)throw new Error('una página es demasiado grande');
       base.width=c.width=img.width;base.height=c.height=img.height;b.drawImage(img,0,0);
       texts=[];hist=[];rehacer=[];sel=null;zoom=1;name=f.name.replace(/\.\w+$/,'');$('vacio').hidden=true;draw();
+      return revision;
     }finally{URL.revokeObjectURL(url)}
   }
   function globos(){
@@ -49,26 +52,38 @@
   }
   $('atraducir').onclick=async()=>{
     ocupado=true;botones();hechas=[];$('tidioma').value=$('cidioma').value;barra(0);
-    let total=0;
+    let total=0,fallidos=0;
     try{
       for(let n=0;n<paginas.length;n++){
-        await abrirPagina(paginas[n]);
+        const revision=await abrirPagina(paginas[n]);
         const zonas=globos();
+        if(revision!==revisionPagina)throw new Error('La página cambió; se detuvo el procesamiento.');
         for(let i=0;i<zonas.length;i++){
+          if(revision!==revisionPagina)throw new Error('La página cambió; se detuvo el procesamiento.');
           estado(`Página ${n+1} de ${paginas.length}: globo ${i+1} de ${zonas.length}`);
-          if(await traducirZona(zonas[i]))total++;
+          if(await traducirZona(zonas[i]))total++;else fallidos++;
+          if(revision!==revisionPagina)throw new Error('La página cambió; se detuvo el procesamiento.');
           barra((n+(i+1)/zonas.length)/paginas.length*100);
         }
+        if(revision!==revisionPagina)throw new Error('La página cambió; se detuvo el procesamiento.');
         draw(false);
         const png=await new Promise(ok=>c.toBlob(ok,'image/png'));
+        if(revision!==revisionPagina)throw new Error('La página cambió; se detuvo el procesamiento.');
         if(!png)throw new Error('no se pudo generar el PNG de una página');
-        hechas.push(new Uint8Array(await png.arrayBuffer()));
+        const imagen=new Uint8Array(await png.arrayBuffer());
+        if(revision!==revisionPagina)throw new Error('La página cambió; se detuvo el procesamiento.');
+        hechas.push(imagen);
         draw();barra((n+1)/paginas.length*100);
       }
-      estado(total?`Listo: ${total} globos traducidos.`:'No encontré texto. Prueba el botón Traducir del editor.');
+      estado(total
+        ?`Listo: ${total} globo(s) traducido(s)${fallidos?`; ${fallidos} fallaron`:''}.`
+        :fallidos?`No se pudieron completar ${fallidos} globo(s). Revisa el mensaje y vuelve a intentarlo.`
+        :'No encontré texto. Prueba el botón Traducir del editor.');
     }catch(e){estado('Falló: '+(e.message||e))}
-    ocupado=false;botones();
-    $('abajar').hidden=!hechas.length;$('arevisar').hidden=!c.width;
+    finally{
+      ocupado=false;botones();
+      $('abajar').hidden=!hechas.length;$('arevisar').hidden=!c.width;
+    }
   };
   function zip(archivos){
     const tabla=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
@@ -86,10 +101,20 @@
     return new Blob([...partes,...indice,new Uint8Array([...num(0x06054b50,4),...num(0,4),...num(t,2),...num(t,2),...num(tam,4),...num(pos,4),...num(0,2)])],{type:'application/zip'});
   }
   $('abajar').onclick=()=>{
-    const blob=zip(hechas.map((d,i)=>[String(i+1).padStart(3,'0')+'.png',d]));
-    const url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download='capitulo-traducido.zip';a.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    let liberar,timer;
+    try{
+      const blob=zip(hechas.map((d,i)=>[String(i+1).padStart(3,'0')+'.png',d]));
+      const url=URL.createObjectURL(blob);
+      let revocada=false;
+      liberar=()=>{if(!revocada){revocada=true;URL.revokeObjectURL(url)}};
+      timer=setTimeout(liberar,1000);
+      const a=document.createElement('a');
+      a.href=url;a.download='capitulo-traducido.zip';a.click();
+    }catch(e){
+      if(timer)clearTimeout(timer);
+      if(liberar)liberar();
+      estado('No se pudo descargar el ZIP: '+(e.message||e));
+    }
   };
   $('arevisar').onclick=()=>location.hash='manual';
   botones();

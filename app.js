@@ -2,6 +2,7 @@ const $=id=>document.getElementById(id);
 const c=$('c'),x=c.getContext('2d');
 const base=document.createElement('canvas'),b=base.getContext('2d',{willReadFrequently:true});
 let mode='move',zoom=1,texts=[],hist=[],sel=null,down=false,last,name='pagina';
+let revisionPagina=0;
 
 function draw(showSel=true){
   x.drawImage(base,0,0);
@@ -43,17 +44,21 @@ $('file').onchange=e=>{
   e.target.value='';
   if(!['image/png','image/jpeg','image/webp'].includes(f.type))return alert('Usa una imagen JPG, PNG o WEBP.');
   if(f.size>30*1024*1024)return alert('La imagen pesa más de 30 MB.');
-  const img=new Image(),url=URL.createObjectURL(f);
+  const revision=++revisionPagina,img=new Image();
+  let url,liberada=false;
+  try{url=URL.createObjectURL(f)}catch{return alert('No se pudo abrir la imagen. Prueba con JPG, PNG o WEBP.')}
+  const liberar=()=>{if(!liberada){liberada=true;URL.revokeObjectURL(url)}};
   img.onload=()=>{
-    URL.revokeObjectURL(url);
+    liberar();
+    if(revision!==revisionPagina)return;
     if(img.width*img.height>40e6)return alert('La imagen es demasiado grande. Divídela en partes.');
     base.width=c.width=img.width;base.height=c.height=img.height;
     b.drawImage(img,0,0);texts=[];hist=[];rehacer=[];sel=null;zoom=1;
     name=f.name.replace(/\.\w+$/,'');$('vacio').hidden=true;
     fit();draw();
   };
-  img.onerror=()=>{URL.revokeObjectURL(url);alert('No se pudo abrir la imagen. Prueba con JPG o PNG.')};
-  img.src=url;
+  img.onerror=img.onabort=()=>{liberar();if(revision===revisionPagina)alert('No se pudo abrir la imagen. Prueba con JPG, PNG o WEBP.')};
+  try{img.src=url}catch{liberar();if(revision===revisionPagina)alert('No se pudo abrir la imagen. Prueba con JPG, PNG o WEBP.')}
 };
 document.querySelectorAll('[data-m]').forEach(btn=>btn.onclick=()=>{
   mode=btn.dataset.m;sel=null;
@@ -75,9 +80,20 @@ $('save').onclick=()=>{
   draw(false);
   c.toBlob(bl=>{
     if(!bl){draw();return alert('No se pudo generar la imagen.')};
-    const url=URL.createObjectURL(bl),a=document.createElement('a');
-    a.href=url;a.download=name+'-traducida.png';a.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);draw();
+    let liberar,timer;
+    try{
+      const url=URL.createObjectURL(bl);
+      let revocada=false;
+      liberar=()=>{if(!revocada){revocada=true;URL.revokeObjectURL(url)}};
+      timer=setTimeout(liberar,1000);
+      const a=document.createElement('a');
+      a.href=url;a.download=name+'-traducida.png';a.click();
+    }catch{
+      if(timer)clearTimeout(timer);
+      if(liberar)liberar();
+      draw();return alert('No se pudo descargar la imagen.');
+    }
+    draw();
   },'image/png');
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

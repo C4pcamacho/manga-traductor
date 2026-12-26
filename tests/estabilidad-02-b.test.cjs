@@ -1,0 +1,213 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const test = require("node:test");
+
+const root = path.resolve(__dirname, "..");
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+
+function createTranslatorHarness(options = {}) {
+  const status = { textContent: "" };
+  const texts = [];
+  const state = { snapshots: 0, draws: 0 };
+  const context2d = {
+    fillRect() {},
+    drawImage() {},
+    getImageData() {
+      return { data: [255, 255, 255, 255] };
+    },
+    measureText(value) {
+      return { width: value.length * 8 };
+    },
+  };
+  const window = {};
+  const context = {
+    $: (id) => id === "tidioma" ? { value: "eng" } : status,
+    Tesseract: {
+      createWorker: async () => ({
+        setParameters: async () => {},
+        recognize: options.recognize || (async () => ({ data: { text: "Hello" } })),
+      }),
+    },
+    b: context2d,
+    base: { width: 800, height: 600 },
+    c: { width: 800, height: 600 },
+    document: {
+      createElement: () => ({
+        getContext: () => context2d,
+      }),
+      fonts: { load: async () => {} },
+      querySelectorAll: () => [],
+    },
+    draw: () => state.draws++,
+    name: "test-page",
+    revisionPagina: 1,
+    snapshot: () => state.snapshots++,
+    texts,
+    window,
+    x: context2d,
+  };
+  window.window = window;
+  window.Tesseract = context.Tesseract;
+  context.__loadPipeline = options.loadPipeline || (async () => ({
+    pipeline: async () => async () => [{ translation_text: "Hola" }],
+  }));
+
+  const source = read("local.js");
+  const dynamicImport = "const{pipeline}=await import(CDN+'@huggingface/transformers@3.5.1');";
+  assert.ok(source.includes(dynamicImport), "Translation import seam changed");
+  vm.runInNewContext(
+    source.replace(dynamicImport, "const{pipeline}=await __loadPipeline();"),
+    context,
+    { filename: "local.js" },
+  );
+  return { context, state, status, texts, window };
+}
+
+test("translation success still applies the translated text", async () => {
+  const harness = createTranslatorHarness();
+  const result = await harness.window.traducirZona({ x: 10, y: 10, w: 100, h: 60 });
+
+  assert.equal(result, true, harness.status.textContent);
+  assert.equal(harness.state.snapshots, 1);
+  assert.equal(harness.texts.length, 1);
+  assert.equal(harness.texts[0].v, "HOLA");
+  assert.match(harness.status.textContent, /^Leí: Hello$/);
+});
+
+test("a result from an earlier page is discarded before it can edit the new page", async () => {
+  let beginTranslation;
+  let finishTranslation;
+  const translationStarted = new Promise((resolve) => {
+    beginTranslation = resolve;
+  });
+  const translated = new Promise((resolve) => {
+    finishTranslation = resolve;
+  });
+  const harness = createTranslatorHarness({
+    loadPipeline: async () => ({
+      pipeline: async () => async () => {
+        beginTranslation();
+        return translated;
+      },
+    }),
+  });
+
+  const operation = harness.window.traducirZona({ x: 10, y: 10, w: 100, h: 60 });
+  await translationStarted;
+  harness.context.revisionPagina++;
+  finishTranslation([{ translation_text: "Hola" }]);
+
+  assert.equal(await operation, false);
+  assert.equal(harness.state.snapshots, 0);
+  assert.equal(harness.texts.length, 0);
+  assert.match(harness.status.textContent, /La página cambió/);
+});
+
+test("a failed translation releases its busy state and a retry can succeed", async () => {
+  let attempts = 0;
+  const harness = createTranslatorHarness({
+    loadPipeline: async () => {
+      attempts++;
+      if (attempts === 1) throw new Error("offline");
+      return { pipeline: async () => async () => [{ translation_text: "Hola" }] };
+    },
+  });
+
+  assert.equal(
+    await harness.window.traducirZona({ x: 10, y: 10, w: 100, h: 60 }),
+    false,
+  );
+  assert.match(harness.status.textContent, /No se pudo: offline/);
+  assert.equal(
+    await harness.window.traducirZona({ x: 10, y: 10, w: 100, h: 60 }),
+    true,
+  );
+  assert.equal(harness.state.snapshots, 1);
+});
+
+test("an OCR failure is reported and does not keep the translator busy", async () => {
+  let attempts = 0;
+  const harness = createTranslatorHarness({
+    recognize: async () => {
+      attempts++;
+      if (attempts === 1) throw new Error("OCR unavailable");
+      return { data: { text: "Hello" } };
+    },
+  });
+  harness.context.__loadPipeline = async () => ({
+    pipeline: async () => async () => [{ translation_text: "Hola" }],
+  });
+
+  assert.equal(
+    await harness.window.traducirZona({ x: 10, y: 10, w: 100, h: 60 }),
+    false,
+  );
+  assert.match(harness.status.textContent, /No se pudo: OCR unavailable/);
+  assert.equal(
+    await harness.window.traducirZona({ x: 10, y: 10, w: 100, h: 60 }),
+    true,
+  );
+});
+
+test("object URLs have cleanup paths for image loads and downloads", () => {
+  const app = read("app.js");
+  const automatic = read("auto.js");
+  assert.equal((app.match(/URL\.createObjectURL\(/g) || []).length, 2);
+  assert.equal((app.match(/URL\.revokeObjectURL\(/g) || []).length, 2);
+  assert.equal((automatic.match(/URL\.createObjectURL\(/g) || []).length, 2);
+  assert.equal((automatic.match(/URL\.revokeObjectURL\(/g) || []).length, 2);
+  assert.match(app, /const liberar=\(\)=>\{if\(!liberada\)\{liberada=true;URL\.revokeObjectURL\(url\)\}\}/);
+  assert.match(app, /img\.onerror=img\.onabort=\(\)=>\{liberar\(\)/);
+  assert.match(app, /timer=setTimeout\(liberar,1000\)/);
+  assert.match(app, /if\(timer\)clearTimeout\(timer\);\s*if\(liberar\)liberar\(\)/);
+  assert.match(automatic, /finally\{URL\.revokeObjectURL\(url\)\}/);
+  assert.match(automatic, /timer=setTimeout\(liberar,1000\)/);
+  assert.match(automatic, /if\(timer\)clearTimeout\(timer\);\s*if\(liberar\)liberar\(\)/);
+});
+
+test("protected Canvas/editor functions and coordinate helpers match the main baseline", () => {
+  const { execFileSync } = require("node:child_process");
+  const current = read("app.js");
+  const baseline = execFileSync("git", ["show", "main:app.js"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  const functions = ["draw", "fit", "snapshot", "volver", "seleccionar", "escalar"];
+
+  function functionSource(source, name) {
+    const start = source.indexOf(`function ${name}(`);
+    assert.notEqual(start, -1, `Missing ${name}`);
+    const open = source.indexOf("{", start);
+    let depth = 0;
+    for (let i = open; i < source.length; i++) {
+      if (source[i] === "{") depth++;
+      if (source[i] === "}" && --depth === 0) return source.slice(start, i + 1);
+    }
+    throw new Error(`Unclosed ${name}`);
+  }
+
+  for (const name of functions) {
+    assert.equal(functionSource(current, name), functionSource(baseline, name), `${name} changed`);
+  }
+  const currentPosition = current.split("\n").find((line) => line.startsWith("const pos="));
+  const baselinePosition = baseline.split("\n").find((line) => line.startsWith("const pos="));
+  assert.ok(currentPosition && baselinePosition);
+  assert.equal(currentPosition, baselinePosition);
+});
+
+test("batch summaries expose unsuccessful regions and always restore operation state", () => {
+  const app = read("app.js");
+  const local = read("local.js");
+  const automatic = read("auto.js");
+  assert.match(app, /let revisionPagina=0/);
+  assert.match(app, /const revision=\+\+revisionPagina/);
+  assert.match(local, /const revision=revisionPagina/);
+  assert.match(local, /revision!==revisionPagina/);
+  assert.match(automatic, /const revision=\+\+revisionPagina/);
+  assert.match(automatic, /let total=0,fallidos=0/);
+  assert.match(automatic, /if\(await traducirZona\(zonas\[i\]\)\)total\+\+;else fallidos\+\+/);
+  assert.match(automatic, /finally\{\s*ocupado=false;botones\(\);/);
+  assert.match(automatic, /fallaron/);
+});
