@@ -1,7 +1,8 @@
 (()=>{
   let paginas=[],hechas=[],ocupado=false,cancelado=false,revisionSesion=0;
   let regiones=[],seleccionada=-1,paginaRevision=-1,revisionPaginaCarga=0;
-  const estado=t=>{$('ainfo').textContent=t};
+  const ui=t=>window.MangaUI?window.MangaUI(t):t;
+  const estado=t=>{$('ainfo').textContent=ui(t)};
   const barra=p=>{
     const valor=Math.max(0,Math.min(100,p));
     $('abarra').hidden=false;$('arelleno').style.width=valor+'%';
@@ -10,7 +11,6 @@
   };
   const botones=()=>{
     $('atraducir').disabled=ocupado||!paginas.length;
-    $('apreparar').disabled=ocupado;
     $('afile').disabled=ocupado;
     $('atraducir').classList.toggle('encendido',!$('atraducir').disabled);
   };
@@ -18,18 +18,6 @@
   const progresoOperacion=(texto,p)=>{
     estado(texto);
     if(Number.isFinite(p))barra(p);
-  };
-
-  $('apreparar').onclick=async()=>{
-    ocupado=true;cancelado=false;botones();$('tidioma').value=$('cidioma').value;
-    window.alProgreso=t=>estado(t);
-    try{
-      estado('Preparando OCR y modelos de traducción…');
-      if(navigator.storage?.persist)await navigator.storage.persist();
-      await CJ.preparar($('cidioma').value,p=>progresoOperacion('Preparando modelos…',p));
-      estado('Traductor preparado. Los modelos descargados se reutilizan localmente.');
-    }catch(e){estado('No se pudo preparar: '+(e.message||e))}
-    finally{window.alProgreso=null;ocupado=false;botones()}
   };
 
   $('afile').onchange=e=>{
@@ -103,9 +91,9 @@
 
   function actualizarRevision(){
     const aceptadas=regiones.filter(r=>r.accepted).length;
-    $('arevisioninfo').textContent=`${regiones.length} regiones · ${aceptadas} aceptadas · ${regiones.length-aceptadas} rechazadas. Arrastra una caja para moverla; usa su tirador redondo para cambiar el tamaño.`;
-    $('arevisiontitulo').textContent=`Página ${paginaRevision+1} de ${paginas.length}`;
-    $('arevisionaplicar').textContent=aceptadas?'Traducir regiones aceptadas':'Continuar sin traducir esta página';
+    $('arevisioninfo').textContent=ui(`${regiones.length} regiones · ${aceptadas} aceptadas · ${regiones.length-aceptadas} rechazadas. Arrastra una caja para moverla; usa su tirador redondo para cambiar el tamaño.`);
+    $('arevisiontitulo').textContent=ui(`Página ${paginaRevision+1} de ${paginas.length}`);
+    $('arevisionaplicar').textContent=ui(aceptadas?'Traducir regiones aceptadas':'Continuar sin traducir esta página');
     dibujarRevision();
   }
 
@@ -153,10 +141,10 @@
     cancelado=true;revisionSesion++;MangaEngine.cancel();window.cancelarMangaOCR?.();
     $('arevision').hidden=true;
     if(ocupado){
-      $('aacancelar').disabled=true;$('aacancelar').textContent='Cancelando…';
+      $('aacancelar').disabled=true;$('aacancelar').textContent=ui('Cancelando…');
       estado('Deteniendo después de la operación en curso…');
     }else{
-      $('aacancelar').hidden=true;$('aacancelar').disabled=false;$('aacancelar').textContent='Cancelar';
+      $('aacancelar').hidden=true;$('aacancelar').disabled=false;$('aacancelar').textContent=ui('Cancelar');
       estado('Operación cancelada. Puedes iniciar de nuevo.');
     }
   };
@@ -181,7 +169,7 @@
   }
 
   async function detectarPagina(n,sesion){
-    ocupado=true;botones();$('aacancelar').hidden=false;$('aacancelar').disabled=false;$('aacancelar').textContent='Cancelar';
+    ocupado=true;botones();$('aacancelar').hidden=false;$('aacancelar').disabled=false;$('aacancelar').textContent=ui('Cancelar');
     try{
       if(n>=paginas.length){
         ocupado=false;botones();$('aacancelar').hidden=true;$('arevision').hidden=true;
@@ -226,9 +214,18 @@
     const sesion=revisionSesion,n=paginaRevision;
     const aceptadas=regiones.filter(r=>r.accepted);
     ocupado=true;botones();$('arevision').hidden=true;$('aacancelar').hidden=false;
+    let actualRegion=0;
+    window.alProgreso=texto=>{
+      estado(texto);
+      const porcentaje=texto.match(/(\d{1,3})%/);
+      if(porcentaje&&aceptadas.length){
+        barra((n+(actualRegion+Number(porcentaje[1])/100)/aceptadas.length)/paginas.length*100);
+      }
+    };
     let procesadas=0;
     try{
       for(let i=0;i<aceptadas.length;i++){
+        actualRegion=i;
         comprobarSesion(sesion);
         progresoOperacion(`Página ${n+1}/${paginas.length} · región ${i+1}/${aceptadas.length} · traducidas ${procesadas}`,(n+(i+1)/Math.max(1,aceptadas.length))/paginas.length*100);
         if(await traducirZona({x:aceptadas[i].x,y:aceptadas[i].y,w:aceptadas[i].w,h:aceptadas[i].h}))procesadas++;
@@ -242,8 +239,9 @@
     }catch(e){
       if(!cancelado&&sesion===revisionSesion)estado('No se pudo procesar la página: '+(e.message||e));
     }finally{
+      window.alProgreso=null;
       ocupado=false;botones();
-      $('aacancelar').hidden=true;$('aacancelar').disabled=false;$('aacancelar').textContent='Cancelar';
+      $('aacancelar').hidden=true;$('aacancelar').disabled=false;$('aacancelar').textContent=ui('Cancelar');
     }
     if(!cancelado&&sesion===revisionSesion){
       estado(`Página ${n+1}/${paginas.length}: ${procesadas}/${aceptadas.length} regiones traducidas.`);

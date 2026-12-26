@@ -1,4 +1,5 @@
 const $=id=>document.getElementById(id);
+const ui=t=>window.MangaUI?window.MangaUI(t):t;
 const c=$('c'),x=c.getContext('2d');
 const base=document.createElement('canvas'),b=base.getContext('2d',{willReadFrequently:true});
 let mode='move',zoom=1,texts=[],hist=[],sel=null,down=false,last,name='pagina';
@@ -42,23 +43,23 @@ function snapshot(){
 $('file').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   e.target.value='';
-  if(!['image/png','image/jpeg','image/webp'].includes(f.type))return alert('Usa una imagen JPG, PNG o WEBP.');
-  if(f.size>30*1024*1024)return alert('La imagen pesa más de 30 MB.');
+  if(!['image/png','image/jpeg','image/webp'].includes(f.type))return alert(ui('Usa una imagen JPG, PNG o WEBP.'));
+  if(f.size>30*1024*1024)return alert(ui('La imagen pesa más de 30 MB.'));
   const revision=++revisionPagina,img=new Image();
   let url,liberada=false;
-  try{url=URL.createObjectURL(f)}catch{return alert('No se pudo abrir la imagen. Prueba con JPG, PNG o WEBP.')}
+  try{url=URL.createObjectURL(f)}catch{return alert(ui('No se pudo abrir la imagen. Prueba con JPG, PNG o WEBP.'))}
   const liberar=()=>{if(!liberada){liberada=true;URL.revokeObjectURL(url)}};
   img.onload=()=>{
     liberar();
     if(revision!==revisionPagina)return;
-    if(img.width*img.height>40e6)return alert('La imagen es demasiado grande. Divídela en partes.');
+    if(img.width*img.height>40e6)return alert(ui('La imagen es demasiado grande. Divídela en partes.'));
     base.width=c.width=img.width;base.height=c.height=img.height;
     b.drawImage(img,0,0);texts=[];hist=[];rehacer=[];sel=null;zoom=1;
     name=f.name.replace(/\.\w+$/,'');$('vacio').hidden=true;
     fit();draw();
   };
-  img.onerror=img.onabort=()=>{liberar();if(revision===revisionPagina)alert('No se pudo abrir la imagen. Prueba con JPG, PNG o WEBP.')};
-  try{img.src=url}catch{liberar();if(revision===revisionPagina)alert('No se pudo abrir la imagen. Prueba con JPG, PNG o WEBP.')}
+  img.onerror=img.onabort=()=>{liberar();if(revision===revisionPagina)alert(ui('No se pudo abrir la imagen. Prueba con JPG, PNG o WEBP.'))};
+  try{img.src=url}catch{liberar();if(revision===revisionPagina)alert(ui('No se pudo abrir la imagen. Prueba con JPG, PNG o WEBP.'))}
 };
 document.querySelectorAll('[data-m]').forEach(btn=>btn.onclick=()=>{
   mode=btn.dataset.m;sel=null;
@@ -76,10 +77,10 @@ $('zout').onclick=()=>{zoom=Math.max(.5,zoom/1.4);fit()};
 $('undo').onclick=()=>volver(hist,rehacer);
 $('redo').onclick=()=>volver(rehacer,hist);
 $('save').onclick=()=>{
-  if(!c.width)return alert('Primero abre una página.');
+  if(!c.width)return alert(ui('Primero abre una página.'));
   draw(false);
   c.toBlob(bl=>{
-    if(!bl){draw();return alert('No se pudo generar la imagen.')};
+    if(!bl){draw();return alert(ui('No se pudo generar la imagen.'))};
     let liberar,timer;
     try{
       const url=URL.createObjectURL(bl);
@@ -91,7 +92,7 @@ $('save').onclick=()=>{
     }catch{
       if(timer)clearTimeout(timer);
       if(liberar)liberar();
-      draw();return alert('No se pudo descargar la imagen.');
+      draw();return alert(ui('No se pudo descargar la imagen.'));
     }
     draw();
   },'image/png');

@@ -78,6 +78,7 @@ test("the browser module preserves the current OCR/translation entry points", ()
   assert.match(local,/window\.extraerTextoOCR=async/);
   assert.match(local,/ocrCache/);
   assert.match(local,/window\.traducirZona=async/);
+  assert.match(local,/env\.useBrowserCache=true/);
   assert.match(local,/finally\{ocupado=false\}/);
   assert.match(local,/paginaActual/);
 });
@@ -110,6 +111,7 @@ test("the worker implements local regions and the app cache includes both engine
   assert.match(worker,/self\.postMessage/);
   assert.match(sw,/manga-engine\.js/);
   assert.match(sw,/manga-worker\.js/);
+  assert.match(sw,/new Request\(new URL\(file,self\.registration\.scope\),\{cache:'reload'\}\)/);
 });
 
 test("OCR mask removes a word box without erasing neighboring line art", () => {

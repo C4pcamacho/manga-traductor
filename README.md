@@ -35,9 +35,13 @@
 > **CronosJC está en desarrollo.** Puede saltarse globos y equivocarse.
 
 1. Elige japonés, coreano o inglés.
-2. Prepara el traductor una vez, con Wi-Fi.
-3. Sube tus páginas.
-4. Toca **Traducir**, revisa las regiones detectadas y descarga o revisa.
+2. Sube tus páginas.
+3. Toca **Detectar y revisar** y confirma las regiones.
+4. Traduce las regiones aceptadas y descarga o revisa el resultado.
+
+La primera traducción descarga automáticamente los modelos necesarios y puede
+tardar. Se guardan en el dispositivo para volver a usarlos; la primera descarga
+requiere conexión a internet.
 
 Consulta [Motor inteligente](MOTOR_INTELIGENTE.md) para conocer los detectores,
 las máscaras OCR, el inpainting local, los modelos y sus limitaciones.
@@ -100,10 +104,14 @@ Idea y dirección: [C4pcamacho](https://github.com/C4pcamacho) · [GPL-3.0](LICE
 > [!WARNING]
 > **CronosJC is in development.** It may miss bubbles and make mistakes.
 
-1. Pick Japanese, Korean or English.
-2. Prepare the translator once, on Wi-Fi.
-3. Upload your pages.
-4. Tap **Translate**, review the detected regions, then download or review. Output is in Spanish.
+1. Choose Japanese, Korean or English.
+2. Upload your pages.
+3. Tap **Detect and review** and confirm the regions.
+4. Translate the accepted regions, then download or review the result. Output is in Spanish.
+
+The first translation automatically downloads the required models and may take
+a while. They are stored on your device for reuse; an internet connection is
+required for the initial download.
 
 See [Motor inteligente](MOTOR_INTELIGENTE.md) for detectors, OCR masks,
 local cleanup, models and current limitations.

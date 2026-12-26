@@ -24,7 +24,8 @@ imágenes ni páginas.
 - `local.js`: OCR y traducción locales, caché OCR por región, caché de traducción
   por página/modelo y aplicación de texto.
 - `auto.js`: importación, revisión visual, procesamiento por página, cancelación y ZIP.
-- `sw.js`: caché nueva `manga-v27`, que incluye los scripts del motor.
+- `sw.js`: caché `manga-v28`, que incluye los scripts del motor y fuerza la
+  actualización de recursos frente a la caché HTTP del navegador.
 
 La interfaz existente conserva sus IDs y funciones. Los nuevos controles se
 añaden dentro de la vista automática y no sustituyen el editor Canvas.
@@ -71,12 +72,14 @@ redistribuir o renovar pesos.
 ## Uso
 
 1. Abrir **Traducción automática**.
-2. Preparar el traductor una vez con conexión si aún no están descargados los recursos.
-3. Subir páginas PNG/JPEG/WEBP.
-4. Pulsar **Traducir**.
-5. Revisar las cajas: aceptar/rechazar, mover o redimensionar.
-6. Pulsar **Traducir regiones aceptadas**. Si se rechazan todas, continuar conserva
+2. Subir páginas PNG/JPEG/WEBP.
+3. Pulsar **Detectar y revisar**.
+4. Revisar las cajas: aceptar/rechazar, mover o redimensionar.
+5. Pulsar **Traducir regiones aceptadas**. Si se rechazan todas, continuar conserva
    la página sin cambios.
+6. En la primera traducción, los modelos se descargan automáticamente y se
+    reutilizan desde la caché local en usos posteriores. La descarga inicial requiere
+    conexión; las páginas siguen procesándose en el dispositivo.
 7. Descargar la página o el capítulo cuando termine.
 8. Usar **Cancelar** durante la detección o el procesamiento para invalidar esa
    operación; las páginas ya terminadas permanecen disponibles para exportar.

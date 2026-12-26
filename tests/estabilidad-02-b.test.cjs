@@ -22,12 +22,21 @@ function createTranslatorHarness(options = {}) {
     },
   };
   const window = {};
+  window.MangaEngine = {
+    textMask: () => ({ data: new Uint8Array([1]) }),
+    inpaintRegion: () => 1,
+  };
   const context = {
     $: (id) => id === "tidioma" ? { value: "eng" } : status,
     Tesseract: {
       createWorker: async () => ({
         setParameters: async () => {},
-        recognize: options.recognize || (async () => ({ data: { text: "Hello" } })),
+        recognize: options.recognize || (async () => ({
+          data: {
+            text: "Hello",
+            words: [{ text: "Hello", confidence: 95, bbox: { x0: 30, y0: 30, x1: 70, y1: 60 } }],
+          },
+        })),
       }),
     },
     b: context2d,
@@ -41,6 +50,7 @@ function createTranslatorHarness(options = {}) {
       querySelectorAll: () => [],
     },
     draw: () => state.draws++,
+    MangaEngine: window.MangaEngine,
     name: "test-page",
     revisionPagina: 1,
     snapshot: () => state.snapshots++,
@@ -55,7 +65,7 @@ function createTranslatorHarness(options = {}) {
   }));
 
   const source = read("local.js");
-  const dynamicImport = "const{pipeline}=await import(CDN+'@huggingface/transformers@3.5.1');";
+  const dynamicImport = "const{pipeline,env}=await import(CDN+'@huggingface/transformers@3.5.1');\n      env.useBrowserCache=true;";
   assert.ok(source.includes(dynamicImport), "Translation import seam changed");
   vm.runInNewContext(
     source.replace(dynamicImport, "const{pipeline}=await __loadPipeline();"),
@@ -74,6 +84,28 @@ test("translation success still applies the translated text", async () => {
   assert.equal(harness.texts.length, 1);
   assert.equal(harness.texts[0].v, "HOLA");
   assert.match(harness.status.textContent, /^Leí: Hello$/);
+});
+
+test("a translation that cannot fit is rejected before cleaning the image", async () => {
+  const harness = createTranslatorHarness({
+    loadPipeline: async () => ({
+      pipeline: async () => async () => [{ translation_text: "X".repeat(200) }],
+    }),
+  });
+  let cleaned = 0;
+  harness.window.MangaEngine.inpaintRegion = () => {
+    cleaned++;
+    return 1;
+  };
+
+  assert.equal(
+    await harness.window.traducirZona({ x: 10, y: 10, w: 100, h: 60 }),
+    false,
+  );
+  assert.match(harness.status.textContent, /no cabe dentro de esta región/);
+  assert.equal(cleaned, 0);
+  assert.equal(harness.state.snapshots, 0);
+  assert.equal(harness.texts.length, 0);
 });
 
 test("a result from an earlier page is discarded before it can edit the new page", async () => {
@@ -102,7 +134,7 @@ test("a result from an earlier page is discarded before it can edit the new page
   assert.equal(await operation, false);
   assert.equal(harness.state.snapshots, 0);
   assert.equal(harness.texts.length, 0);
-  assert.match(harness.status.textContent, /La página cambió/);
+  assert.match(harness.status.textContent, /cambiaste de página/);
 });
 
 test("a failed translation releases its busy state and a retry can succeed", async () => {
@@ -133,7 +165,12 @@ test("an OCR failure is reported and does not keep the translator busy", async (
     recognize: async () => {
       attempts++;
       if (attempts === 1) throw new Error("OCR unavailable");
-      return { data: { text: "Hello" } };
+      return {
+        data: {
+          text: "Hello",
+          words: [{ text: "Hello", confidence: 95, bbox: { x0: 30, y0: 30, x1: 70, y1: 60 } }],
+        },
+      };
     },
   });
   harness.context.__loadPipeline = async () => ({
@@ -154,17 +191,20 @@ test("an OCR failure is reported and does not keep the translator busy", async (
 test("object URLs have cleanup paths for image loads and downloads", () => {
   const app = read("app.js");
   const automatic = read("auto.js");
+  const options = read("opciones.js");
   assert.equal((app.match(/URL\.createObjectURL\(/g) || []).length, 2);
   assert.equal((app.match(/URL\.revokeObjectURL\(/g) || []).length, 2);
   assert.equal((automatic.match(/URL\.createObjectURL\(/g) || []).length, 2);
-  assert.equal((automatic.match(/URL\.revokeObjectURL\(/g) || []).length, 2);
+  assert.equal((automatic.match(/URL\.revokeObjectURL\(/g) || []).length, 3);
   assert.match(app, /const liberar=\(\)=>\{if\(!liberada\)\{liberada=true;URL\.revokeObjectURL\(url\)\}\}/);
   assert.match(app, /img\.onerror=img\.onabort=\(\)=>\{liberar\(\)/);
   assert.match(app, /timer=setTimeout\(liberar,1000\)/);
   assert.match(app, /if\(timer\)clearTimeout\(timer\);\s*if\(liberar\)liberar\(\)/);
-  assert.match(automatic, /finally\{URL\.revokeObjectURL\(url\)\}/);
-  assert.match(automatic, /timer=setTimeout\(liberar,1000\)/);
-  assert.match(automatic, /if\(timer\)clearTimeout\(timer\);\s*if\(liberar\)liberar\(\)/);
+  assert.match(automatic, /if\(url\)URL\.revokeObjectURL\(url\)/);
+  assert.match(automatic, /if\(typeof img\?\.close==='function'\)img\.close\(\)/);
+  assert.match(automatic, /timer=setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),60_000\)/);
+  assert.match(automatic, /if\(timer\)clearTimeout\(timer\);\s*if\(url\)URL\.revokeObjectURL\(url\)/);
+  assert.match(options, /finally\{if\(u\)URL\.revokeObjectURL\(u\);e\.target\.value=''\}/);
 });
 
 test("protected Canvas/editor functions and coordinate helpers match the main baseline", () => {
@@ -205,9 +245,9 @@ test("batch summaries expose unsuccessful regions and always restore operation s
   assert.match(app, /const revision=\+\+revisionPagina/);
   assert.match(local, /const revision=revisionPagina/);
   assert.match(local, /revision!==revisionPagina/);
-  assert.match(automatic, /const revision=\+\+revisionPagina/);
-  assert.match(automatic, /let total=0,fallidos=0/);
-  assert.match(automatic, /if\(await traducirZona\(zonas\[i\]\)\)total\+\+;else fallidos\+\+/);
-  assert.match(automatic, /finally\{\s*ocupado=false;botones\(\);/);
-  assert.match(automatic, /fallaron/);
+  assert.match(automatic, /const revision=\+\+revisionPaginaCarga/);
+  assert.match(automatic, /const aceptadas=regiones\.filter\(r=>r\.accepted\)/);
+  assert.match(automatic, /traducirZona\(\{x:aceptadas\[i\]\.x/);
+  assert.match(automatic, /finally\{\s*window\.alProgreso=null;\s*ocupado=false;botones\(\)/);
+  assert.match(automatic, /if\(!cancelado&&sesion===revisionSesion\)/);
 });

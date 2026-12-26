@@ -63,6 +63,57 @@ body.saliendo :is(#inicio,#auto,header,main,#dock){opacity:0;transform:scale(.96
 @keyframes entraizq{from{opacity:0;transform:translateX(-30px)}}
 @keyframes ola{30%{transform:translateY(-6px);color:#fff}60%{transform:none}}
 img.avatar{object-fit:cover;background:none;width:86px;height:86px}
+#mabrir{
+  z-index:41;width:48px;height:48px;min-width:48px;min-height:48px;
+  border:1px solid #57e6ff55;border-radius:15px;
+  background:#111522eF;color:#57e6ff;box-shadow:0 8px 24px #0007;
+  backdrop-filter:blur(14px);font-size:20px;
+}
+#menu{backdrop-filter:blur(9px)}
+#menu nav{
+  width:min(86vw,320px);gap:10px;padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+  border:0;border-right:1px solid #57e6ff55;border-radius:0 24px 24px 0;
+  background:linear-gradient(155deg,#191d30f5,#0b0d16f7);
+  box-shadow:16px 0 50px #0008;overscroll-behavior:contain;
+}
+#menu nav>b{
+  padding:8px 5px 14px;border-bottom:1px solid #ffffff18;
+  color:#f6f4ee;text-shadow:2px 2px 0 #7b2ff7;
+}
+#menu nav>p{margin:2px 0 6px;color:#e8eaf2}
+#menu nav>small{color:#9da6bd}
+#menu nav>button,#menu nav>a{
+  display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
+  width:100%;min-height:46px;padding:10px 12px;border:1px solid #ffffff16;
+  border-radius:13px;background:#ffffff08;color:#e9edf8;text-align:left;
+  text-decoration:none;font:700 13px "Nunito",system-ui,sans-serif;
+}
+#menu nav>button:active,#menu nav>a:active{background:#57e6ff18;border-color:#57e6ff66}
+#menu nav>#mcerrar{margin-top:auto;border-color:#ff657344;color:#ffc9ce;background:#ff4d5a12}
+#menu nav>.ficha{border-color:#57e6ff24;background:#57e6ff08;color:#aeb8d0}
+#menu nav>.avatar{align-self:flex-start}
+#tx{
+  max-height:min(40dvh,340px);gap:5px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  border:1px solid #57e6ff4a;border-radius:20px 20px 0 0;
+  background:linear-gradient(160deg,#171a2bf5,#0b0d16fa);
+  box-shadow:0 -12px 38px #0007;
+}
+#tx .arriba{gap:6px}
+#tx .arriba>button{width:36px;min-width:36px;min-height:34px;border:1px solid #2ee59d55;border-radius:11px;background:#2ee59d18;color:#baffdf}
+#tx .tabs{gap:5px}
+#tx .tabs button{min-height:36px;padding:5px 7px;border:1px solid #ffffff16;border-radius:10px;background:#ffffff08;font-size:11px}
+#tx .tabs button.on{border-color:#57e6ff77;background:#57e6ff18;color:#9cefff}
+#tx .hojat{max-height:calc(min(40dvh,340px) - 105px);gap:5px;padding:4px 2px;overscroll-behavior:contain}
+#tx .hojat .grupo{padding:0 7px;border:1px solid #ffffff12;border-radius:11px;background:#090b14}
+#tx .hojat .fila{min-height:34px}
+#tx .hojat input[type=range]{height:26px}
+#tx .hojat .muestra input[type=color]{width:34px;height:34px}
+#tx .acciones button{min-height:36px;padding:5px 7px;border:1px solid #ffffff16;background:#ffffff08}
+#tx #txt{min-height:42px;max-height:60px;padding:8px 10px;border:1px solid #ffffff1c;border-radius:11px;background:#090b14;font-size:14px}
+@media(max-height:620px){
+  #tx{max-height:46dvh}
+  #tx .hojat{max-height:calc(46dvh - 100px)}
+}
 #reporte{position:fixed;inset:0;z-index:80;overflow-y:auto;display:flex;padding:16px;background:#000c}
 #reporte form{margin:auto;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;padding:16px;border:3px solid #000;border-radius:20px;background:var(--panel);box-shadow:6px 6px 0 var(--red)}
 #reporte h3{margin:0;font:400 28px var(--titulo);color:var(--yellow)}

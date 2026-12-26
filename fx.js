@@ -65,7 +65,7 @@
     const r=c.getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect(),k=c.width/r.width;
     const x0=(Math.max(r.left,m.left)+Math.min(r.right,m.right))/2,y0=Math.max(r.top,m.top)+Math.min(r.height,m.height)*.3;
     snapshot();
-    const t={v:'Texto',x:(x0-r.left)*k,y:(y0-r.top)*k,r:0,s:24*U(),ow:5*U(),c:$('color').value,f:$('fuente').value,o:borde()};
+    const t={v:window.MangaUI?window.MangaUI('Texto'):'Texto',x:(x0-r.left)*k,y:(y0-r.top)*k,r:0,s:24*U(),ow:5*U(),c:$('color').value,f:$('fuente').value,o:borde()};
     texts.push(t);seleccionar(t);abrirTexto();
   };
   $('tok').onclick=()=>{$('txt').blur();hoja.hidden=true;seleccionar(null)};
@@ -99,7 +99,7 @@
   <button type="button" id="rno">Cancelar</button><p id="rinfo" role="status"></p></form>`;
   document.body.append(caja);
   const informe=()=>{
-    if(!$('rtexto').value.trim()){$('rinfo').textContent='Escribe primero qué pasó.';return null}
+    if(!$('rtexto').value.trim()){$('rinfo').textContent=window.MangaUI?window.MangaUI('Escribe primero qué pasó.'):'Escribe primero qué pasó.';return null}
     return{title:'Manga Traductor: '+$('rtipo').value,text:$('rtipo').value+'\n\n'+$('rtexto').value.trim()+'\n\nTeléfono y navegador: '+navigator.userAgent};
   };
   rep.onclick=()=>{$('menu').hidden=true;$('rinfo').textContent='';caja.hidden=false};
@@ -107,9 +107,9 @@
   $('rshare').onclick=async()=>{
     const r=informe();if(!r)return;
     try{
-      if(navigator.share){await navigator.share(r);$('rinfo').textContent='¡Gracias! 💛'}
-      else{await navigator.clipboard.writeText(r.title+'\n'+r.text);$('rinfo').textContent='Copiado. Pégalo en un mensaje.'}
-    }catch(e){if(e.name!=='AbortError')$('rinfo').textContent='No se pudo enviar.'}
+      if(navigator.share){await navigator.share(r);$('rinfo').textContent=window.MangaUI?window.MangaUI('¡Gracias! 💛'):'¡Gracias! 💛'}
+      else{await navigator.clipboard.writeText(r.title+'\n'+r.text);$('rinfo').textContent=window.MangaUI?window.MangaUI('Copiado. Pégalo en un mensaje.'):'Copiado. Pégalo en un mensaje.'}
+    }catch(e){if(e.name!=='AbortError')$('rinfo').textContent=window.MangaUI?window.MangaUI('No se pudo enviar.'):'No se pudo enviar.'}
   };
   $('rgit').onclick=()=>{
     const r=informe();if(!r)return;
@@ -161,14 +161,161 @@
     texts=texts.map(t=>({...t,x:H-t.y,y:t.x,r:(t.r||0)+Math.PI/2}));sel=null;fit();draw();
   };
 
-  const EN={'¿Qué quieres hacer hoy?':'What do you want to do today?','Editar manualmente':'Edit manually','Borra y escribe la traducción tú mismo':'Erase and write the translation yourself','Traducción automática':'Auto translation','En desarrollo: muy crudo todavía':'In development: still very rough','Autor de la app':'App author','¿Qué incluye?':'What is included?','Proyecto en GitHub':'Project on GitHub','🐞 Reportar un problema':'🐞 Report a problem','¿Qué pasó? 🛠️':'What happened? 🛠️','Cuéntalo con tus palabras. No escribas datos personales.':'Tell it in your own words. Do not write personal data.','😵 Algo no funciona':'😵 Something does not work','🔤 La traducción salió mal':'🔤 The translation is wrong','👀 Se ve raro':'👀 It looks odd','💡 Tengo una idea':'💡 I have an idea','📤 Enviar desde mi teléfono':'📤 Send from my phone','🐙 Publicar en GitHub (pide cuenta)':'🐙 Post on GitHub (account needed)','Cancelar':'Cancel','Seguridad':'Security','Cerrar':'Close','Editor manual · Traductor en el teléfono · Código abierto GPL-3.0':'Manual editor · On-phone translator · Open source GPL-3.0','Creado por C4pcamacho':'Made by C4pcamacho','¡Bienvenido!':'Welcome!','Empezar':'Start','Guardar':'Save','Añadir':'Add','Mover':'Move','Borrar':'Erase','Área':'Area','Texto':'Text','Traducir':'Translate','Ajustes':'Settings','Idioma del manga':'Manga language','El idioma que está escrito en tus páginas.':'The language written on your pages.','Preparar traductor':'Prepare translator','Descarga los modelos una sola vez. Usa Wi-Fi.':'Downloads the models once. Use Wi-Fi.','Subir páginas':'Upload pages','Elige una o varias imágenes del capítulo.':'Pick one or more chapter images.','Al terminar podrás descargar o revisar.':'When done you can download or review.','Japonés':'Japanese','Coreano':'Korean','Inglés':'English','⬇ Preparar traductor (una vez, con Wi-Fi)':'⬇ Prepare translator (once, on Wi-Fi)','⬆ Subir capítulo':'⬆ Upload chapter','⚡ Traducir':'⚡ Translate','⬇ Descargar capítulo':'⬇ Download chapter','‹ Volver al inicio':'‹ Back to home','📱 Todo en tu teléfono · en desarrollo':'📱 All on your phone · in development','⌨ Teclado':'⌨ Keyboard','A Estilo':'A Style','T Fuente':'T Font','Negrita':'Bold','Sombra':'Shadow','Contorno':'Outline','Opacidad':'Opacity','Tamaño':'Size','Grosor':'Width','Fuente':'Font'};
+  const EN={
+    '¿Qué quieres hacer hoy?':'What would you like to do today?','Editar manualmente':'Manual editing',
+    'Borra y escribe la traducción tú mismo':'Erase the original and write your translation',
+    'Traducción automática':'Automatic translation','Detecta, revisa y traduce regiones en el dispositivo':'Detect, review, and translate regions on your device',
+    'Autor de la app':'App creator','¿Qué incluye?':'About this app','Proyecto en GitHub':'GitHub project',
+    '🐞 Reportar un problema':'🐞 Report a problem','¿Qué pasó? 🛠️':'What happened? 🛠️',
+    'Cuéntalo con tus palabras. No escribas datos personales.':'Describe the issue. Do not include personal information.',
+    '😵 Algo no funciona':'😵 Something is not working','🔤 La traducción salió mal':'🔤 Translation is incorrect',
+    '👀 Se ve raro':'👀 Something looks wrong','💡 Tengo una idea':'💡 I have an idea',
+    '📤 Enviar desde mi teléfono':'📤 Share from my phone','🐙 Publicar en GitHub (pide cuenta)':'🐙 Post to GitHub (account required)',
+    'Cancelar':'Cancel','Seguridad':'Security','Cerrar':'Close',
+    'Editor manual · Traductor en el teléfono · Código abierto GPL-3.0':'Manual editor · On-device translator · Open source GPL-3.0',
+    'Creado por C4pcamacho':'Created by C4pcamacho','¡Bienvenido!':'Welcome!','Empezar':'Get started',
+    '✍️ Editor manual':'✍️ Manual editor','Borra, rellena áreas y escribe tu traducción.':'Erase, fill areas, and add your translation.',
+    '🎨 Estilos':'🎨 Styling','Fuentes, colores, contorno y gestos con los dedos.':'Fonts, colors, outlines, and touch gestures.',
+    '⚡ Traducir globo':'⚡ Translate speech bubbles',
+    'Traducción en el dispositivo. Los modelos se cargan automáticamente al traducir.':'On-device translation. Models load automatically when you translate.',
+    '📱 CronosJC':'📱 CronosJC','Traduce capítulos en tu teléfono. En desarrollo.':'Translate chapters on your phone. In development.',
+    'Guardar':'Save','Añadir':'Add','Mover':'Move',
+    'Borrar':'Erase','Área':'Area','Texto':'Text','Traducir':'Translate','Ajustes':'Settings',
+    'Idioma del manga':'Manga language','El idioma que está escrito en tus páginas.':'The language written on your pages.',
+    'Japonés':'Japanese','Coreano':'Korean','Inglés':'English','Páginas del capítulo':'Chapter pages',
+    'PNG, JPEG o WEBP · hasta 30 MB por página':'PNG, JPEG, or WEBP · up to 30 MB per page',
+    'Elegir páginas':'Choose pages','Se ordenan por nombre y no salen del dispositivo':'Sorted by filename; images stay on your device',
+    'Detectar y revisar':'Detect and review','Progreso del capítulo':'Chapter progress',
+    'Idioma de origen':'Source language','La traducción final se compone en español':'Final text is composed in Spanish',
+    'Elige el idioma y tus páginas para comenzar.':'Choose a language and pages to begin.',
+    'La primera traducción puede tardar; después los recursos se reutilizan en este dispositivo.':'The first translation may take a while; resources are cached on this device for later use.',
+    'Elige el idioma y las páginas. Revisa cada región detectada antes de traducirla.':'Choose a language and pages. Review each detected region before translating.',
+    'MOTOR LOCAL · REVISIÓN ANTES DE LIMPIAR':'ON-DEVICE ENGINE · REVIEW BEFORE CLEANUP',
+    'REVISIÓN GUIADA':'GUIDED REVIEW','Página del capítulo':'Chapter page',
+    'Las cajas son sugerencias. Revisa antes de aplicar OCR y traducción.':'Regions are suggestions. Review them before OCR and translation.',
+    'Aceptar':'Accept','Rechazar':'Reject','Traducir regiones aceptadas':'Translate accepted regions',
+    'Continuar sin traducir esta página':'Continue without translating this page',
+    'Descargar última página PNG':'Download latest page as PNG','Descargar capítulo ZIP':'Download chapter ZIP',
+    'Revisar última página':'Review latest page','✎ Revisar última página':'✎ Review latest page','‹ Volver al inicio':'‹ Back to home',
+    'Escribe la traducción…':'Write the translation…','Herramientas':'Tools','Cerrar herramientas':'Close tools',
+    'Deshacer':'Undo','Rehacer':'Redo','Duplicar':'Duplicate','⧉ Duplicar':'⧉ Duplicate',
+    'Borrar texto':'Delete text','🗑 Borrar texto':'🗑 Delete text',
+    'Activar contorno':'Enable outline','Contorno':'Outline','Texto':'Text','Fuente':'Font',
+    'Tamaño':'Size','Grosor':'Width','Opacidad':'Opacity','Negrita':'Bold','Sombra':'Shadow',
+    '⌨ Teclado':'⌨ Keyboard','A Estilo':'A Style','T Fuente':'T Font',
+    '← Izquierda':'← Left','⇤ Izquierda':'⇤ Left','↔ Centrar':'↔ Center','⇥ Derecha':'⇥ Right',
+    'Cambiar tamaño':'Resize text','Girar texto':'Rotate text','Girar página':'Rotate page',
+    'Listo':'Done','Auto':'Auto','Ayuda':'Help','Color':'Color','Color del texto':'Text color','Claridad':'Brightness','Tono':'Hue',
+    '¡COLOR!':'COLOR',
+    'Fondo':'Background','Elegir imagen':'Choose image','🖼 Elegir imagen':'🖼 Choose image','Oscurecer':'Dim background',
+    'Quitar imagen':'Remove image','Animaciones':'Animations','Fondo en movimiento':'Animated background',
+    'Actualización':'Updates','Buscar actualización':'Check for updates','🔄 Buscar actualización':'🔄 Check for updates',
+    '⬇ Descargar':'⬇ Download',
+    'Opciones':'Options','Versión instalada: ':'Installed version: ',
+    '⚙️ Opciones':'⚙️ Options','Abrir menú':'Open menu','Abrir página':'Open page',
+    'El navegador no pudo decodificar ':'The browser could not decode ',
+    'Espera, sigo con el anterior…':'Please wait; the previous operation is still running…',
+    'Estás en la versión web: se actualiza sola.':'You are using the web version; it updates automatically.',
+    'Buscando…':'Checking…','todavía no hay versiones publicadas':'no releases have been published yet',
+    'GitHub no respondió, prueba más tarde':'GitHub did not respond; try again later',
+    'Hay una versión nueva: ':'A new version is available: ','Última app para Android: ':'Latest Android app: ',
+    'Ya tienes la última versión (':'You already have the latest version (',
+    'No se pudo comprobar:':'Could not check for updates:','No se pudo usar esa imagen.':'Could not use that image.',
+    'Escribe primero qué pasó.':'Describe the issue first.','¡Gracias! 💛':'Thank you! 💛',
+    'Copiado. Pégalo en un mensaje.':'Copied. Paste it into a message.','No se pudo enviar.':'Could not share the report.',
+    'Ejemplo: toqué Guardar y no pasó nada':'Example: I tapped Save but nothing happened',
+    'Marca un recuadro sobre el texto de un globo.':'Select a box around the text in a bubble.',
+    'Regiones detectadas; toca una caja para seleccionarla, arrastra para moverla':'Detected regions; tap a box to select it, drag to move it',
+    'Marca un recuadro más grande sobre el texto.':'Select a larger region around the text.',
+    'Primero añade una página.':'Add a page first.','Primero abre una página.':'Open a page first.',
+    'Usa una imagen JPG, PNG o WEBP.':'Use a JPG, PNG, or WEBP image.',
+    'La imagen pesa más de 30 MB.':'The image is larger than 30 MB.',
+    'No se pudo generar la imagen.':'Could not generate the image.',
+    'No se pudo descargar la imagen.':'Could not download the image.',
+    'Marca un recuadro más grande':'Select a larger region',
+    'La traducción está vacía; no se modificó la página.':'The translation is empty; the page was not changed.',
+    'La traducción no cabe dentro de esta región. Amplía la caja o corrige el texto antes de aplicarla.':'The translation does not fit this region. Enlarge the box or edit the text before applying it.',
+    'Traducir capítulo':'Translate chapter','Configuración de traducción':'Translation settings',
+    'Cancelando…':'Canceling…','Operación cancelada. Puedes volver a intentarlo.':'Operation canceled. You can try again.',
+    'Operación cancelada. Las páginas ya exportadas se conservaron.':'Operation canceled. Pages already processed are still available.',
+    'Deteniendo después de la operación en curso…':'Stopping after the current operation…',
+    'Página cambiada':'The page changed','Elige primero una imagen válida.':'Choose a valid image first.',
+    'No hay páginas compatibles. Elige PNG, JPEG o WEBP de hasta 30 MB.':'No supported pages. Choose PNG, JPEG, or WEBP files up to 30 MB.',
+    'Descargando traductor…':'Loading translation model…','Leyendo el texto…':'Recognizing text…',
+    'Traduciendo…':'Translating…','La traducción falló':'Translation failed',
+    'La región queda fuera de la página.':'The region is outside the page.',
+    'No se pudo abrir ':'Could not open ','Usa JPG, PNG o WEBP.':'Use JPG, PNG, or WEBP.',
+    'No se pudo descargar el ZIP:':'Could not download the ZIP:',
+    'No se pudo descargar el PNG:':'Could not download the PNG:',
+    'Preparando el ZIP con todas las páginas…':'Preparing a ZIP with all pages…',
+    'ZIP descargado con ':'Downloaded ZIP with ',' página(s).':' page(s).',
+    'PNG de la última página descargado.':'Latest page PNG downloaded.',
+    'No se pudo procesar la página:':'Could not process the page:',
+    'OCR no proporcionó cajas seguras para limpiar el texto. Usa el borrador manual y vuelve a traducir.':'OCR did not provide safe text boxes. Use the manual eraser, then try again.',
+    'no se pudo crear una máscara segura; limpia esta región manualmente':'Could not create a safe mask; erase this region manually.',
+    'no se pudo limpiar esta región; usa el borrador manual':'Could not clean this region; use the manual eraser.',
+    'la región queda fuera de la página':'The region is outside the page.',
+    'la página supera el límite seguro de 40 megapíxeles':'the page exceeds the safe 40-megapixel limit',
+    'la página cambió durante la carga':'the page changed during loading',
+    'operación cancelada o página cambiada':'operation canceled or the page changed',
+    'marca un recuadro más grande':'Select a larger region',
+    'no pude leer texto, ajusta el recuadro':'Could not read text; adjust the region.',
+    'No pude leer texto, ajusta el recuadro':'Could not read text; adjust the region.',
+    'OCR no devolvió texto':'OCR returned no text.','el traductor no devolvió texto':'The translator returned no text.',
+    'sin conexión':'no connection','operación cancelada':'operation canceled','cambiaste de página':'the page changed'
+  };
   let ingles=false;
   try{ingles=localStorage.getItem('idioma')==='en'}catch(e){}
+  const traducirUI=texto=>{
+    if(!ingles||typeof texto!=='string')return texto;
+    if(EN[texto])return EN[texto];
+    let m;
+    if((m=texto.match(/^Página (\d+) de (\d+)$/)))return`Page ${m[1]} of ${m[2]}`;
+    if((m=texto.match(/^Página (\d+)\/(\d+) · detectando regiones…$/)))return`Page ${m[1]}/${m[2]} · detecting regions…`;
+    if((m=texto.match(/^Página (\d+)\/(\d+): revisa las (\d+) regiones detectadas\.(.*)$/)))return`Page ${m[1]}/${m[2]}: review ${m[3]} detected region(s).${m[4]}`;
+    if((m=texto.match(/^(\d+) regiones · (\d+) aceptadas · (\d+) rechazadas\.(.*)$/)))return`${m[1]} regions · ${m[2]} accepted · ${m[3]} rejected.${m[4]?' Drag a box to move it; use its round handle to resize it.':''}`;
+    if((m=texto.match(/^Página (\d+)\/(\d+) · región (\d+)\/(\d+) · traducidas (\d+)$/)))return`Page ${m[1]}/${m[2]} · region ${m[3]}/${m[4]} · translated ${m[5]}`;
+    if((m=texto.match(/^Página (\d+)\/(\d+): (\d+)\/(\d+) regiones traducidas\.$/)))return`Page ${m[1]}/${m[2]}: translated ${m[3]}/${m[4]} region(s).`;
+    if((m=texto.match(/^Capítulo completado: (\d+) de (\d+) páginas listas para exportar\.$/)))return`Chapter complete: ${m[1]} of ${m[2]} pages are ready to export.`;
+    if((m=texto.match(/^Proceso finalizado: (\d+) de (\d+) páginas están listas\.$/)))return`Process finished: ${m[1]} of ${m[2]} pages are ready.`;
+    if((m=texto.match(/^Página (\d+)\/(\d+): no se detectaron regiones; se conserva sin cambios\.(.*)$/)))return`Page ${m[1]}/${m[2]}: no regions detected; the page is kept unchanged.${m[3]}`;
+    if((m=texto.match(/^Descargando traductor… (\d+)%$/)))return`Loading translation model… ${m[1]}%`;
+    if(texto.startsWith('Falló la detección: '))return`Detection failed: ${traducirUI(texto.slice('Falló la detección: '.length))}`;
+    if(texto.startsWith('No se pudo procesar la página: '))return`Could not process the page: ${traducirUI(texto.slice(31))}`;
+    if(texto.startsWith('No se pudo: '))return`Translation failed: ${traducirUI(texto.slice(12))}`;
+    if(texto.startsWith('El navegador no pudo decodificar '))return`The browser could not decode ${texto.slice('El navegador no pudo decodificar '.length)}. Check that the file is not damaged and is really JPG, PNG, or WEBP.`;
+    if(texto.startsWith('No se pudo abrir '))return`Could not open ${texto.slice('No se pudo abrir '.length)}`;
+    if(texto.startsWith('Preparando OCR y modelos de traducción…'))return'Translator resources are loading automatically…';
+    if(texto.startsWith('No se pudo descargar el ZIP: '))return`Could not download the ZIP: ${traducirUI(texto.slice('No se pudo descargar el ZIP: '.length))}`;
+    if(texto.startsWith('No se pudo descargar el PNG: '))return`Could not download the PNG: ${traducirUI(texto.slice('No se pudo descargar el PNG: '.length))}`;
+    if(texto.startsWith('ZIP descargado con '))return`Downloaded ZIP with ${texto.slice(19)}`;
+    if(texto.startsWith('No se pudo preparar: '))return`Could not load translation resources: ${traducirUI(texto.slice('No se pudo preparar: '.length))}`;
+    if(texto.startsWith('No se pudo comprobar: '))return`Could not check for updates: ${traducirUI(texto.slice('No se pudo comprobar: '.length))}`;
+    if(texto.startsWith('Leí: '))return`Read: ${texto.slice(5)}`;
+    if((m=texto.match(/^(\d+) página\(s\) listas\. Se conservará cada página en la exportación\.$/)))return`${m[1]} page(s) ready. Each page will be included in the export.`;
+    if(texto.startsWith('La traducción falló'))return texto.replace('La traducción falló','Translation failed');
+    return texto;
+  };
+  window.MangaUI=traducirUI;
+  window.aplicarIdioma=(root=document.body)=>{
+    if(!ingles||!root)return;
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+    while((n=walker.nextNode())){
+      if(n.parentElement?.closest('script,style,textarea'))continue;
+      const t=n.data.trim(),en=traducirUI(t);
+      if(t&&en!==t)n.data=n.data.replace(t,en);
+    }
+    for(const el of root.querySelectorAll?.('[aria-label],[placeholder],[title]')||[]){
+      for(const attr of ['aria-label','placeholder','title']){
+        const value=el.getAttribute(attr);
+        if(value){const en=traducirUI(value);if(en!==value)el.setAttribute(attr,en)}
+      }
+    }
+  };
   lang.onclick=()=>{try{localStorage.setItem('idioma',ingles?'es':'en')}catch(e){}location.reload()};
   if(ingles){
     lang.textContent='🌐 Español';document.documentElement.lang='en';
-    const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
-    while((n=w.nextNode())){const t=n.data.trim();if(EN[t])n.data=n.data.replace(t,EN[t])}
+    window.aplicarIdioma(document.body);
   }
   letras(document.querySelector('#auto h2'));
   letras(document.querySelector('#auto>a[href="#inicio"]'));

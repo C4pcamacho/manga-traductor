@@ -3,6 +3,7 @@
   const p=document.createElement('div');p.id='paleta';p.hidden=true;
   p.innerHTML='<div class="hoja"><h3>¡COLOR!</h3><div id="muestras"></div><input id="tono" type="range" max="360" aria-label="Tono"><input id="luz" type="range" max="100" value="50" aria-label="Claridad"><div id="vista"></div><button id="listo" type="button">Listo</button></div>';
   document.body.append(p);
+  window.aplicarIdioma?.(p);
   let destino;
   const q=s=>p.querySelector(s);
   function poner(v){destino.value=v;q('#vista').style.background=v;destino.dispatchEvent(new Event('input'))}

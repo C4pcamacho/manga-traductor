@@ -39,7 +39,7 @@
   <ul>
    <li><b>✍️ Editor manual</b>Borra, rellena áreas y escribe tu traducción.</li>
    <li><b>🎨 Estilos</b>Fuentes, colores, contorno y gestos con los dedos.</li>
-   <li><b>⚡ Traducir globo</b>Beta en tu celular: marca el texto. La primera vez descarga modelos.</li>
+   <li><b>⚡ Traducir globo</b>Traducción en el dispositivo. Los modelos se cargan automáticamente al traducir.</li>
    <li><b>📱 CronosJC</b>Traduce capítulos en tu teléfono. En desarrollo.</li>
   </ul>
   <button id="bempezar" type="button">Empezar</button>
@@ -55,10 +55,10 @@
   <h2>Traducir capítulo</h2>
   <p>Elige el idioma y las páginas. Revisa cada región detectada antes de traducirla.</p>
  </div>
- <div class="auto-card" aria-label="Preparar traducción">
+ <div class="auto-card" aria-label="Configuración de traducción">
   <div class="auto-step"><span>01</span><div><b>Idioma de origen</b><small>La traducción final se compone en español</small></div></div>
   <select id="cidioma" aria-label="Idioma del manga"><option value="jpn">Japonés</option><option value="kor">Coreano</option><option value="eng">Inglés</option></select>
-  <button class="auto-secondary" id="apreparar" type="button"><span>⬇</span><span><b>Preparar traductor</b><small>Descarga los modelos locales una vez</small></span></button>
+  <p class="auto-note">La primera traducción puede tardar; después los recursos se reutilizan en este dispositivo.</p>
   <div class="auto-step"><span>02</span><div><b>Páginas del capítulo</b><small>PNG, JPEG o WEBP · hasta 30 MB por página</small></div></div>
   <label class="auto-upload" for="afile"><span class="upload-icon">＋</span><span><b>Elegir páginas</b><small>Se ordenan por nombre y no salen del dispositivo</small></span><input id="afile" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden></label>
   <div class="auto-actions">
@@ -69,7 +69,7 @@
    <div class="auto-progress-label"><b>Progreso del capítulo</b><output id="apct">0%</output></div>
    <div id="abarra" role="progressbar" aria-label="Progreso del capítulo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="riel"><div id="arelleno"></div></div></div>
   </div>
-  <p id="ainfo" role="status" aria-live="polite">Prepara el traductor y elige una o varias páginas para comenzar.</p>
+  <p id="ainfo" role="status" aria-live="polite">Elige el idioma y tus páginas para comenzar.</p>
  </div>
  <div id="arevision" hidden>
   <div class="review-head"><span class="auto-kicker">REVISIÓN GUIADA</span><b id="arevisiontitulo">Página del capítulo</b><p>Las cajas son sugerencias. Revisa antes de aplicar OCR y traducción.</p></div>

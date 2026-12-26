@@ -5,7 +5,8 @@
   let epochOperacion=0;
   const ocrCache=new Map();
   const traduccionesPagina=new Map();
-  const aviso=t=>{$('tinfo').textContent=t;if(window.alProgreso)alProgreso(t)};
+  const ui=t=>window.MangaUI?window.MangaUI(t):t;
+  const aviso=t=>{$('tinfo').textContent=ui(t);if(window.alProgreso)alProgreso(t)};
   const cargarScript=src=>new Promise((ok,mal)=>{
     const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();mal(new Error('sin conexión'))};document.head.append(s);
   });
@@ -26,7 +27,8 @@
     const claveLexicon=`${name}|${modelo}|${texto.trim()}`;
     if(traduccionesPagina.has(claveLexicon))return traduccionesPagina.get(claveLexicon);
     if(!modelos[modelo]){
-      const{pipeline}=await import(CDN+'@huggingface/transformers@3.5.1');
+      const{pipeline,env}=await import(CDN+'@huggingface/transformers@3.5.1');
+      env.useBrowserCache=true;
       modelos[modelo]=await pipeline('translation','Xenova/'+modelo,{dtype:'q8',progress_callback:p=>{if(p.status==='progress')aviso(`Descargando traductor… ${Math.round(p.progress)}%`)}});
     }
     const r=await modelos[modelo](texto);
@@ -57,8 +59,33 @@
       return {text:p.text,confidence:p.confidence,bbox:box};
     }).filter(p=>p.bbox.x1>p.bbox.x0&&p.bbox.y1>p.bbox.y0);
   }
+  function ajustarTexto(frase,ancho,alto){
+    const texto=frase.trim().replace(/\s+/g,' ').toUpperCase();
+    if(!texto)throw new Error('La traducción está vacía; no se modificó la página.');
+    const maximo=Math.max(8,Math.floor(Math.min(56,ancho*.28,alto*.36)));
+    for(let s=maximo;s>=8;s--){
+      x.font=`bold ${s}px "Comic Neue",sans-serif`;
+      const lineas=[];let linea='';
+      for(const palabra of texto.split(' ')){
+        const piezas=x.measureText(palabra).width<=ancho?[palabra]:[...palabra];
+        for(const pieza of piezas){
+          const siguiente=linea?linea+(piezas.length===1?' ':'')+pieza:pieza;
+          if(linea&&x.measureText(siguiente).width>ancho){lineas.push(linea);linea=pieza}
+          else linea=siguiente;
+        }
+      }
+      if(linea)lineas.push(linea);
+      const altoLinea=s*1.12;
+      if(lineas.every(l=>x.measureText(l).width<=ancho)&&lineas.length*altoLinea<=alto){
+        return{lineas,s,altoLinea};
+      }
+    }
+    throw new Error('La traducción no cabe dentro de esta región. Amplía la caja o corrige el texto antes de aplicarla.');
+  }
   function escribir(r,frase,palabras){
     if(!window.MangaEngine||!palabras?.length)throw new Error('OCR no proporcionó cajas seguras para limpiar el texto. Usa el borrador manual y vuelve a traducir.');
+    const margen=Math.min(10,Math.max(2,Math.round(Math.min(r.w,r.h)*.06)));
+    const ajuste=ajustarTexto(frase,r.w-margen*2,r.h-margen*2);
     const cajas=palabras.map(p=>({bbox:p.bbox,text:p.text}));
     const mascara=MangaEngine.textMask(base,r,cajas);
     if(!mascara.data.some(Boolean))throw new Error('no se pudo crear una máscara segura; limpia esta región manualmente');
@@ -73,17 +100,7 @@
     ].map(([px,py])=>b.getImageData(Math.max(0,Math.min(c.width-1,px|0)),Math.max(0,Math.min(c.height-1,py|0)),1,1).data);
     const rgb=[0,1,2].map(i=>Math.round(puntos.reduce((s,d)=>s+d[i],0)/puntos.length));
     const oscuro=rgb[0]*.3+rgb[1]*.6+rgb[2]*.1<120;
-    let s=Math.round(c.width/18),lineas;
-    for(;;s--){
-      x.font=`bold ${s}px "Comic Neue"`;
-      lineas=[''];
-      for(const p of frase.toUpperCase().split(/\s+/)){
-        const u=lineas[lineas.length-1],n=u?u+' '+p:p;
-        if(!u||x.measureText(n).width<=r.w)lineas[lineas.length-1]=n;else lineas.push(p);
-      }
-      if(s<=8||(lineas.length*s*1.15<=r.h&&lineas.every(l=>x.measureText(l).width<=r.w)))break;
-    }
-    const t={v:lineas.join('\n'),x:r.x+r.w/2,y:r.y+r.h/2,r:0,s,c:oscuro?'#ffffff':'#000000',f:'Comic Neue',o:null,ow:s*.2};
+    const t={v:ajuste.lineas.join('\n'),x:r.x+r.w/2,y:r.y+r.h/2,r:0,s:ajuste.s,c:oscuro?'#ffffff':'#000000',f:'Comic Neue',o:null,ow:ajuste.s*.2};
     texts.push(t);draw();
   }
   window.extraerTextoOCR=async caja=>{
