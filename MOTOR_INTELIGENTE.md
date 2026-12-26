@@ -29,8 +29,10 @@ imágenes ni páginas.
   hilo de interfaz, informa progreso y limita los hilos WASM según el aislamiento
   del navegador y los núcleos disponibles.
 - `auto.js`: importación, revisión visual, procesamiento por página, cancelación y ZIP.
-- `sw.js`: caché `manga-v30`, que incluye los scripts del motor y el Worker de
-  traducción para que la nueva arquitectura se publique como un conjunto.
+- `pdf-export.js`: crea PDF de una sola página localmente con la página compuesta
+  del Canvas, sin biblioteca ni servicio externo.
+- `sw.js`: caché `manga-v31`, que incluye los scripts del motor, el Worker de
+  traducción y el exportador PDF.
 
 La interfaz existente conserva sus IDs y funciones. Los nuevos controles se
 añaden dentro de la vista automática y no sustituyen el editor Canvas.
@@ -79,6 +81,13 @@ redistribuir o renovar pesos.
 
 ## Uso
 
+En la primera apertura, una guía animada de seis pasos explica importar,
+herramientas manuales, estilo, exportación y traducción automática. Se recuerda en
+el almacenamiento local del navegador y no vuelve a abrirse automáticamente; el
+menú **Guía de inicio** permite repasarla. Es una secuencia HTML/CSS accesible,
+no un video descargado, para no añadir peso y adaptarse a móvil, idioma y movimiento
+reducido.
+
 1. Abrir **Traducción automática**.
 2. Subir páginas PNG/JPEG/WEBP.
 3. Pulsar **Detectar y revisar**.
@@ -90,11 +99,34 @@ redistribuir o renovar pesos.
    OCR, traducción y páginas se procesan en el dispositivo. El Worker mantiene la
    interfaz disponible mientras trabaja, pero no es una descarga persistente: el
    sistema operativo puede pausarlo al cerrar o suspender la PWA/TWA.
-7. En la edición manual, revisa el texto y pulsa **Aplicar** para modificar la
-   imagen; cancelar deja intacto el lienzo. Guardar sigue siendo una descarga local.
-8. Descargar la página o el capítulo cuando termine.
-9. Usar **Cancelar** durante la detección o el procesamiento para invalidar esa
+7. En el editor manual, abre una imagen; **PNG** guarda una copia y **PDF** exporta
+   la página compuesta actual en un PDF de una página. Ambos se generan localmente.
+8. Revisa el texto y pulsa **Aplicar** para modificar la imagen; cancelar deja
+   intacto el lienzo.
+9. Descargar la página o el capítulo cuando termine.
+10. Usar **Cancelar** durante la detección o el procesamiento para invalidar esa
    operación; las páginas ya terminadas permanecen disponibles para exportar.
+
+## Funciones PDF y próximos pasos
+
+La referencia «lover PDF» se interpretó como iLovePDF. El sitio no respondió desde
+este entorno por un fallo DNS, así que no se verificó su catálogo actual. Como
+patrones comunes en herramientas PDF, estas son incorporaciones razonables para
+Manga Traductor:
+
+| Idea | Estado | Valor y coste |
+|---|---|---|
+| Exportar la página editada a PDF | Implementado | Local, sin dependencia; cada exportación manual produce una página. |
+| Rotar una página | Ya disponible | El editor manual ya incluye giro de página y deshacer. |
+| Combinar/ordenar varias páginas y exportar un PDF de capítulo | Candidato prioritario | Útil junto al ZIP automático; requiere una colección de páginas y cuidar memoria/disposición en móvil. |
+| Importar PDF y convertir sus páginas a imágenes editables | Candidato | Requiere un parser PDF como PDF.js y especificar licencia/tamaño/almacenamiento antes de integrarlo. |
+| Comprimir o cambiar resolución | Candidato | Permitiría controlar descargas grandes; debe ser una opción explícita porque reduce calidad. |
+| Recortar página | Candidato | Conveniente para márgenes, pero requiere UI de recorte y actualizar coordenadas de Canvas con pruebas de historial. |
+
+No se anuncian como disponibles la importación, combinación, compresión ni
+recorte de PDF. La exportación PDF actual rasteriza la página activa a JPEG dentro
+del documento; conserva la apariencia compuesta pero no produce texto seleccionable
+y puede perder transparencia en imágenes PNG transparentes.
 
 La descarga de Transformers.js 3.5.1 y los modelos autorizados ocurre dentro del
 Worker. El progreso de descarga se muestra aparte del porcentaje de páginas

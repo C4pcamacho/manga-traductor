@@ -165,7 +165,7 @@
     '¿Qué quieres hacer hoy?':'What would you like to do today?','Editar manualmente':'Manual editing',
     'Borra y escribe la traducción tú mismo':'Erase the original and write your translation',
     'Traducción automática':'Automatic translation','Detecta, revisa y traduce regiones en el dispositivo':'Detect, review, and translate regions on your device',
-    'Autor de la app':'App creator','¿Qué incluye?':'About this app','Proyecto en GitHub':'GitHub project',
+    'Autor de la app':'App creator',    '¿Qué incluye?':'About this app','Guía de inicio':'Getting started guide','Proyecto en GitHub':'GitHub project',
     '🐞 Reportar un problema':'🐞 Report a problem','¿Qué pasó? 🛠️':'What happened? 🛠️',
     'Cuéntalo con tus palabras. No escribas datos personales.':'Describe the issue. Do not include personal information.',
     '😵 Algo no funciona':'😵 Something is not working','🔤 La traducción salió mal':'🔤 Translation is incorrect',
@@ -174,6 +174,25 @@
     'Cancelar':'Cancel','Seguridad':'Security','Cerrar':'Close',
     'Editor manual · Traductor en el teléfono · Código abierto GPL-3.0':'Manual editor · On-device translator · Open source GPL-3.0',
     'Creado por C4pcamacho':'Created by C4pcamacho','¡Bienvenido!':'Welcome!','Empezar':'Get started',
+    'Paso':'Step','de':'of','🌐 English':'🌐 Español','Siguiente':'Next','Anterior':'Back',
+    'Saltar guía':'Skip guide','Empezar a editar':'Start editing',
+    'GUÍA ANIMADA':'ANIMATED GUIDE',
+    '¡Tu primera página, sin miedo!':'Your first page, no worries!',
+    'Una guía rápida para importar, editar y guardar tu manga. Tú tienes el control.':'A quick guide to importing, editing, and saving your manga. You are in control.',
+    '1. Abre tu página':'1. Open a page',
+    'Toca Añadir o la carpeta y elige una imagen JPG, PNG o WEBP. La página se queda en este dispositivo.':'Tap Add or the folder and choose a JPG, PNG, or WEBP image. Your page stays on this device.',
+    '2. Edita a mano':'2. Edit manually',
+    'Mover coloca textos; Borrar pinta sobre el original; Área rellena una zona; Texto añade una caja nueva.':'Move positions text; Erase paints over the original; Area fills a region; Text adds a new text box.',
+    '3. Dale estilo':'3. Style your text',
+    'Selecciona una caja para cambiar fuente, tamaño, color, contorno, opacidad, posición o giro. Deshacer y Rehacer te ayudan a corregir.':'Select a text box to change its font, size, color, outline, opacity, position, or rotation. Undo and Redo help you correct mistakes.',
+    '4. Guarda tu página':'4. Save your page',
+    'Descarga el resultado como PNG o como PDF de una sola página. En traducción automática puedes guardar el capítulo completo en ZIP.':'Download your result as PNG or a single-page PDF. Automatic translation can save a whole chapter as a ZIP.',
+    '5. Traduce con revisión':'5. Translate with review',
+    'Elige japonés, coreano o inglés. Detectar y revisar muestra candidatos con texto; acepta, rechaza o ajusta antes de traducir.':'Choose Japanese, Korean, or English. Detect and review shows text candidates; accept, reject, or adjust them before translating.',
+    'Exportar página a PDF':'Export page as PDF',
+    'Exporta la página actual como PDF':'Export the current page as PDF',
+    'PDF descargado. La página actual se guardó localmente.':'PDF downloaded. The current page was saved locally.',
+    'No se pudo generar el PDF:':'Could not create the PDF:',
     '✍️ Editor manual':'✍️ Manual editor','Borra, rellena áreas y escribe tu traducción.':'Erase, fill areas, and add your translation.',
     '🎨 Estilos':'🎨 Styling','Fuentes, colores, contorno y gestos con los dedos.':'Fonts, colors, outlines, and touch gestures.',
     '⚡ Traducir globo':'⚡ Translate speech bubbles',
@@ -281,6 +300,8 @@
     if(!ingles||typeof texto!=='string')return texto;
     if(EN[texto])return EN[texto];
     let m;
+    if((m=texto.match(/^Paso (\d+) de (\d+)$/)))return`Step ${m[1]} of ${m[2]}`;
+    if((m=texto.match(/^Paso (\d+)$/)))return`Step ${m[1]}`;
     if((m=texto.match(/^Página (\d+) de (\d+)$/)))return`Page ${m[1]} of ${m[2]}`;
     if((m=texto.match(/^Página (\d+)\/(\d+) · detectando regiones…$/)))return`Page ${m[1]}/${m[2]} · detecting regions…`;
     if((m=texto.match(/^Página (\d+)\/(\d+) · verificando regiones con OCR…$/)))return`Page ${m[1]}/${m[2]} · verifying regions with OCR…`;
@@ -329,7 +350,8 @@
       }
     }
   };
-  lang.onclick=()=>{try{localStorage.setItem('idioma',ingles?'es':'en')}catch(e){}location.reload()};
+  window.alternarIdioma=()=>{try{localStorage.setItem('idioma',ingles?'es':'en')}catch(e){}location.reload()};
+  lang.onclick=window.alternarIdioma;
   if(ingles){
     lang.textContent='🌐 Español';document.documentElement.lang='en';
     window.aplicarIdioma(document.body);

@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, "../..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
 function appScripts() {
-  return ["app.js", "manga-engine.js", "local.js", "auto.js", "fx.js", "opciones.js", "color.js"];
+  return ["pdf-export.js", "app.js", "manga-engine.js", "local.js", "auto.js", "fx.js", "opciones.js", "color.js"];
 }
 
 function htmlIds(html) {

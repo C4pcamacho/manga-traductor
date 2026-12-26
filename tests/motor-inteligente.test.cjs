@@ -42,6 +42,20 @@ function loadTranslationWorker() {
   return{messages,calls,self,env};
 }
 
+function loadPDFExporter() {
+  const window={};
+  vm.runInNewContext(read("pdf-export.js"),{
+    window,
+    TextEncoder,
+    Uint8Array,
+    Blob,
+    URL,
+    document:{createElement:()=>({click(){}})},
+    setTimeout:()=>1,
+  },{filename:"pdf-export.js"});
+  return window.MangaPDF;
+}
+
 function pixelCanvas(width,height,color=[255,255,255,255]) {
   const data=new Uint8ClampedArray(width*height*4);
   for(let i=0;i<data.length;i+=4)data.set(color,i);
@@ -267,4 +281,49 @@ test("translation worker rejects unapproved model identifiers", async () => {
     await new Promise(resolve=>setTimeout(resolve,0));
   assert.match(worker.messages.find(message=>message.type==="error").error,/no permitido/);
   assert.equal(worker.calls.length,0);
+});
+
+test("manual PDF export creates a valid one-page PDF with consistent xref offsets", async () => {
+  const pdf=loadPDFExporter();
+  let requestedType="",requestedQuality=0;
+  const canvas={
+    width:80,
+    height:40,
+    toBlob(callback,type,quality){
+      requestedType=type;requestedQuality=quality;
+      callback(new Blob([Uint8Array.from([0xff,0xd8,0xff,0xd9])],{type}));
+    }
+  };
+  const blob=await pdf.createPDF(canvas);
+  const bytes=new Uint8Array(await blob.arrayBuffer());
+  const contents=new TextDecoder().decode(bytes);
+  const xrefOffset=Number(contents.match(/startxref\n(\d+)/)[1]);
+  const xrefBytes=new TextEncoder().encode("xref\n0 6\n");
+  const xrefPosition=bytes.findIndex((_,index)=>xrefBytes.every((value,offset)=>bytes[index+offset]===value));
+  assert.equal(blob.type,"application/pdf");
+  assert.equal(requestedType,"image/jpeg");
+  assert.equal(requestedQuality,.94);
+  assert.match(contents,/\/MediaBox \[0 0 80 40\]/);
+  assert.match(contents,/\/Filter \/DCTDecode/);
+  assert.equal(xrefOffset,xrefPosition);
+  const entries=new TextDecoder().decode(bytes.slice(xrefOffset)).split("\n").slice(3,8);
+  for(let id=1;id<=5;id++){
+    const offset=Number(entries[id-1].slice(0,10));
+    assert.equal(new TextDecoder().decode(bytes.slice(offset,offset+`${id} 0 obj`.length)),`${id} 0 obj`);
+  }
+});
+
+test("first-run guide and manual PDF action are wired and cached offline", () => {
+  const html=read("index.html");
+  const app=read("app.js");
+  const fx=read("fx.js");
+  const serviceWorker=read("sw.js");
+  assert.match(html,/id="bienvenida"[^>]*aria-modal="true"/);
+  assert.match(html,/id="guia-siguiente"/);
+  assert.match(html,/GUÍA ANIMADA/);
+  assert.match(html,/id="savepdf"/);
+  assert.ok(fx.includes("^Paso (\\d+) de"));
+  assert.match(app,/bienvenida\(!localStorage\.getItem\('visto'\)\)/);
+  assert.match(app,/MangaPDF\.download\(c,name\+'-traducida\.pdf'\)/);
+  assert.match(serviceWorker,/pdf-export\.js/);
 });
