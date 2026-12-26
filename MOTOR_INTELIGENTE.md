@@ -4,12 +4,13 @@
 
 1. Importar una o varias páginas PNG, JPEG o WEBP.
 2. Ejecutar el detector clásico local mediante `manga-worker.js`.
-3. Combinar duplicados y superposiciones con `MangaEngine.mergeRegions`.
-4. Revisar visualmente las regiones: aceptar, rechazar, mover y redimensionar.
-5. Reutilizar OCR Tesseract.js y conservar las coordenadas de cada palabra.
-6. Traducir con el sistema Transformers.js existente.
-7. Limpiar únicamente las cajas de texto detectadas antes de componer la frase.
-8. Exportar una página o un capítulo ZIP.
+3. Confirmar cada candidato con OCR y descartar zonas sin texto reconocible.
+4. Ajustar las regiones a las cajas de palabras con margen y combinar superposiciones.
+5. Revisar visualmente las regiones: aceptar, rechazar, mover y redimensionar.
+6. Reutilizar el resultado OCR y conservar las coordenadas de cada palabra.
+7. Traducir con el sistema Transformers.js existente.
+8. Limpiar únicamente las cajas de texto detectadas antes de componer la frase.
+9. Exportar una página o un capítulo ZIP.
 
 No se envían páginas a servicios externos. Los scripts y modelos existentes pueden
 descargar recursos desde CDNs que ya estaban configurados; esa descarga no incluye
@@ -17,8 +18,8 @@ imágenes ni páginas.
 
 ## Arquitectura
 
-- `manga-engine.js`: registro de adaptadores, combinación de regiones, máscaras,
-  limpieza local y cancelación.
+- `manga-engine.js`: registro de adaptadores, confirmación OCR, combinación de
+  regiones, máscaras, limpieza local y cancelación.
 - `manga-worker.js`: detector clásico aislado en Web Worker para globos claros,
   globos oscuros y regiones de texto.
 - `local.js`: OCR y traducción locales, caché OCR por región, caché de traducción
@@ -34,7 +35,10 @@ añaden dentro de la vista automática y no sustituyen el editor Canvas.
 
 El adaptador clásico detecta componentes claros y oscuros a escala máxima de 1200 px,
 agrupa componentes oscuros cercanos y devuelve cajas con origen y confianza.
-Las regiones superpuestas se fusionan antes de mostrarlas.
+Los candidatos se verifican con el OCR existente antes de mostrarlos; las zonas
+sin texto reconocible se descartan. Las cajas se ajustan al contorno de las
+palabras con un margen, y las regiones superpuestas se fusionan. El OCR se
+reutiliza al traducir si la caja no se ha movido ni redimensionado.
 
 La limpieza automática requiere cajas de palabras proporcionadas por Tesseract.js.
 Si el OCR no devuelve cajas válidas, se detiene esa región con un mensaje para usar
@@ -74,7 +78,7 @@ redistribuir o renovar pesos.
 1. Abrir **Traducción automática**.
 2. Subir páginas PNG/JPEG/WEBP.
 3. Pulsar **Detectar y revisar**.
-4. Revisar las cajas: aceptar/rechazar, mover o redimensionar.
+4. Revisar las cajas confirmadas por OCR: aceptar/rechazar, mover o redimensionar.
 5. Pulsar **Traducir regiones aceptadas**. Si se rechazan todas, continuar conserva
    la página sin cambios.
 6. En la primera traducción, los modelos se descargan automáticamente y se
@@ -86,8 +90,8 @@ redistribuir o renovar pesos.
 
 ## Limitaciones reales
 
-- La detección clásica puede confundir ilustraciones claras con globos; por eso se
-  requiere revisión antes de traducir.
+- La detección clásica solo propone candidatos. El OCR reduce falsos positivos,
+  pero puede omitir texto estilizado; revisa y ajusta las cajas antes de traducir.
 - No está integrado un detector neuronal ONNX ni segmentación neuronal.
 - El inpainting actual es clásico, no LaMa u otro modelo neuronal.
 - Los modelos actuales usan japonés/coreano hacia inglés y después inglés-español.

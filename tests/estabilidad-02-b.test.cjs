@@ -247,7 +247,9 @@ test("batch summaries expose unsuccessful regions and always restore operation s
   assert.match(local, /revision!==revisionPagina/);
   assert.match(automatic, /const revision=\+\+revisionPaginaCarga/);
   assert.match(automatic, /const aceptadas=regiones\.filter\(r=>r\.accepted\)/);
-  assert.match(automatic, /traducirZona\(\{x:aceptadas\[i\]\.x/);
+  assert.match(automatic, /const zona=aceptadas\[i\]/);
+  assert.match(automatic, /caja\.ocr=/);
+  assert.match(automatic, /traducirZona\(caja\)/);
   assert.match(automatic, /finally\{\s*window\.alProgreso=null;\s*ocupado=false;botones\(\)/);
   assert.match(automatic, /if\(!cancelado&&sesion===revisionSesion\)/);
 });

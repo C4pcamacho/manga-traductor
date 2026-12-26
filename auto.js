@@ -130,6 +130,7 @@
       r.x=Math.max(0,Math.min(c.width-r.w,r.x+dx));
       r.y=Math.max(0,Math.min(c.height-r.h,r.y+dy));
     }
+    delete r.text;delete r.words;delete r.language;
     arrastreRevision.x=p.x;arrastreRevision.y=p.y;dibujarRevision();
   };
   $('arevisioncanvas').onpointerup=()=>arrastreRevision=null;
@@ -138,7 +139,10 @@
   $('arechazar').onclick=()=>{if(seleccionada>=0){regiones[seleccionada].accepted=false;actualizarRevision()}};
 
   $('aacancelar').onclick=()=>{
-    cancelado=true;revisionSesion++;MangaEngine.cancel();window.cancelarMangaOCR?.();
+    cancelado=true;revisionSesion++;MangaEngine.cancel();
+    let finOCR,errorOCR;
+    try{finOCR=window.cancelarMangaOCR?.()}catch(e){errorOCR=e}
+    window.alProgreso=null;
     $('arevision').hidden=true;
     if(ocupado){
       $('aacancelar').disabled=true;$('aacancelar').textContent=ui('Cancelando…');
@@ -147,6 +151,8 @@
       $('aacancelar').hidden=true;$('aacancelar').disabled=false;$('aacancelar').textContent=ui('Cancelar');
       estado('Operación cancelada. Puedes iniciar de nuevo.');
     }
+    if(errorOCR)estado('No se pudo detener el OCR: '+(errorOCR.message||errorOCR));
+    finOCR?.catch?.(e=>estado('No se pudo detener el OCR: '+(e.message||e)));
   };
 
   function descargar(blob,nombre){
@@ -185,20 +191,45 @@
       comprobarSesion(sesion);
       const resultado=await MangaEngine.detect(c,{detectors:['clasico']});
       comprobarSesion(sesion);
-      regiones=resultado.regions.map(r=>({...r,accepted:r.confidence>=.38}));
+      if(typeof window.extraerTextoOCR!=='function')throw new Error('El reconocedor OCR no está disponible.');
+      progresoOperacion('Verificando regiones con OCR…',n/paginas.length*100);
+      window.alProgreso=texto=>estado(`Página ${n+1}/${paginas.length} · ${texto}`);
+      const verificacion=await MangaEngine.confirmTextRegions(
+        resultado.regions,
+        async(region,i,total)=>{
+          comprobarSesion(sesion);
+          estado(`Página ${n+1}/${paginas.length} · leyendo región ${i}/${total}…`);
+          barra((n+i/Math.max(1,total))/paginas.length*100);
+          const ocr=await window.extraerTextoOCR(region);
+          comprobarSesion(sesion);
+          return ocr;
+        },
+        $('cidioma').value,
+        c.width,
+        c.height
+      );
+      comprobarSesion(sesion);
+      window.alProgreso=null;
+      regiones=verificacion.regions.map(r=>({...r,accepted:true}));
       seleccionada=regiones.length?0:-1;
       const errores=resultado.errors?.length?` Detector: ${resultado.errors.map(e=>e.error).join('; ')}.`:'';
       if(!regiones.length){
+        if(resultado.errors?.length)throw new Error('Falló el detector: '+resultado.errors.map(e=>e.error).join('; '));
+        if(verificacion.errors.length)throw new Error('No se pudo verificar el texto con OCR: '+verificacion.errors[0].error);
         const original=await imagenActual();
         comprobarSesion(sesion);
         hechas.push({name:paginas[n].name,blob:original});
-        progresoOperacion(`Página ${n+1}/${paginas.length}: no se detectaron regiones; se conserva sin cambios.${errores}`,(n+1)/paginas.length*100);
+        progresoOperacion(`Página ${n+1}/${paginas.length}: no se detectó texto legible; se conserva sin cambios.${errores}`,(n+1)/paginas.length*100);
         ocupado=false;botones();
         await detectarPagina(n+1,sesion);return;
       }
       ocupado=false;botones();$('aacancelar').hidden=true;
       $('arevision').hidden=false;actualizarRevision();
-      estado(`Página ${n+1}/${paginas.length}: revisa las ${regiones.length} regiones detectadas.${errores}`);
+      const avisos=[];
+      if(verificacion.errors.length)avisos.push(`OCR no pudo comprobar ${verificacion.errors.length} zonas`);
+      if(resultado.errors?.length)avisos.push(`falló ${resultado.errors.length} detector(es)`);
+      const sufijo=avisos.length?` Aviso: ${avisos.join('; ')}.`:'';
+      estado(`Página ${n+1}/${paginas.length}: revisa las ${regiones.length} regiones con texto legible.${sufijo}`);
     }catch(e){
       if(cancelado||sesion!==revisionSesion){
         estado('Operación cancelada. Puedes volver a intentarlo.');
@@ -206,6 +237,8 @@
         estado('Falló la detección: '+(e.message||e));
       }
       ocupado=false;botones();$('arevision').hidden=true;$('aacancelar').hidden=true;
+    }finally{
+      if(sesion===revisionSesion)window.alProgreso=null;
     }
   }
 
@@ -228,7 +261,9 @@
         actualRegion=i;
         comprobarSesion(sesion);
         progresoOperacion(`Página ${n+1}/${paginas.length} · región ${i+1}/${aceptadas.length} · traducidas ${procesadas}`,(n+(i+1)/Math.max(1,aceptadas.length))/paginas.length*100);
-        if(await traducirZona({x:aceptadas[i].x,y:aceptadas[i].y,w:aceptadas[i].w,h:aceptadas[i].h}))procesadas++;
+        const zona=aceptadas[i],caja={x:zona.x,y:zona.y,w:zona.w,h:zona.h};
+        if(zona.words?.length)caja.ocr={text:zona.text,words:zona.words,language:zona.language};
+        if(await traducirZona(caja))procesadas++;
         comprobarSesion(sesion);
       }
       draw(false);

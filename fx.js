@@ -192,7 +192,7 @@
     'Elige el idioma y las páginas. Revisa cada región detectada antes de traducirla.':'Choose a language and pages. Review each detected region before translating.',
     'MOTOR LOCAL · REVISIÓN ANTES DE LIMPIAR':'ON-DEVICE ENGINE · REVIEW BEFORE CLEANUP',
     'REVISIÓN GUIADA':'GUIDED REVIEW','Página del capítulo':'Chapter page',
-    'Las cajas son sugerencias. Revisa antes de aplicar OCR y traducción.':'Regions are suggestions. Review them before OCR and translation.',
+    'El OCR solo muestra zonas donde reconoce texto. Revisa antes de traducir.':'OCR only shows areas where text is recognized. Review them before translating.',
     'Aceptar':'Accept','Rechazar':'Reject','Traducir regiones aceptadas':'Translate accepted regions',
     'Continuar sin traducir esta página':'Continue without translating this page',
     'Descargar última página PNG':'Download latest page as PNG','Descargar capítulo ZIP':'Download chapter ZIP',
@@ -225,7 +225,7 @@
     'Copiado. Pégalo en un mensaje.':'Copied. Paste it into a message.','No se pudo enviar.':'Could not share the report.',
     'Ejemplo: toqué Guardar y no pasó nada':'Example: I tapped Save but nothing happened',
     'Marca un recuadro sobre el texto de un globo.':'Select a box around the text in a bubble.',
-    'Regiones detectadas; toca una caja para seleccionarla, arrastra para moverla':'Detected regions; tap a box to select it, drag to move it',
+    'Regiones de texto reconocidas; toca una caja para seleccionarla, arrastra para moverla':'Recognized text regions; tap a box to select it, drag to move it',
     'Marca un recuadro más grande sobre el texto.':'Select a larger region around the text.',
     'Primero añade una página.':'Add a page first.','Primero abre una página.':'Open a page first.',
     'Usa una imagen JPG, PNG o WEBP.':'Use a JPG, PNG, or WEBP image.',
@@ -242,6 +242,8 @@
     'Página cambiada':'The page changed','Elige primero una imagen válida.':'Choose a valid image first.',
     'No hay páginas compatibles. Elige PNG, JPEG o WEBP de hasta 30 MB.':'No supported pages. Choose PNG, JPEG, or WEBP files up to 30 MB.',
     'Descargando traductor…':'Loading translation model…','Leyendo el texto…':'Recognizing text…',
+    'Verificando regiones con OCR…':'Verifying regions with OCR…',
+    'No se pudo verificar el texto con OCR:':'Could not verify text with OCR:',
     'Traduciendo…':'Translating…','La traducción falló':'Translation failed',
     'La región queda fuera de la página.':'The region is outside the page.',
     'No se pudo abrir ':'Could not open ','Usa JPG, PNG o WEBP.':'Use JPG, PNG, or WEBP.',
@@ -272,13 +274,18 @@
     let m;
     if((m=texto.match(/^Página (\d+) de (\d+)$/)))return`Page ${m[1]} of ${m[2]}`;
     if((m=texto.match(/^Página (\d+)\/(\d+) · detectando regiones…$/)))return`Page ${m[1]}/${m[2]} · detecting regions…`;
-    if((m=texto.match(/^Página (\d+)\/(\d+): revisa las (\d+) regiones detectadas\.(.*)$/)))return`Page ${m[1]}/${m[2]}: review ${m[3]} detected region(s).${m[4]}`;
+    if((m=texto.match(/^Página (\d+)\/(\d+) · verificando regiones con OCR…$/)))return`Page ${m[1]}/${m[2]} · verifying regions with OCR…`;
+    if((m=texto.match(/^Página (\d+)\/(\d+) · leyendo región (\d+)\/(\d+)…$/)))return`Page ${m[1]}/${m[2]} · checking region ${m[3]}/${m[4]}…`;
+    if((m=texto.match(/^Página (\d+)\/(\d+): revisa las (\d+) regiones con texto legible\.(.*)$/))){
+      const aviso=m[4].replace(/ Aviso: OCR no pudo comprobar (\d+) zonas/,' Warning: OCR could not verify $1 areas').replace(/; falló (\d+) detector\(es\)/,'; $1 detector(s) failed');
+      return`Page ${m[1]}/${m[2]}: review ${m[3]} regions with recognized text.${aviso}`;
+    }
     if((m=texto.match(/^(\d+) regiones · (\d+) aceptadas · (\d+) rechazadas\.(.*)$/)))return`${m[1]} regions · ${m[2]} accepted · ${m[3]} rejected.${m[4]?' Drag a box to move it; use its round handle to resize it.':''}`;
     if((m=texto.match(/^Página (\d+)\/(\d+) · región (\d+)\/(\d+) · traducidas (\d+)$/)))return`Page ${m[1]}/${m[2]} · region ${m[3]}/${m[4]} · translated ${m[5]}`;
     if((m=texto.match(/^Página (\d+)\/(\d+): (\d+)\/(\d+) regiones traducidas\.$/)))return`Page ${m[1]}/${m[2]}: translated ${m[3]}/${m[4]} region(s).`;
     if((m=texto.match(/^Capítulo completado: (\d+) de (\d+) páginas listas para exportar\.$/)))return`Chapter complete: ${m[1]} of ${m[2]} pages are ready to export.`;
     if((m=texto.match(/^Proceso finalizado: (\d+) de (\d+) páginas están listas\.$/)))return`Process finished: ${m[1]} of ${m[2]} pages are ready.`;
-    if((m=texto.match(/^Página (\d+)\/(\d+): no se detectaron regiones; se conserva sin cambios\.(.*)$/)))return`Page ${m[1]}/${m[2]}: no regions detected; the page is kept unchanged.${m[3]}`;
+    if((m=texto.match(/^Página (\d+)\/(\d+): no se detectó texto legible; se conserva sin cambios\.(.*)$/)))return`Page ${m[1]}/${m[2]}: no readable text was found; the page is kept unchanged.${m[3]}`;
     if((m=texto.match(/^Descargando traductor… (\d+)%$/)))return`Loading translation model… ${m[1]}%`;
     if(texto.startsWith('Falló la detección: '))return`Detection failed: ${traducirUI(texto.slice('Falló la detección: '.length))}`;
     if(texto.startsWith('No se pudo procesar la página: '))return`Could not process the page: ${traducirUI(texto.slice(31))}`;

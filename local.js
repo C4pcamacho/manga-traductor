@@ -2,7 +2,7 @@
   const CDN='https://cdn.jsdelivr.net/npm/';
   const modelos={};
   let lector=null,idiomaLector='',ocupado=false;
-  let epochOperacion=0;
+  let epochOperacion=0,epochOCR=0;
   const ocrCache=new Map();
   const traduccionesPagina=new Map();
   const ui=t=>window.MangaUI?window.MangaUI(t):t;
@@ -11,15 +11,24 @@
     const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();mal(new Error('sin conexión'))};document.head.append(s);
   });
   async function leer(lienzo,idioma){
+    const epoch=epochOCR;
     if(!window.Tesseract)await cargarScript(CDN+'tesseract.js@5.1.1/dist/tesseract.min.js');
+    if(epoch!==epochOCR)throw new Error('operación cancelada');
     if(idiomaLector!==idioma){
-      if(lector)await lector.terminate();
+      const anterior=lector;
       lector=null;idiomaLector='';
-      lector=await Tesseract.createWorker(idioma);
-      await lector.setParameters({tessedit_pageseg_mode:idioma==='jpn_vert'?'5':'6'});
+      if(anterior)await anterior.terminate();
+      if(epoch!==epochOCR)throw new Error('operación cancelada');
+      const nuevo=await Tesseract.createWorker(idioma);
+      if(epoch!==epochOCR){await nuevo.terminate();throw new Error('operación cancelada')}
+      lector=nuevo;
+      await nuevo.setParameters({tessedit_pageseg_mode:idioma==='jpn_vert'?'5':'6'});
+      if(epoch!==epochOCR){if(lector===nuevo)lector=null;await nuevo.terminate();throw new Error('operación cancelada')}
       idiomaLector=idioma;
     }
-    const{data}=await lector.recognize(lienzo);
+    const actual=lector;
+    const{data}=await actual.recognize(lienzo);
+    if(epoch!==epochOCR)throw new Error('operación cancelada');
     if(typeof data?.text!=='string')throw new Error('OCR no devolvió texto');
     return data;
   }
@@ -123,7 +132,12 @@
     while(ocrCache.size>40)ocrCache.delete(ocrCache.keys().next().value);
     return resultado;
   };
-  window.cancelarMangaOCR=()=>{epochOperacion++};
+  window.cancelarMangaOCR=()=>{
+    epochOperacion++;epochOCR++;
+    const anterior=lector;
+    lector=null;idiomaLector='';
+    return anterior?.terminate();
+  };
   window.traducirZona=async caja=>{
     if(ocupado)return aviso('Espera, sigo con el anterior…');
     const x0=Math.max(0,Math.round(Math.min(caja.x,caja.x+caja.w))),y0=Math.max(0,Math.round(Math.min(caja.y,caja.y+caja.h)));
@@ -137,7 +151,7 @@
       let idioma=$('tidioma').value;
       if(idioma==='jpn'&&r.h>r.w*1.8)idioma='jpn_vert';
       aviso('Leyendo el texto…');
-      const ocr=await window.extraerTextoOCR(r);
+      const ocr=caja.ocr?.text&&caja.ocr?.words?.length?caja.ocr:await window.extraerTextoOCR(r);
       const original=ocr.text;
       paginaActual();
       const patron={jpn:/[\u3040-\u30ff\u4e00-\u9faf]{2}/,jpn_vert:/[\u3040-\u30ff\u4e00-\u9faf]{2}/,kor:/[\uac00-\ud7a3]{2}/,eng:/[A-Za-z]{2}/}[idioma];

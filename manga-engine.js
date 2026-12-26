@@ -19,6 +19,8 @@
         source: r.source || "adapter",
         confidence: r.confidence ?? .5,
         accepted: r.accepted !== false,
+        text: r.text || "",
+        language: r.language || "",
         words: r.words || []
       }}).filter(r=>r.w>8&&r.h>8);
     const merged = [];
@@ -40,9 +42,63 @@
         parent.confidence=Math.max(parent.confidence,r.confidence);
         parent.source=parent.source===r.source?parent.source:`${parent.source}+${r.source}`;
         parent.words=[...parent.words,...r.words];
+        parent.text=[parent.text,r.text].filter(Boolean).filter((text,index,all)=>all.indexOf(text)===index).join(" ");
       }
     }
     return merged.sort((a,b) => a.y-b.y || a.x-b.x);
+  }
+
+  function isRecognizableText(text, language) {
+    const compact=String(text||"").normalize("NFKC").replace(/\s+/g,"");
+    if(language==="kor")return /[\uac00-\ud7a3]{2}/.test(compact)||/[A-Za-z]{3}/.test(compact);
+    if(language==="jpn"||language==="jpn_vert")return /[\u3040-\u30ff\u3400-\u9fff]{2}/.test(compact)||/[A-Za-z]{3}/.test(compact);
+    return /[A-Za-z]{2,}/.test(compact);
+  }
+
+  function boundsFromWords(words,width,height) {
+    const boxes=words.map(word=>word.bbox);
+    const x0=Math.min(...boxes.map(box=>box.x0)),y0=Math.min(...boxes.map(box=>box.y0));
+    const x1=Math.max(...boxes.map(box=>box.x1)),y1=Math.max(...boxes.map(box=>box.y1));
+    const pad=Math.max(8,Math.min(32,Math.round((y1-y0)*.8)));
+    const left=clamp(Math.floor(x0-pad),0,width),top=clamp(Math.floor(y0-pad),0,height);
+    const right=clamp(Math.ceil(x1+pad),0,width),bottom=clamp(Math.ceil(y1+pad),0,height);
+    return{x:left,y:top,w:right-left,h:bottom-top};
+  }
+
+  async function confirmTextRegions(regions, recognize, language, width, height) {
+    if(typeof recognize!=="function")throw new Error("Se necesita un reconocedor OCR");
+    const pageArea=width*height;
+    const candidates=regions.filter(region=>
+      region.w>=20&&region.h>=20&&region.w<=width*.95&&region.h<=height*.85&&region.w*region.h<=pageArea*.42
+    ).sort((a,b)=>a.w*a.h-b.w*b.h);
+    const confirmed=[],errors=[];
+    for(let i=0;i<candidates.length;i++){
+      const candidate=candidates[i];
+      try{
+        const result=await recognize(candidate,i+1,candidates.length);
+        const words=(result?.words||[]).filter(word=>{
+          const box=word?.bbox;
+          return typeof word?.text==="string"&&word.text.trim()&&box&&
+            [box.x0,box.y0,box.x1,box.y1].every(Number.isFinite)&&box.x1>box.x0&&box.y1>box.y0;
+        });
+        if(!words.length||!isRecognizableText(result.text,language))continue;
+        const bounds=boundsFromWords(words,width,height);
+        confirmed.push({
+          ...bounds,
+          kind:"text-region",
+          source:"ocr-confirmed",
+          confidence:candidate.confidence||.68,
+          text:result.text,
+          language:result.language||language,
+          words
+        });
+      }catch(error){
+        const message=error?.message||String(error);
+        errors.push({region:candidate,error:message});
+        if(/sin conexión|network|failed to fetch|cancelad/i.test(message))break;
+      }
+    }
+    return{regions:mergeRegions(confirmed,width,height),errors};
   }
 
   function detectorClassic(canvas) {
@@ -183,7 +239,7 @@
 
   register("clasico", detectorClassic);
   window.MangaEngine={
-    register, detect, mergeRegions, textMask, inpaintRegion, createZip, cancel,
+    register, detect, mergeRegions, isRecognizableText, confirmTextRegions, textMask, inpaintRegion, createZip, cancel,
     cancelVersion:()=>cancelVersion
   };
 })();

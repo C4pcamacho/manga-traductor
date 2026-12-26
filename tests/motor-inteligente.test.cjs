@@ -77,6 +77,8 @@ test("the browser module preserves the current OCR/translation entry points", ()
   const local=read("local.js");
   assert.match(local,/window\.extraerTextoOCR=async/);
   assert.match(local,/ocrCache/);
+  assert.match(local,/window\.cancelarMangaOCR=/);
+  assert.match(local,/caja\.ocr\?\.text/);
   assert.match(local,/window\.traducirZona=async/);
   assert.match(local,/env\.useBrowserCache=true/);
   assert.match(local,/finally\{ocupado=false\}/);
@@ -86,11 +88,14 @@ test("the browser module preserves the current OCR/translation entry points", ()
 test("automatic review is wired to detector, region editing and cancellation", () => {
   const automatic=read("auto.js");
   assert.match(automatic,/MangaEngine\.detect/);
+  assert.match(automatic,/MangaEngine\.confirmTextRegions/);
+  assert.match(automatic,/caja\.ocr=/);
   assert.match(automatic,/arevisioncanvas/);
   assert.match(automatic,/arrastreRevision/);
   assert.match(automatic,/aacancelar/);
   assert.match(automatic,/r\.accepted/);
   assert.match(automatic,/MangaEngine\.cancel/);
+  assert.match(automatic,/cancelarMangaOCR/);
 });
 
 test("inpainting masks OCR boxes and does not replace the whole balloon", () => {
@@ -168,4 +173,45 @@ test("classic worker detects a synthetic balloon and text region with valid boxe
   assert.ok(result.regions.some(region=>region.kind==="balloon"));
   assert.ok(result.regions.some(region=>region.kind==="text-region"));
   assert.ok(result.regions.every(region=>region.x>=0&&region.y>=0&&region.x+region.w<=width&&region.y+region.h<=height));
+});
+
+test("OCR confirmation filters artwork and narrows detections to recognized words", async () => {
+  const engine=loadEngine();
+  const result=await engine.confirmTextRegions([
+    {x:10,y:10,w:220,h:180,kind:"balloon",source:"clasico",confidence:.8},
+    {x:250,y:30,w:40,h:30,kind:"text-region",source:"clasico",confidence:.68}
+  ],async region=>region.x===10
+    ?{text:"こんにちは",language:"jpn",words:[{text:"こんにちは",bbox:{x0:80,y0:80,x1:145,y1:100}}]}
+    :{text:"",words:[]},
+  "jpn",400,300);
+
+  assert.equal(result.errors.length,0);
+  assert.equal(result.regions.length,1);
+  assert.equal(result.regions[0].kind,"text-region");
+  assert.equal(result.regions[0].source,"ocr-confirmed");
+  assert.ok(result.regions[0].x>=48&&result.regions[0].x<80);
+  assert.ok(result.regions[0].x+result.regions[0].w<=177);
+  assert.equal(result.regions[0].text,"こんにちは");
+  assert.equal(result.regions[0].language,"jpn");
+});
+
+test("OCR confirmation recognizes Japanese, Korean and English without accepting noise", () => {
+  const engine=loadEngine();
+  assert.equal(engine.isRecognizableText("こんにちは","jpn"),true);
+  assert.equal(engine.isRecognizableText("안녕하세요","kor"),true);
+  assert.equal(engine.isRecognizableText("hello world","eng"),true);
+  assert.equal(engine.isRecognizableText("~~~~","jpn"),false);
+});
+
+test("OCR confirmation reports inference errors and stops after a network failure", async () => {
+  const engine=loadEngine();
+  let calls=0;
+  const result=await engine.confirmTextRegions([
+    {x:10,y:10,w:50,h:40,kind:"text-region"},
+    {x:80,y:10,w:50,h:40,kind:"text-region"}
+  ],async()=>{calls++;throw new Error("network unavailable")},"eng",200,100);
+
+  assert.equal(calls,1);
+  assert.equal(result.regions.length,0);
+  assert.match(result.errors[0].error,/network/);
 });
