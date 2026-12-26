@@ -16,3 +16,8 @@ body[data-vista=auto] #auto { justify-content: flex-start; gap: 16px; animation:
 #aurl { width: 100%; margin-top: 8px; }
 #auto a { color: #57e6ff; }
 #cidioma, #apreparar, #arevisar { width: 100%; max-width: 330px; flex-shrink: 0; padding: 10px; font-size: 14px; }
+#arevision { width: min(100%, 420px); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#arevisioncanvas { width: min(100%, 420px); max-height: 52vh; object-fit: contain; border: 2px solid #57e6ff66; border-radius: 14px; background: #080a14; touch-action: none; }
+#arevisionacciones { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; width: 100%; }
+#arevisionacciones button { min-height: 44px; }
+#arevisionaplicar { grid-column: 1/-1; background: #2ee59d; color: #04140d; }

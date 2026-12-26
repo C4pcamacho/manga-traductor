@@ -37,7 +37,10 @@
 1. Elige japonés, coreano o inglés.
 2. Prepara el traductor una vez, con Wi-Fi.
 3. Sube tus páginas.
-4. Toca **Traducir** y descarga o revisa.
+4. Toca **Traducir**, revisa las regiones detectadas y descarga o revisa.
+
+Consulta [Motor inteligente](MOTOR_INTELIGENTE.md) para conocer los detectores,
+las máscaras OCR, el inpainting local, los modelos y sus limitaciones.
 
 ## 📰 Actualizaciones
 
@@ -100,7 +103,10 @@ Idea y dirección: [C4pcamacho](https://github.com/C4pcamacho) · [GPL-3.0](LICE
 1. Pick Japanese, Korean or English.
 2. Prepare the translator once, on Wi-Fi.
 3. Upload your pages.
-4. Tap **Translate**, then download or review. Output is in Spanish.
+4. Tap **Translate**, review the detected regions, then download or review. Output is in Spanish.
+
+See [Motor inteligente](MOTOR_INTELIGENTE.md) for detectors, OCR masks,
+local cleanup, models and current limitations.
 
 ## 📰 Updates
 

@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, "../..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
 function appScripts() {
-  return ["app.js", "local.js", "auto.js", "fx.js", "color.js"];
+  return ["app.js", "manga-engine.js", "local.js", "auto.js", "fx.js", "opciones.js", "color.js"];
 }
 
 function htmlIds(html) {
@@ -200,8 +200,8 @@ test("critical editor, OCR, translation, batch, and PWA entry points remain pres
   assert.match(local, /window\.CJ\s*=/);
   assert.match(local, /Tesseract\.createWorker/);
   assert.match(local, /pipeline\(['"]translation['"]/);
-  assert.match(automatic, /function globos\s*\(/);
-  assert.match(automatic, /traducirZona\(zonas\[i\]\)/);
+  assert.match(automatic, /MangaEngine\.detect/);
+  assert.match(automatic, /traducirZona\(/);
   assert.match(automatic, /function zip\s*\(/);
   assert.match(serviceWorker, /addEventListener\(['"]install['"]/);
   assert.match(serviceWorker, /addEventListener\(['"]fetch['"]/);
