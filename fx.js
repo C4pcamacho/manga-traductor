@@ -231,6 +231,9 @@
     'Aplicar a la imagen':'Apply to image',
     'Descarga una copia local; no se sube al servidor':'Downloads a local copy; nothing is uploaded to the server',
     'No se aplicaron cambios.':'No changes were applied.',
+    'Preparando el traductor…':'Preparing translator…',
+    'Traduciendo texto…':'Translating text…',
+    'Traducción lista.':'Translation ready.',
     'Regiones de texto reconocidas; toca una caja para seleccionarla, arrastra para moverla':'Recognized text regions; tap a box to select it, drag to move it',
     'Marca un recuadro más grande sobre el texto.':'Select a larger region around the text.',
     'Primero añade una página.':'Add a page first.','Primero abre una página.':'Open a page first.',
@@ -282,7 +285,7 @@
     if((m=texto.match(/^Página (\d+)\/(\d+) · detectando regiones…$/)))return`Page ${m[1]}/${m[2]} · detecting regions…`;
     if((m=texto.match(/^Página (\d+)\/(\d+) · verificando regiones con OCR…$/)))return`Page ${m[1]}/${m[2]} · verifying regions with OCR…`;
     if((m=texto.match(/^Página (\d+)\/(\d+) · leyendo región (\d+)\/(\d+)…$/)))return`Page ${m[1]}/${m[2]} · checking region ${m[3]}/${m[4]}…`;
-    if((m=texto.match(/^Descargando traductor…(?: (\d+)%)(.*)$/)))return`Downloading translator… ${m[1]}%${m[2]}`;
+    if((m=texto.match(/^Descargando traductor…(?: (\d+)%|)(.*)$/)))return`Downloading translator…${m[1]?' '+m[1]+'%':''}${m[2]}`;
     if((m=texto.match(/^Página (\d+)\/(\d+): revisa las (\d+) regiones con texto legible\.(.*)$/))){
       const aviso=m[4].replace(/ Aviso: OCR no pudo comprobar (\d+) zonas/,' Warning: OCR could not verify $1 areas').replace(/; falló (\d+) detector\(es\)/,'; $1 detector(s) failed');
       return`Page ${m[1]}/${m[2]}: review ${m[3]} regions with recognized text.${aviso}`;

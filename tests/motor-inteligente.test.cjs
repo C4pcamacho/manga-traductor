@@ -97,6 +97,7 @@ test("the engine exposes cancel and reusable detector adapters", () => {
 
 test("the browser module preserves the current OCR/translation entry points", () => {
   const local=read("local.js");
+  const fx=read("fx.js");
   assert.match(local,/window\.extraerTextoOCR=async/);
   assert.match(local,/ocrCache/);
   assert.match(local,/window\.cancelarMangaOCR=/);
@@ -107,6 +108,8 @@ test("the browser module preserves the current OCR/translation entry points", ()
   const translationWorker=read("translation-worker.js");
   assert.match(translationWorker,/env\.useBrowserCache\s*=\s*true/);
   assert.match(translationWorker,/numThreads/);
+  assert.match(fx,/'Preparando el traductor…':'Preparing translator…'/);
+  assert.match(fx,/Downloading translator…/);
   assert.match(local,/finally\{ocupado=false\}/);
   assert.match(local,/paginaActual/);
 });
