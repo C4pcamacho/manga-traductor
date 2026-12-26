@@ -10,7 +10,7 @@
       await CJ.preparar($('cidioma').value,barra);
       estado('Traductor guardado en tu teléfono.');
     }catch(e){estado('No se pudo descargar: '+(e.message||e))}
-    finally{window.alProgreso=null;ocupado=false;botones()}
+    window.alProgreso=null;ocupado=false;botones();
   };
   $('afile').onchange=e=>{
     paginas=[...e.target.files].filter(f=>['image/png','image/jpeg','image/webp'].includes(f.type)&&f.size<30e6)
@@ -19,71 +19,77 @@
     estado(`${paginas.length} página(s) listas.`);botones();
   };
   async function abrirPagina(f){
-    const revision=++revisionPagina;
     const url=URL.createObjectURL(f);
     try{
       const img=new Image();img.src=url;await img.decode();
-      if(revision!==revisionPagina)throw new Error('La página cambió durante la carga.');
       if(img.width*img.height>40e6)throw new Error('una página es demasiado grande');
       base.width=c.width=img.width;base.height=c.height=img.height;b.drawImage(img,0,0);
       texts=[];hist=[];rehacer=[];sel=null;zoom=1;name=f.name.replace(/\.\w+$/,'');$('vacio').hidden=true;draw();
-      return revision;
     }finally{URL.revokeObjectURL(url)}
   }
-  function globos(){
-    const k=Math.min(1,600/c.width),W=Math.round(c.width*k),H=Math.round(c.height*k);
+  function buscarTexto(d,W,H){
+  const lum=n=>d[n*4]*.3+d[n*4+1]*.6+d[n*4+2]*.1,visto=new Uint8Array(W*H),letras=[],u=W/1200;
+  for(let s=0;s<W*H;s++){
+    if(visto[s]||lum(s)>110)continue;
+    const pila=[s];visto[s]=1;let x0=W,x1=0,y0=H,y1=0;
+    while(pila.length){
+      const n=pila.pop(),x=n%W,y=n/W|0;
+      x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+      for(const v of [x>0?n-1:-1,x<W-1?n+1:-1,n-W,n+W,n-W-1,n-W+1,n+W-1,n+W+1])
+        if(v>=0&&v<W*H&&!visto[v]&&lum(v)<=110){visto[v]=1;pila.push(v)}
+    }
+    const w=x1-x0+1,h=y1-y0+1;
+    if(w>45*u||h>45*u||w*h<6*u*u)continue;
+    let claro=0,total=0;const m=Math.max(2,Math.round(4*u));
+    for(let x=x0-m;x<=x1+m;x+=2)for(const y of [y0-m,y1+m])if(x>=0&&x<W&&y>=0&&y<H){total++;if(lum(y*W+x)>225)claro++}
+    for(let y=y0-m;y<=y1+m;y+=2)for(const x of [x0-m,x1+m])if(x>=0&&x<W&&y>=0&&y<H){total++;if(lum(y*W+x)>225)claro++}
+    if(total&&claro/total>.7)letras.push({x0,y0,x1,y1,n:1});
+  }
+  const gx=10*u,gy=11*u;let unido=true;
+  while(unido){
+    unido=false;
+    for(let i=0;i<letras.length;i++)for(let j=letras.length-1;j>i;j--){
+      const a=letras[i],b=letras[j];
+      const sv=(Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0))/Math.max(1,Math.min(a.y1-a.y0,b.y1-b.y0)),sh=(Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))/Math.max(1,Math.min(a.x1-a.x0,b.x1-b.x0));
+      const hx=Math.max(a.x0,b.x0)-Math.min(a.x1,b.x1),hy=Math.max(a.y0,b.y0)-Math.min(a.y1,b.y1);
+      if((hx<=0&&hy<=0)||(sv>.5&&hx<=gx)||(sh>.5&&hy<=gy)){
+        a.x0=Math.min(a.x0,b.x0);a.y0=Math.min(a.y0,b.y0);a.x1=Math.max(a.x1,b.x1);a.y1=Math.max(a.y1,b.y1);a.n+=b.n;letras.splice(j,1);unido=true;
+      }
+    }
+  }
+  const p=6*u;
+  return letras.filter(a=>a.n>=4&&a.x1-a.x0>30*u&&a.y1-a.y0>12*u)
+    .map(a=>({x:Math.max(0,a.x0-p),y:Math.max(0,a.y0-p),w:Math.min(W,a.x1+p)-Math.max(0,a.x0-p),h:Math.min(H,a.y1+p)-Math.max(0,a.y0-p)}))
+    .sort((a,b)=>a.y-b.y||a.x-b.x);
+}
+function globos(){
+    const k=Math.min(1,1200/c.width),W=Math.round(c.width*k),H=Math.round(c.height*k);
     const l=document.createElement('canvas');l.width=W;l.height=H;
     const g=l.getContext('2d',{willReadFrequently:true});g.drawImage(base,0,0,W,H);
-    const d=g.getImageData(0,0,W,H).data,visto=new Uint8Array(W*H),res=[];
-    const claro=n=>d[n*4]>235&&d[n*4+1]>235&&d[n*4+2]>235;
-    for(let s=0;s<W*H;s++){
-      if(visto[s]||!claro(s))continue;
-      const pila=[s];visto[s]=1;let area=0,x0=W,x1=0,y0=H,y1=0;
-      while(pila.length){
-        const n=pila.pop(),px=n%W,py=n/W|0;area++;
-        x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py);
-        for(const v of [px>0?n-1:-1,px<W-1?n+1:-1,n-W,n+W])
-          if(v>=0&&v<W*H&&!visto[v]&&claro(v)){visto[v]=1;pila.push(v)}
-      }
-      const w=x1-x0,h=y1-y0;
-      if(area>W*W*.006&&w<W*.9&&area/(w*h)>.5)res.push({x:(x0+w*.1)/k,y:(y0+h*.1)/k,w:w*.8/k,h:h*.8/k});
-    }
-    return res.sort((a,z)=>a.y-z.y);
+    return buscarTexto(g.getImageData(0,0,W,H).data,W,H).map(r=>({x:r.x/k,y:r.y/k,w:r.w/k,h:r.h/k}));
   }
   $('atraducir').onclick=async()=>{
     ocupado=true;botones();hechas=[];$('tidioma').value=$('cidioma').value;barra(0);
-    let total=0,fallidos=0;
+    let total=0,hallados=0;
     try{
       for(let n=0;n<paginas.length;n++){
-        const revision=await abrirPagina(paginas[n]);
-        const zonas=globos();
-        if(revision!==revisionPagina)throw new Error('La página cambió; se detuvo el procesamiento.');
+        await abrirPagina(paginas[n]);
+        const zonas=globos();hallados+=zonas.length;
         for(let i=0;i<zonas.length;i++){
-          if(revision!==revisionPagina)throw new Error('La página cambió; se detuvo el procesamiento.');
           estado(`Página ${n+1} de ${paginas.length}: globo ${i+1} de ${zonas.length}`);
-          if(await traducirZona(zonas[i]))total++;else fallidos++;
-          if(revision!==revisionPagina)throw new Error('La página cambió; se detuvo el procesamiento.');
+          if(await traducirZona(zonas[i]))total++;
           barra((n+(i+1)/zonas.length)/paginas.length*100);
         }
-        if(revision!==revisionPagina)throw new Error('La página cambió; se detuvo el procesamiento.');
         draw(false);
         const png=await new Promise(ok=>c.toBlob(ok,'image/png'));
-        if(revision!==revisionPagina)throw new Error('La página cambió; se detuvo el procesamiento.');
         if(!png)throw new Error('no se pudo generar el PNG de una página');
-        const imagen=new Uint8Array(await png.arrayBuffer());
-        if(revision!==revisionPagina)throw new Error('La página cambió; se detuvo el procesamiento.');
-        hechas.push(imagen);
+        hechas.push(new Uint8Array(await png.arrayBuffer()));
         draw();barra((n+1)/paginas.length*100);
       }
-      estado(total
-        ?`Listo: ${total} globo(s) traducido(s)${fallidos?`; ${fallidos} fallaron`:''}.`
-        :fallidos?`No se pudieron completar ${fallidos} globo(s). Revisa el mensaje y vuelve a intentarlo.`
-        :'No encontré texto. Prueba el botón Traducir del editor.');
+      estado(total?`Listo: ${total} de ${hallados} textos traducidos.${total<hallados?' Revisa los que faltan.':''}`:'No encontré texto. Prueba el botón Traducir del editor.');
     }catch(e){estado('Falló: '+(e.message||e))}
-    finally{
-      ocupado=false;botones();
-      $('abajar').hidden=!hechas.length;$('arevisar').hidden=!c.width;
-    }
+    ocupado=false;botones();
+    $('abajar').hidden=!hechas.length;$('arevisar').hidden=!c.width;
   };
   function zip(archivos){
     const tabla=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
@@ -101,20 +107,10 @@
     return new Blob([...partes,...indice,new Uint8Array([...num(0x06054b50,4),...num(0,4),...num(t,2),...num(t,2),...num(tam,4),...num(pos,4),...num(0,2)])],{type:'application/zip'});
   }
   $('abajar').onclick=()=>{
-    let liberar,timer;
-    try{
-      const blob=zip(hechas.map((d,i)=>[String(i+1).padStart(3,'0')+'.png',d]));
-      const url=URL.createObjectURL(blob);
-      let revocada=false;
-      liberar=()=>{if(!revocada){revocada=true;URL.revokeObjectURL(url)}};
-      timer=setTimeout(liberar,1000);
-      const a=document.createElement('a');
-      a.href=url;a.download='capitulo-traducido.zip';a.click();
-    }catch(e){
-      if(timer)clearTimeout(timer);
-      if(liberar)liberar();
-      estado('No se pudo descargar el ZIP: '+(e.message||e));
-    }
+    const blob=zip(hechas.map((d,i)=>[String(i+1).padStart(3,'0')+'.png',d]));
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='capitulo-traducido.zip';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   $('arevisar').onclick=()=>location.hash='manual';
   botones();

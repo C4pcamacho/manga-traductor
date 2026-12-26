@@ -16,7 +16,6 @@
       idiomaLector=idioma;
     }
     const{data}=await lector.recognize(lienzo);
-    if(typeof data?.text!=='string')throw new Error('OCR no devolvió texto');
     return data.text.replace(/\s+/g,idioma.startsWith('jpn')?'':' ').trim();
   }
   async function traducir(modelo,texto){
@@ -25,9 +24,7 @@
       modelos[modelo]=await pipeline('translation','Xenova/'+modelo,{dtype:'q8',progress_callback:p=>{if(p.status==='progress')aviso(`Descargando traductor… ${Math.round(p.progress)}%`)}});
     }
     const r=await modelos[modelo](texto);
-    const resultado=r?.[0]?.translation_text;
-    if(typeof resultado!=='string'||!resultado.trim())throw new Error('el traductor no devolvió texto');
-    return resultado;
+    return r[0].translation_text;
   }
   function recorte(r){
     const k=Math.max(1,Math.min(4,900/Math.max(r.w,r.h)));
@@ -61,28 +58,24 @@
     const r={x:x0,y:y0,w:Math.min(c.width-x0,Math.round(Math.abs(caja.w))),h:Math.min(c.height-y0,Math.round(Math.abs(caja.h)))};
     if(r.w<20||r.h<20)return aviso('Marca un recuadro más grande sobre el texto.');
     ocupado=true;
-    const revision=revisionPagina;
-    const comprobarPagina=()=>{if(revision!==revisionPagina)throw new Error('La página cambió; vuelve a intentarlo.')};
+    const pagina=name+c.width+'x'+c.height;
     try{
       let idioma=$('tidioma').value;
-      if(idioma==='jpn'&&r.h>r.w*1.2)idioma='jpn_vert';
+      if(idioma==='jpn'&&r.h>r.w*1.8)idioma='jpn_vert';
       aviso('Leyendo el texto…');
       const original=await leer(recorte(r),idioma);
-      comprobarPagina();
       const patron={jpn:/[\u3040-\u30ff\u4e00-\u9faf]{2}/,jpn_vert:/[\u3040-\u30ff\u4e00-\u9faf]{2}/,kor:/[\uac00-\ud7a3]{2}/,eng:/[A-Za-z]{2}/}[idioma];
       if(!patron.test(original))throw new Error('no pude leer texto, ajusta el recuadro');
       aviso('Traduciendo…');
       const base_={eng:'',kor:'opus-mt-ko-en'}[idioma]??'opus-mt-ja-en';
       const ingles=base_?await traducir(base_,original):original;
-      comprobarPagina();
       const frase=await traducir('opus-mt-en-es',ingles);
-      comprobarPagina();
       await document.fonts.load('bold 30px "Comic Neue"');
-      comprobarPagina();
+      if(pagina!==name+c.width+'x'+c.height)throw new Error('cambiaste de página');
       escribir(r,frase);
-      aviso(`Leí: ${original}`);return true;
-    }catch(err){aviso('No se pudo: '+(err.message||err));return false}
-    finally{ocupado=false}
+      aviso(`Leí: ${original}`);ocupado=false;return true;
+    }catch(err){aviso('No se pudo: '+(err.message||err))}
+    ocupado=false;return false;
   };
   window.CJ={async preparar(idioma,barra){
     const lienzo=document.createElement('canvas');lienzo.width=lienzo.height=64;
