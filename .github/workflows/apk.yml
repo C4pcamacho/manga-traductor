@@ -26,12 +26,18 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/clave.keystore"
-            export KEYSTORE_FILE="$RUNNER_TEMP/clave.keystore"
-          fi
-          gradle assembleDebug --no-daemon
+          set -euo pipefail
+          umask 077
+          : "${KEYSTORE_B64:?Falta el secreto KEYSTORE_B64}"
+          : "${KEYSTORE_PASSWORD:?Falta el secreto KEYSTORE_PASSWORD}"
+          : "${KEY_ALIAS:?Falta el secreto KEY_ALIAS}"
+          keystore="$RUNNER_TEMP/clave.keystore"
+          trap 'rm -f -- "$keystore"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keystore"
+          test -s "$keystore"
+          export KEYSTORE_FILE="$keystore"
+          gradle assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: manga-traductor-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: android/app/build/outputs/apk/release/*.apk
