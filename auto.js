@@ -12,16 +12,27 @@
     }catch(e){estado('No se pudo descargar: '+(e.message||e))}
     window.alProgreso=null;ocupado=false;botones();
   };
-  $('afile').onchange=e=>{
-    paginas=[...e.target.files].filter(f=>['image/png','image/jpeg','image/webp'].includes(f.type)&&f.size<30e6)
-      .sort((a,z)=>a.name.localeCompare(z.name,undefined,{numeric:true}));
-    e.target.value='';$('abajar').hidden=$('arevisar').hidden=true;
-    estado(`${paginas.length} página(s) listas.`);botones();
+  $('afile').onchange=async e=>{
+    const elegidos=[...e.target.files],copias=[];
+    estado('Leyendo tus páginas…');
+    for(const f of elegidos){
+      try{
+        if(f.size>30e6)continue;
+        const datos=await f.arrayBuffer();
+        if(datos.byteLength)copias.push(new File([datos],f.name,{type:f.type}));
+      }catch(err){}
+    }
+    e.target.value='';
+    paginas=copias.sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true}));
+    $('abajar').hidden=$('arevisar').hidden=true;
+    estado(paginas.length?`${paginas.length} página(s) listas.`:'No pude leer esas imágenes. Elígelas desde la galería o Descargas.');
+    botones();
   };
   async function abrirPagina(f){
     const url=URL.createObjectURL(f);
     try{
-      const img=new Image();img.src=url;await img.decode();
+      const img=new Image();
+      await new Promise((ok,mal)=>{img.onload=ok;img.onerror=()=>mal(new Error('no se pudo abrir '+f.name+'. Usa JPG, PNG o WEBP.'));img.src=url});
       if(img.width*img.height>40e6)throw new Error('una página es demasiado grande');
       base.width=c.width=img.width;base.height=c.height=img.height;b.drawImage(img,0,0);
       texts=[];hist=[];rehacer=[];sel=null;zoom=1;name=f.name.replace(/\.\w+$/,'');$('vacio').hidden=true;draw();
