@@ -225,6 +225,12 @@
     'Copiado. Pégalo en un mensaje.':'Copied. Paste it into a message.','No se pudo enviar.':'Could not share the report.',
     'Ejemplo: toqué Guardar y no pasó nada':'Example: I tapped Save but nothing happened',
     'Marca un recuadro sobre el texto de un globo.':'Select a box around the text in a bubble.',
+    'Revisar traducción':'Review translation',
+    'La imagen no cambiará hasta que pulses Aplicar. Nada se sube al servidor.':'The image will not change until you tap Apply. Nothing is uploaded.',
+    'Texto reconocido':'Recognized text','Traducción':'Translation',
+    'Aplicar a la imagen':'Apply to image',
+    'Descarga una copia local; no se sube al servidor':'Downloads a local copy; nothing is uploaded to the server',
+    'No se aplicaron cambios.':'No changes were applied.',
     'Regiones de texto reconocidas; toca una caja para seleccionarla, arrastra para moverla':'Recognized text regions; tap a box to select it, drag to move it',
     'Marca un recuadro más grande sobre el texto.':'Select a larger region around the text.',
     'Primero añade una página.':'Add a page first.','Primero abre una página.':'Open a page first.',
@@ -276,6 +282,7 @@
     if((m=texto.match(/^Página (\d+)\/(\d+) · detectando regiones…$/)))return`Page ${m[1]}/${m[2]} · detecting regions…`;
     if((m=texto.match(/^Página (\d+)\/(\d+) · verificando regiones con OCR…$/)))return`Page ${m[1]}/${m[2]} · verifying regions with OCR…`;
     if((m=texto.match(/^Página (\d+)\/(\d+) · leyendo región (\d+)\/(\d+)…$/)))return`Page ${m[1]}/${m[2]} · checking region ${m[3]}/${m[4]}…`;
+    if((m=texto.match(/^Descargando traductor…(?: (\d+)%)(.*)$/)))return`Downloading translator… ${m[1]}%${m[2]}`;
     if((m=texto.match(/^Página (\d+)\/(\d+): revisa las (\d+) regiones con texto legible\.(.*)$/))){
       const aviso=m[4].replace(/ Aviso: OCR no pudo comprobar (\d+) zonas/,' Warning: OCR could not verify $1 areas').replace(/; falló (\d+) detector\(es\)/,'; $1 detector(s) failed');
       return`Page ${m[1]}/${m[2]}: review ${m[3]} regions with recognized text.${aviso}`;

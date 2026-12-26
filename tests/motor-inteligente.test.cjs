@@ -20,6 +20,28 @@ function loadEngine() {
   return context.window.MangaEngine;
 }
 
+function loadTranslationWorker() {
+  const messages=[];
+  const calls=[];
+  const self={crossOriginIsolated:true,postMessage:message=>messages.push(message)};
+  const env={useBrowserCache:false,backends:{onnx:{wasm:{numThreads:0}}}};
+  const source=read("translation-worker.js")
+    .replace('import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1")',"__loadTransformers()");
+  vm.runInNewContext(source,{
+    self,
+    navigator:{hardwareConcurrency:8},
+    __loadTransformers:async()=>({
+      env,
+      pipeline:async(task,model,options)=>{
+        calls.push({task,model,options});
+        options.progress_callback({status:"progress",progress:55});
+        return async text=>[{translation_text:`translated ${text}`}];
+      }
+    })
+  },{filename:"translation-worker.js"});
+  return{messages,calls,self,env};
+}
+
 function pixelCanvas(width,height,color=[255,255,255,255]) {
   const data=new Uint8ClampedArray(width*height*4);
   for(let i=0;i<data.length;i+=4)data.set(color,i);
@@ -79,8 +101,12 @@ test("the browser module preserves the current OCR/translation entry points", ()
   assert.match(local,/ocrCache/);
   assert.match(local,/window\.cancelarMangaOCR=/);
   assert.match(local,/caja\.ocr\?\.text/);
+  assert.match(local,/new Worker\('translation-worker\.js'/);
+  assert.match(local,/confirmarCambio\(original,frase\)/);
   assert.match(local,/window\.traducirZona=async/);
-  assert.match(local,/env\.useBrowserCache=true/);
+  const translationWorker=read("translation-worker.js");
+  assert.match(translationWorker,/env\.useBrowserCache\s*=\s*true/);
+  assert.match(translationWorker,/numThreads/);
   assert.match(local,/finally\{ocupado=false\}/);
   assert.match(local,/paginaActual/);
 });
@@ -214,4 +240,28 @@ test("OCR confirmation reports inference errors and stops after a network failur
   assert.equal(calls,1);
   assert.equal(result.regions.length,0);
   assert.match(result.errors[0].error,/network/);
+});
+
+test("translation models load and infer in the dedicated worker with browser caching", async () => {
+  const worker=loadTranslationWorker();
+  worker.self.onmessage({data:{id:1,model:"opus-mt-ja-en",text:"猫"}});
+  worker.self.onmessage({data:{id:2,model:"opus-mt-ja-en",text:"犬"}});
+  for(let i=0;i<20&&!worker.messages.some(message=>message.type==="result"&&message.id===2);i++)
+    await new Promise(resolve=>setTimeout(resolve,0));
+
+  assert.equal(worker.calls.length,1);
+  assert.equal(worker.env.useBrowserCache,true);
+  assert.equal(worker.env.backends.onnx.wasm.numThreads,4);
+  assert.ok(worker.messages.some(message=>message.type==="progress"&&message.progress.progress===55));
+  assert.equal(worker.messages.filter(message=>message.type==="result").length,2);
+  assert.ok(worker.messages.every(message=>message.type!=="error"));
+});
+
+test("translation worker rejects unapproved model identifiers", async () => {
+  const worker=loadTranslationWorker();
+  worker.self.onmessage({data:{id:1,model:"unknown-model",text:"test"}});
+  for(let i=0;i<10&&!worker.messages.some(message=>message.type==="error");i++)
+    await new Promise(resolve=>setTimeout(resolve,0));
+  assert.match(worker.messages.find(message=>message.type==="error").error,/no permitido/);
+  assert.equal(worker.calls.length,0);
 });

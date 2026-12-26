@@ -189,6 +189,7 @@ test("manifest parses and all declared icons exist", () => {
 test("critical editor, OCR, translation, batch, and PWA entry points remain present", () => {
   const app = read("app.js");
   const local = read("local.js");
+  const translationWorker = read("translation-worker.js");
   const automatic = read("auto.js");
   const serviceWorker = read("sw.js");
 
@@ -199,7 +200,9 @@ test("critical editor, OCR, translation, batch, and PWA entry points remain pres
   assert.match(local, /window\.traducirZona\s*=/);
   assert.match(local, /window\.CJ\s*=/);
   assert.match(local, /Tesseract\.createWorker/);
-  assert.match(local, /pipeline\(['"]translation['"]/);
+  assert.match(local, /new Worker\('translation-worker\.js'/);
+  assert.match(translationWorker, /pipeline\(["']translation["']/);
+  assert.match(translationWorker, /env\.useBrowserCache\s*=\s*true/);
   assert.match(automatic, /MangaEngine\.detect/);
   assert.match(automatic, /traducirZona\(/);
   assert.match(automatic, /MangaEngine\.createZip/);

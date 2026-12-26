@@ -22,6 +22,7 @@ function createTranslatorHarness(options = {}) {
     },
   };
   const window = {};
+  window.confirm = () => options.confirm ?? true;
   window.MangaEngine = {
     textMask: () => ({ data: new Uint8Array([1]) }),
     inpaintRegion: () => 1,
@@ -51,12 +52,42 @@ function createTranslatorHarness(options = {}) {
     },
     draw: () => state.draws++,
     MangaEngine: window.MangaEngine,
+    Worker: class {
+      constructor() {
+        this.pipelines = new Map();
+      }
+      postMessage(request) {
+        Promise.resolve().then(async () => {
+          try {
+            if (!this.pipelines.has(request.model)) {
+              const { pipeline } = await context.__loadPipeline();
+              this.pipelines.set(request.model, await pipeline(
+                "translation",
+                `Xenova/${request.model}`,
+                {},
+              ));
+            }
+            const result = await this.pipelines.get(request.model)(request.text);
+            this.onmessage({
+              data: { id: request.id, type: "result", text: result[0].translation_text },
+            });
+          } catch (error) {
+            this.onmessage({
+              data: { id: request.id, type: "error", error: error.message },
+            });
+          }
+        });
+      }
+      terminate() {}
+    },
     name: "test-page",
     revisionPagina: 1,
     snapshot: () => state.snapshots++,
     texts,
     window,
     x: context2d,
+    setTimeout: () => 1,
+    clearTimeout: () => {},
   };
   window.window = window;
   window.Tesseract = context.Tesseract;
@@ -65,13 +96,8 @@ function createTranslatorHarness(options = {}) {
   }));
 
   const source = read("local.js");
-  const dynamicImport = "const{pipeline,env}=await import(CDN+'@huggingface/transformers@3.5.1');\n      env.useBrowserCache=true;";
-  assert.ok(source.includes(dynamicImport), "Translation import seam changed");
-  vm.runInNewContext(
-    source.replace(dynamicImport, "const{pipeline}=await __loadPipeline();"),
-    context,
-    { filename: "local.js" },
-  );
+  assert.match(source, /new Worker\('translation-worker\.js',\{type:'module'\}\)/);
+  vm.runInNewContext(source, context, { filename: "local.js" });
   return { context, state, status, texts, window };
 }
 
@@ -106,6 +132,16 @@ test("a translation that cannot fit is rejected before cleaning the image", asyn
   assert.equal(cleaned, 0);
   assert.equal(harness.state.snapshots, 0);
   assert.equal(harness.texts.length, 0);
+});
+
+test("manual translation can be cancelled without changing the image", async () => {
+  const harness = createTranslatorHarness({ confirm: false });
+  const result = await harness.window.traducirZona({ x: 10, y: 10, w: 100, h: 60 });
+
+  assert.equal(result, false);
+  assert.equal(harness.state.snapshots, 0);
+  assert.equal(harness.texts.length, 0);
+  assert.equal(harness.status.textContent, "No se aplicaron cambios.");
 });
 
 test("a result from an earlier page is discarded before it can edit the new page", async () => {

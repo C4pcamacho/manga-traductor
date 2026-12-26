@@ -94,7 +94,7 @@
  <label class="btn" aria-label="Abrir página"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
  <button id="undo" aria-label="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
  <button id="redo" aria-label="Rehacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button>
- <button id="save">Guardar</button>
+ <button id="save" title="Descarga una copia local; no se sube al servidor">Guardar</button>
 </header>
 <main>
  <div id="vacio">
@@ -143,6 +143,19 @@
   <button id="abrir">⋯<span>Ajustes</span></button>
  </div>
 </div>
+<dialog id="confirmacionmanual" aria-labelledby="confirmaciontitulo" aria-describedby="confirmacionayuda">
+ <section class="confirmacion-hoja">
+  <span class="auto-kicker">EDICIÓN MANUAL</span>
+  <h2 id="confirmaciontitulo">Revisar traducción</h2>
+  <p id="confirmacionayuda">La imagen no cambiará hasta que pulses Aplicar. Nada se sube al servidor.</p>
+  <div class="confirmacion-texto"><small>Texto reconocido</small><p id="textooriginal"></p></div>
+  <div class="confirmacion-texto"><small>Traducción</small><p id="textotraduccion"></p></div>
+  <div class="confirmacion-acciones">
+   <button id="cancelarcambio" type="button">Cancelar</button>
+   <button id="aplicarcambio" type="button">Aplicar a la imagen</button>
+  </div>
+ </section>
+</dialog>
 <div id="lupa" hidden><canvas width="260" height="260"></canvas></div>
 <div id="puntero" hidden></div>
 <script src="app.js"></script>

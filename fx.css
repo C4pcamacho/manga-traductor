@@ -123,6 +123,7 @@ img.avatar{object-fit:cover;background:none;width:86px;height:86px}
 #rshare{background:var(--yellow);color:#000}
 #menu,#tx,#bienvenida,#paleta,#reporte{transition:opacity .25s,transform .25s var(--curva),display .25s allow-discrete}
 #menu[hidden],#tx[hidden],#bienvenida[hidden],#paleta[hidden],#reporte[hidden]{opacity:0;pointer-events:none}
+#menu[hidden]{display:none!important}
 #tx[hidden]{transform:translateY(100%)}
 #menu nav{transition:transform .25s var(--curva)}
 #menu[hidden] nav{transform:translateX(-100%)}

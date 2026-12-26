@@ -1,12 +1,13 @@
 (()=>{
   const CDN='https://cdn.jsdelivr.net/npm/';
-  const modelos={};
   let lector=null,idiomaLector='',ocupado=false;
   let epochOperacion=0,epochOCR=0;
+  let workerTraduccion=null,solicitudTraduccion=0,temporizadorWorker=null;
+  const traduccionesPendientes=new Map();
   const ocrCache=new Map();
   const traduccionesPagina=new Map();
   const ui=t=>window.MangaUI?window.MangaUI(t):t;
-  const aviso=t=>{$('tinfo').textContent=ui(t);if(window.alProgreso)alProgreso(t)};
+  const aviso=(t,p)=>{$('tinfo').textContent=ui(t);if(window.alProgreso)alProgreso(t,p)};
   const cargarScript=src=>new Promise((ok,mal)=>{
     const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();mal(new Error('sin conexión'))};document.head.append(s);
   });
@@ -32,17 +33,65 @@
     if(typeof data?.text!=='string')throw new Error('OCR no devolvió texto');
     return data;
   }
-  async function traducir(modelo,texto){
+  function liberarWorkerTraduccion(){
+    if(temporizadorWorker)clearTimeout(temporizadorWorker);
+    temporizadorWorker=null;
+    if(traduccionesPendientes.size)return;
+    temporizadorWorker=setTimeout(()=>{
+      if(traduccionesPendientes.size)return;
+      workerTraduccion?.terminate();
+      workerTraduccion=null;
+    },120_000);
+  }
+  function iniciarWorkerTraduccion(){
+    if(workerTraduccion)return workerTraduccion;
+    if(typeof Worker!=='function')throw new Error('Este navegador no permite ejecutar el traductor en segundo plano.');
+    const worker=new Worker('translation-worker.js',{type:'module'});
+    worker.onmessage=({data})=>{
+      const pendiente=traduccionesPendientes.get(data.id);
+      if(!pendiente)return;
+      if(data.type==='progress'){
+        const info=data.progress||{};
+        const pct=Number.isFinite(info.progress)?Math.max(0,Math.min(100,info.progress)):undefined;
+        const descargando=['initiate','download','progress'].includes(info.status);
+        const detalle=Number.isFinite(info.loaded)&&Number.isFinite(info.total)
+          ?` ${Math.round(info.loaded/1048576)}/${Math.max(1,Math.round(info.total/1048576))} MB`:'';
+        pendiente.progreso(descargando
+          ?`Descargando traductor…${pct===undefined?'':' '+Math.floor(pct)+'%'}${detalle}`
+          :'Preparando el traductor…',
+          pct);
+      }else if(data.type==='stage'){
+        pendiente.progreso('Traduciendo texto…',undefined);
+      }else if(data.type==='result'){
+        traduccionesPendientes.delete(data.id);
+        pendiente.progreso('Traducción lista.',100);
+        pendiente.resolve(data.text);
+        liberarWorkerTraduccion();
+      }else if(data.type==='error'){
+        traduccionesPendientes.delete(data.id);
+        pendiente.reject(new Error(data.error||'Falló la traducción.'));
+        liberarWorkerTraduccion();
+      }
+    };
+    worker.onerror=event=>{
+      worker.terminate();workerTraduccion=null;
+      const error=new Error(event.message||'Falló el Worker de traducción.');
+      for(const pendiente of traduccionesPendientes.values())pendiente.reject(error);
+      traduccionesPendientes.clear();
+    };
+    workerTraduccion=worker;
+    return worker;
+  }
+  async function traducir(modelo,texto,progreso=()=>{}){
     const claveLexicon=`${name}|${modelo}|${texto.trim()}`;
     if(traduccionesPagina.has(claveLexicon))return traduccionesPagina.get(claveLexicon);
-    if(!modelos[modelo]){
-      const{pipeline,env}=await import(CDN+'@huggingface/transformers@3.5.1');
-      env.useBrowserCache=true;
-      modelos[modelo]=await pipeline('translation','Xenova/'+modelo,{dtype:'q8',progress_callback:p=>{if(p.status==='progress')aviso(`Descargando traductor… ${Math.round(p.progress)}%`)}});
-    }
-    const r=await modelos[modelo](texto);
-    const frase=r?.[0]?.translation_text;
-    if(typeof frase!=='string'||!frase.trim())throw new Error('el traductor no devolvió texto');
+    if(temporizadorWorker){clearTimeout(temporizadorWorker);temporizadorWorker=null}
+    const worker=iniciarWorkerTraduccion(),id=++solicitudTraduccion;
+    const frase=await new Promise((resolve,reject)=>{
+      traduccionesPendientes.set(id,{resolve,reject,progreso});
+      try{worker.postMessage({id,model:modelo,text:texto})}
+      catch(error){traduccionesPendientes.delete(id);reject(error)}
+    });
     traduccionesPagina.set(claveLexicon,frase);
     while(traduccionesPagina.size>200)traduccionesPagina.delete(traduccionesPagina.keys().next().value);
     return frase;
@@ -138,6 +187,15 @@
     lector=null;idiomaLector='';
     return anterior?.terminate();
   };
+  window.cancelarMangaTraduccion=()=>{
+    if(temporizadorWorker)clearTimeout(temporizadorWorker);
+    temporizadorWorker=null;
+    const anterior=workerTraduccion;
+    workerTraduccion=null;
+    anterior?.terminate();
+    for(const pendiente of traduccionesPendientes.values())pendiente.reject(new Error('operación cancelada'));
+    traduccionesPendientes.clear();
+  };
   window.traducirZona=async caja=>{
     if(ocupado)return aviso('Espera, sigo con el anterior…');
     const x0=Math.max(0,Math.round(Math.min(caja.x,caja.x+caja.w))),y0=Math.max(0,Math.round(Math.min(caja.y,caja.y+caja.h)));
@@ -158,17 +216,46 @@
       if(!patron.test(original))throw new Error('no pude leer texto, ajusta el recuadro');
       aviso('Traduciendo…');
       const base_={eng:'',kor:'opus-mt-ko-en'}[idioma]??'opus-mt-ja-en';
-      const ingles=base_?await traducir(base_,original):original;
+      const pasos=base_?2:1,traducirPaso=(modelo,entrada,paso)=>traducir(modelo,entrada,(mensaje,pct)=>{
+        aviso(mensaje,Number.isFinite(pct)?((paso+pct/100)/pasos)*100:undefined);
+      });
+      const ingles=base_?await traducirPaso(base_,original,0):original;
       paginaActual();
-      const frase=await traducir('opus-mt-en-es',ingles);
+      const frase=await traducirPaso('opus-mt-en-es',ingles,pasos-1);
       paginaActual();
       await document.fonts.load('bold 30px "Comic Neue"');
       paginaActual();
+      if(caja.automatic!==true&&!await confirmarCambio(original,frase)){
+        aviso('No se aplicaron cambios.');
+        return false;
+      }
       escribir(r,frase,ocr.words);
       aviso(`Leí: ${original}`);return true;
     }catch(err){aviso('No se pudo: '+(err.message||err));return false}
     finally{ocupado=false}
   };
+  function confirmarCambio(original,traduccion){
+    const dialogo=$('confirmacionmanual');
+    if(!dialogo?.showModal)return Promise.resolve(window.confirm(ui('¿Aplicar esta traducción a la imagen?')));
+    $('textooriginal').textContent=original;
+    $('textotraduccion').textContent=traduccion;
+    return new Promise(resolve=>{
+      const terminar=aplicar=>{
+        dialogo.close();
+        aceptar.removeEventListener('click',aceptarCambio);
+        cancelar.removeEventListener('click',cancelarCambio);
+        dialogo.removeEventListener('close',cerrar);
+        resolve(aplicar);
+      };
+      const aceptar=$('aplicarcambio'),cancelar=$('cancelarcambio');
+      const aceptarCambio=()=>terminar(true),cancelarCambio=()=>terminar(false);
+      const cerrar=()=>terminar(dialogo.returnValue==='apply');
+      aceptar.addEventListener('click',aceptarCambio,{once:true});
+      cancelar.addEventListener('click',cancelarCambio,{once:true});
+      dialogo.addEventListener('close',cerrar,{once:true});
+      dialogo.showModal();
+    });
+  }
   window.CJ={async preparar(idioma,barra){
     const lienzo=document.createElement('canvas');lienzo.width=lienzo.height=64;
     lienzo.getContext('2d').fillRect(0,0,8,8);

@@ -65,6 +65,37 @@
     return{x:left,y:top,w:right-left,h:bottom-top};
   }
 
+  function mergeNearbyTextRegions(regions,width,height,language) {
+    const merged=[];
+    for(const region of [...regions].sort((a,b)=>a.y-b.y||a.x-b.x)){
+      let match=-1;
+      for(let i=0;i<merged.length;i++){
+        const other=merged[i];
+        const overlapX=Math.max(0,Math.min(region.x+region.w,other.x+other.w)-Math.max(region.x,other.x));
+        const overlapY=Math.max(0,Math.min(region.y+region.h,other.y+other.h)-Math.max(region.y,other.y));
+        const gapX=Math.max(0,Math.max(region.x,other.x)-Math.min(region.x+region.w,other.x+other.w));
+        const gapY=Math.max(0,Math.max(region.y,other.y)-Math.min(region.y+region.h,other.y+other.h));
+        const sameLine=overlapY/Math.max(1,Math.min(region.h,other.h))>.35&&
+          gapX<=Math.max(10,Math.min(region.h,other.h)*1.4);
+        const stacked=overlapX/Math.max(1,Math.min(region.w,other.w))>.35&&
+          gapY<=Math.max(10,Math.min(region.h,other.h)*1.4);
+        const verticalJapanese=language.startsWith("jpn")&&overlapY/Math.max(1,Math.min(region.h,other.h))>.35&&
+          gapX<=Math.max(10,Math.min(region.w,other.w)*1.4);
+        const x0=Math.min(region.x,other.x),y0=Math.min(region.y,other.y);
+        const x1=Math.max(region.x+region.w,other.x+other.w),y1=Math.max(region.y+region.h,other.y+other.h);
+        if((sameLine||stacked||verticalJapanese)&&(x1-x0)*(y1-y0)<=width*height*.18){match=i;break}
+      }
+      if(match<0){merged.push({...region,words:[...region.words]});continue}
+      const other=merged[match],x0=Math.min(region.x,other.x),y0=Math.min(region.y,other.y);
+      const x1=Math.max(region.x+region.w,other.x+other.w),y1=Math.max(region.y+region.h,other.y+other.h);
+      other.x=x0;other.y=y0;other.w=x1-x0;other.h=y1-y0;
+      other.words.push(...region.words);
+      other.text=[other.text,region.text].filter(Boolean).filter((text,index,all)=>all.indexOf(text)===index).join(" ");
+      other.confidence=Math.max(other.confidence,region.confidence);
+    }
+    return merged;
+  }
+
   async function confirmTextRegions(regions, recognize, language, width, height) {
     if(typeof recognize!=="function")throw new Error("Se necesita un reconocedor OCR");
     const pageArea=width*height;
@@ -78,10 +109,13 @@
         const result=await recognize(candidate,i+1,candidates.length);
         const words=(result?.words||[]).filter(word=>{
           const box=word?.bbox;
-          return typeof word?.text==="string"&&word.text.trim()&&box&&
+          return typeof word?.text==="string"&&word.text.trim()&&
+            (!Number.isFinite(word.confidence)||word.confidence>=35)&&box&&
             [box.x0,box.y0,box.x1,box.y1].every(Number.isFinite)&&box.x1>box.x0&&box.y1>box.y0;
         });
         if(!words.length||!isRecognizableText(result.text,language))continue;
+        const scores=words.map(word=>word.confidence).filter(Number.isFinite);
+        if(scores.length&&scores.reduce((sum,score)=>sum+score,0)/scores.length<45)continue;
         const bounds=boundsFromWords(words,width,height);
         confirmed.push({
           ...bounds,
@@ -98,7 +132,7 @@
         if(/sin conexión|network|failed to fetch|cancelad/i.test(message))break;
       }
     }
-    return{regions:mergeRegions(confirmed,width,height),errors};
+    return{regions:mergeRegions(mergeNearbyTextRegions(confirmed,width,height,language),width,height),errors};
   }
 
   function detectorClassic(canvas) {
