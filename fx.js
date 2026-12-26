@@ -69,19 +69,6 @@
     texts.push(t);seleccionar(t);abrirTexto();
   };
   $('tok').onclick=()=>{$('txt').blur();hoja.hidden=true;seleccionar(null)};
-  const sec=$('auto'),paso=(n,t,d,...els)=>{const p=nuevo(`<div class="paso"><b>${n}. ${t}</b><small>${d}</small></div>`);p.append(...els);return p};
-  const idiomas=nuevo('<div class="idiomas"></div>'),sel_=$('cidioma');
-  for(const op of sel_.options){
-    const o=nuevo(`<button type="button">${op.text}</button>`);
-    o.onclick=()=>{sel_.value=op.value;[...idiomas.children].forEach(q=>q.classList.toggle('on',q===o))};
-    idiomas.append(o);
-  }
-  idiomas.firstElementChild.classList.add('on');sel_.hidden=true;
-  const antes=$('abarra');
-  sec.insertBefore(paso(1,'Idioma del manga','El idioma que está escrito en tus páginas.',idiomas),antes);
-  sec.insertBefore(paso(2,'Preparar traductor','Descarga los modelos una sola vez. Usa Wi-Fi.',$('apreparar')),antes);
-  sec.insertBefore(paso(3,'Subir páginas','Elige una o varias imágenes del capítulo.',$('afile').parentElement),antes);
-  sec.insertBefore(paso(4,'Traducir','Al terminar podrás descargar o revisar.',$('atraducir')),antes);
   document.addEventListener('click',e=>{
     const a=e.target.closest('a[href^="#"]');if(!a)return;
     e.preventDefault();document.body.classList.add('saliendo');

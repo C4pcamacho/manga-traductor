@@ -47,28 +47,44 @@
  <h2>Manga<br>Traductor</h2>
  <p>¿Qué quieres hacer hoy?</p>
  <a class="opcion" href="#manual"><b>Editar manualmente</b><span>Borra y escribe la traducción tú mismo</span></a>
- <a class="opcion" href="#auto"><b>Traducción automática</b><span>En desarrollo: muy crudo todavía</span></a>
+ <a class="opcion" href="#auto"><b>Traducción automática</b><span>Detecta, revisa y traduce regiones en el dispositivo</span></a>
 </section>
 <section id="auto">
- <h2>CronosJC</h2>
- <p class="chip">📱 Todo en tu teléfono · en desarrollo</p>
- <select id="cidioma" aria-label="Idioma del manga"><option value="jpn">Japonés</option><option value="kor">Coreano</option><option value="eng">Inglés</option></select>
- <button class="btn" id="apreparar" type="button">⬇ Preparar traductor (una vez, con Wi-Fi)</button>
- <label class="btn subir">⬆ Subir capítulo<input id="afile" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden></label>
- <button id="atraducir" type="button" disabled>⚡ Traducir</button>
- <div id="abarra" hidden><div class="riel"><div id="arelleno"></div></div><span id="apct">0%</span></div>
- <p id="ainfo" role="status"></p>
+ <div class="auto-head">
+  <span class="auto-kicker">MOTOR LOCAL · REVISIÓN ANTES DE LIMPIAR</span>
+  <h2>Traducir capítulo</h2>
+  <p>Elige el idioma y las páginas. Revisa cada región detectada antes de traducirla.</p>
+ </div>
+ <div class="auto-card" aria-label="Preparar traducción">
+  <div class="auto-step"><span>01</span><div><b>Idioma de origen</b><small>La traducción final se compone en español</small></div></div>
+  <select id="cidioma" aria-label="Idioma del manga"><option value="jpn">Japonés</option><option value="kor">Coreano</option><option value="eng">Inglés</option></select>
+  <button class="auto-secondary" id="apreparar" type="button"><span>⬇</span><span><b>Preparar traductor</b><small>Descarga los modelos locales una vez</small></span></button>
+  <div class="auto-step"><span>02</span><div><b>Páginas del capítulo</b><small>PNG, JPEG o WEBP · hasta 30 MB por página</small></div></div>
+  <label class="auto-upload" for="afile"><span class="upload-icon">＋</span><span><b>Elegir páginas</b><small>Se ordenan por nombre y no salen del dispositivo</small></span><input id="afile" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden></label>
+  <div class="auto-actions">
+   <button id="atraducir" type="button" disabled>Detectar y revisar</button>
+   <button id="aacancelar" type="button" hidden>Cancelar</button>
+  </div>
+  <div class="auto-progress">
+   <div class="auto-progress-label"><b>Progreso del capítulo</b><output id="apct">0%</output></div>
+   <div id="abarra" role="progressbar" aria-label="Progreso del capítulo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="riel"><div id="arelleno"></div></div></div>
+  </div>
+  <p id="ainfo" role="status" aria-live="polite">Prepara el traductor y elige una o varias páginas para comenzar.</p>
+ </div>
  <div id="arevision" hidden>
-  <canvas id="arevisioncanvas" width="0" height="0"></canvas>
+  <div class="review-head"><span class="auto-kicker">REVISIÓN GUIADA</span><b id="arevisiontitulo">Página del capítulo</b><p>Las cajas son sugerencias. Revisa antes de aplicar OCR y traducción.</p></div>
+  <canvas id="arevisioncanvas" width="0" height="0" aria-label="Regiones detectadas; toca una caja para seleccionarla, arrastra para moverla"></canvas>
   <div id="arevisionacciones">
    <button id="aseleccionada" type="button">Aceptar</button>
    <button id="arechazar" type="button">Rechazar</button>
-   <button id="aacancelar" type="button" hidden>Cancelar</button>
    <button id="arevisionaplicar" type="button">Traducir regiones aceptadas</button>
   </div>
-  <p id="arevisioninfo"></p>
+  <p id="arevisioninfo" role="status" aria-live="polite"></p>
  </div>
- <button id="abajar" type="button" hidden>⬇ Descargar capítulo</button>
+ <div class="auto-exports">
+  <button id="apng" type="button" hidden>Descargar última página PNG</button>
+  <button id="abajar" type="button" hidden>Descargar capítulo ZIP</button>
+ </div>
  <button id="arevisar" type="button" hidden>✎ Revisar última página</button>
  <a href="#inicio">‹ Volver al inicio</a>
 </section>

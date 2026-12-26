@@ -24,7 +24,7 @@ imágenes ni páginas.
 - `local.js`: OCR y traducción locales, caché OCR por región, caché de traducción
   por página/modelo y aplicación de texto.
 - `auto.js`: importación, revisión visual, procesamiento por página, cancelación y ZIP.
-- `sw.js`: caché nueva `manga-v25`, que incluye los scripts del motor.
+- `sw.js`: caché nueva `manga-v26`, que incluye los scripts del motor.
 
 La interfaz existente conserva sus IDs y funciones. Los nuevos controles se
 añaden dentro de la vista automática y no sustituyen el editor Canvas.
@@ -35,11 +35,13 @@ El adaptador clásico detecta componentes claros y oscuros a escala máxima de 1
 agrupa componentes oscuros cercanos y devuelve cajas con origen y confianza.
 Las regiones superpuestas se fusionan antes de mostrarlas.
 
-La limpieza usa las cajas de palabras proporcionadas por Tesseract.js para crear una
-máscara. Cuando no existen palabras utilizables, usa una máscara conservadora sobre
-pixeles oscuros dentro de la región. La reconstrucción extrapola píxeles desde el
-borde mediante iteraciones; no es LaMa ni inpainting neuronal. Para ilustraciones
-complejas, el usuario conserva el borrado manual del editor.
+La limpieza automática requiere cajas de palabras proporcionadas por Tesseract.js.
+Si el OCR no devuelve cajas válidas, se detiene esa región con un mensaje para usar
+el borrador manual; no elimina píxeles de la ilustración a ciegas. La utilidad de
+máscara conserva una alternativa basada en píxeles oscuros para integraciones futuras,
+pero el flujo automático no la usa como sustituto de cajas OCR. La reconstrucción
+extrapola píxeles desde el borde mediante iteraciones; no es LaMa ni inpainting
+neuronal. Para ilustraciones complejas, el usuario conserva el borrado manual.
 
 ## Modelos y licencias
 
@@ -73,9 +75,11 @@ redistribuir o renovar pesos.
 3. Subir páginas PNG/JPEG/WEBP.
 4. Pulsar **Traducir**.
 5. Revisar las cajas: aceptar/rechazar, mover o redimensionar.
-6. Pulsar **Traducir regiones aceptadas**.
+6. Pulsar **Traducir regiones aceptadas**. Si se rechazan todas, continuar conserva
+   la página sin cambios.
 7. Descargar la página o el capítulo cuando termine.
-8. Usar **Cancelar** para detener la revisión o el procesamiento.
+8. Usar **Cancelar** durante la detección o el procesamiento para invalidar esa
+   operación; las páginas ya terminadas permanecen disponibles para exportar.
 
 ## Limitaciones reales
 

@@ -2,6 +2,7 @@
   const CDN='https://cdn.jsdelivr.net/npm/';
   const modelos={};
   let lector=null,idiomaLector='',ocupado=false;
+  let epochOperacion=0;
   const ocrCache=new Map();
   const traduccionesPagina=new Map();
   const aviso=t=>{$('tinfo').textContent=t;if(window.alProgreso)alProgreso(t)};
@@ -45,28 +46,33 @@
   }
   function palabrasOriginales(data,r){
     if(!data?.words)return [];
-    const lienzo=recorte(r);
     const k=Math.max(1,Math.min(4,900/Math.max(r.w,r.h)));
-    return data.words.filter(p=>p.text&&p.bbox).map(p=>({
-      text:p.text,
-      confidence:p.confidence,
-      bbox:{
-        x0:r.x+(p.bbox.x0-20)/k,
-        y0:r.y+(p.bbox.y0-20)/k,
-        x1:r.x+(p.bbox.x1-20)/k,
-        y1:r.y+(p.bbox.y1-20)/k
-      }
-    })).map(p=>({...p,bbox:{x0:p.bbox.x0,y0:p.bbox.y0,x1:p.bbox.x1,y1:p.bbox.y1}}));
+    return data.words.filter(p=>p.text&&p.bbox).map(p=>{
+      const box={
+        x0:Math.max(r.x,Math.min(r.x+r.w,r.x+(p.bbox.x0-20)/k)),
+        y0:Math.max(r.y,Math.min(r.y+r.h,r.y+(p.bbox.y0-20)/k)),
+        x1:Math.max(r.x,Math.min(r.x+r.w,r.x+(p.bbox.x1-20)/k)),
+        y1:Math.max(r.y,Math.min(r.y+r.h,r.y+(p.bbox.y1-20)/k))
+      };
+      return {text:p.text,confidence:p.confidence,bbox:box};
+    }).filter(p=>p.bbox.x1>p.bbox.x0&&p.bbox.y1>p.bbox.y0);
   }
   function escribir(r,frase,palabras){
-    const d=b.getImageData(r.x+2,r.y+2,1,1).data,fondo=`rgb(${d[0]},${d[1]},${d[2]})`;
-    const oscuro=d[0]*.3+d[1]*.6+d[2]*.1<120;
+    if(!window.MangaEngine||!palabras?.length)throw new Error('OCR no proporcionó cajas seguras para limpiar el texto. Usa el borrador manual y vuelve a traducir.');
+    const cajas=palabras.map(p=>({bbox:p.bbox,text:p.text}));
+    const mascara=MangaEngine.textMask(base,r,cajas);
+    if(!mascara.data.some(Boolean))throw new Error('no se pudo crear una máscara segura; limpia esta región manualmente');
     snapshot();
-    if(window.MangaEngine&&palabras?.length){
-      MangaEngine.inpaintRegion(base,r,palabras.map(p=>({bbox:p.bbox,text:p.text})));
-    }else{
-      b.fillStyle=fondo;b.fillRect(r.x,r.y,r.w,r.h);
-    }
+    const limpio=MangaEngine.inpaintRegion(base,r,cajas,mascara);
+    if(!limpio)throw new Error('no se pudo limpiar esta región; usa el borrador manual');
+    const puntos=[
+      [r.x+r.w*.5,r.y+Math.min(2,r.h*.1)],
+      [r.x+r.w*.5,r.y+r.h-Math.min(3,r.h*.1)],
+      [r.x+Math.min(2,r.w*.1),r.y+r.h*.5],
+      [r.x+r.w-Math.min(3,r.w*.1),r.y+r.h*.5]
+    ].map(([px,py])=>b.getImageData(Math.max(0,Math.min(c.width-1,px|0)),Math.max(0,Math.min(c.height-1,py|0)),1,1).data);
+    const rgb=[0,1,2].map(i=>Math.round(puntos.reduce((s,d)=>s+d[i],0)/puntos.length));
+    const oscuro=rgb[0]*.3+rgb[1]*.6+rgb[2]*.1<120;
     let s=Math.round(c.width/18),lineas;
     for(;;s--){
       x.font=`bold ${s}px "Comic Neue"`;
@@ -82,14 +88,17 @@
   }
   window.extraerTextoOCR=async caja=>{
     const x0=Math.max(0,Math.round(Math.min(caja.x,caja.x+caja.w))),y0=Math.max(0,Math.round(Math.min(caja.y,caja.y+caja.h)));
+    if(x0>=c.width||y0>=c.height)throw new Error('la región queda fuera de la página');
     const r={x:x0,y:y0,w:Math.min(c.width-x0,Math.round(Math.abs(caja.w))),h:Math.min(c.height-y0,Math.round(Math.abs(caja.h)))};
     if(r.w<20||r.h<20)throw new Error('marca un recuadro más grande');
     let idioma=$('tidioma').value;
     if(idioma==='jpn'&&r.h>r.w*1.8)idioma='jpn_vert';
-    const clave=`${name}|${r.x}|${r.y}|${r.w}|${r.h}|${idioma}`;
+    const clave=`${revisionPagina}|${name}|${r.x}|${r.y}|${r.w}|${r.h}|${idioma}`;
     if(ocrCache.has(clave))return ocrCache.get(clave);
     const lienzo=recorte(r);
+    const revision=revisionPagina,epoch=epochOperacion;
     const data=await leer(lienzo,idioma);
+    if(revision!==revisionPagina||epoch!==epochOperacion)throw new Error('operación cancelada o página cambiada');
     const texto=data.text.replace(/\s+/g,idioma.startsWith('jpn')?'':' ').trim();
     const palabras=palabrasOriginales(data,r);
     const resultado={text:texto,words:palabras,language:idioma,region:r};
@@ -97,14 +106,16 @@
     while(ocrCache.size>40)ocrCache.delete(ocrCache.keys().next().value);
     return resultado;
   };
+  window.cancelarMangaOCR=()=>{epochOperacion++};
   window.traducirZona=async caja=>{
     if(ocupado)return aviso('Espera, sigo con el anterior…');
     const x0=Math.max(0,Math.round(Math.min(caja.x,caja.x+caja.w))),y0=Math.max(0,Math.round(Math.min(caja.y,caja.y+caja.h)));
+    if(x0>=c.width||y0>=c.height)return aviso('La región queda fuera de la página.');
     const r={x:x0,y:y0,w:Math.min(c.width-x0,Math.round(Math.abs(caja.w))),h:Math.min(c.height-y0,Math.round(Math.abs(caja.h)))};
     if(r.w<20||r.h<20)return aviso('Marca un recuadro más grande sobre el texto.');
     ocupado=true;
-    const revision=revisionPagina;
-    const paginaActual=()=>{if(revision!==revisionPagina)throw new Error('cambiaste de página')};
+    const revision=revisionPagina,epoch=epochOperacion;
+    const paginaActual=()=>{if(revision!==revisionPagina||epoch!==epochOperacion)throw new Error(epoch!==epochOperacion?'operación cancelada':'cambiaste de página')};
     try{
       let idioma=$('tidioma').value;
       if(idioma==='jpn'&&r.h>r.w*1.8)idioma='jpn_vert';

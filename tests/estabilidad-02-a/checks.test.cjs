@@ -202,7 +202,7 @@ test("critical editor, OCR, translation, batch, and PWA entry points remain pres
   assert.match(local, /pipeline\(['"]translation['"]/);
   assert.match(automatic, /MangaEngine\.detect/);
   assert.match(automatic, /traducirZona\(/);
-  assert.match(automatic, /function zip\s*\(/);
+  assert.match(automatic, /MangaEngine\.createZip/);
   assert.match(serviceWorker, /addEventListener\(['"]install['"]/);
   assert.match(serviceWorker, /addEventListener\(['"]fetch['"]/);
 });

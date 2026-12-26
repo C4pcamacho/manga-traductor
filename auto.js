@@ -1,42 +1,54 @@
 (()=>{
   let paginas=[],hechas=[],ocupado=false,cancelado=false,revisionSesion=0;
   let regiones=[],seleccionada=-1,paginaRevision=-1,revisionPaginaCarga=0;
-  const estado=t=>$('ainfo').textContent=t;
-  const barra=p=>{$('abarra').hidden=false;$('arelleno').style.width=p+'%';$('apct').textContent=Math.floor(p)+'%'};
-  const botones=()=>{$('atraducir').disabled=ocupado||!paginas.length;$('apreparar').disabled=ocupado;$('atraducir').classList.toggle('encendido',!$('atraducir').disabled)};
+  const estado=t=>{$('ainfo').textContent=t};
+  const barra=p=>{
+    const valor=Math.max(0,Math.min(100,p));
+    $('abarra').hidden=false;$('arelleno').style.width=valor+'%';
+    $('apct').textContent=Math.floor(valor)+'%';
+    $('abarra').setAttribute('aria-valuenow',String(Math.floor(valor)));
+  };
+  const botones=()=>{
+    $('atraducir').disabled=ocupado||!paginas.length;
+    $('apreparar').disabled=ocupado;
+    $('afile').disabled=ocupado;
+    $('atraducir').classList.toggle('encendido',!$('atraducir').disabled);
+  };
+  const comprobarSesion=sesion=>{if(cancelado||sesion!==revisionSesion)throw new Error('operación cancelada')};
+  const progresoOperacion=(texto,p)=>{
+    estado(texto);
+    if(Number.isFinite(p))barra(p);
+  };
 
   $('apreparar').onclick=async()=>{
-    ocupado=true;cancelado=false;botones();$('tidioma').value=$('cidioma').value;window.alProgreso=estado;
+    ocupado=true;cancelado=false;botones();$('tidioma').value=$('cidioma').value;
+    window.alProgreso=t=>estado(t);
     try{
+      estado('Preparando OCR y modelos de traducción…');
       if(navigator.storage?.persist)await navigator.storage.persist();
-      await CJ.preparar($('cidioma').value,barra);
-      estado('Traductor preparado y guardado en el navegador.');
+      await CJ.preparar($('cidioma').value,p=>progresoOperacion('Preparando modelos…',p));
+      estado('Traductor preparado. Los modelos descargados se reutilizan localmente.');
     }catch(e){estado('No se pudo preparar: '+(e.message||e))}
     finally{window.alProgreso=null;ocupado=false;botones()}
   };
 
-  $('afile').onchange=async e=>{
-    const elegidos=[...e.target.files],copias=[];
-    estado('Leyendo tus páginas…');
-    for(const f of elegidos){
-      try{
-        if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>30e6)continue;
-        const datos=await f.arrayBuffer();
-        if(datos.byteLength)copias.push(new File([datos],f.name,{type:f.type}));
-      }catch{}
-    }
+  $('afile').onchange=e=>{
+    const elegidos=[...e.target.files];
+    paginas=elegidos.filter(f=>['image/png','image/jpeg','image/webp'].includes(f.type)&&f.size<=30e6)
+      .sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true}));
     e.target.value='';
-    paginas=copias.sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true}));
-    revisionSesion++;
-    $('abajar').hidden=$('arevisar').hidden=true;
-    $('arevision').hidden=true;
-    estado(paginas.length?`${paginas.length} página(s) listas. Revisa las regiones antes de traducir.`:'No pude leer esas imágenes. Elígelas desde la galería o Descargas.');
+    revisionSesion++;cancelado=false;hechas=[];regiones=[];paginaRevision=-1;
+    $('abajar').hidden=true;$('apng').hidden=true;$('arevisar').hidden=true;
+    $('arevision').hidden=true;$('aacancelar').hidden=true;
+    barra(0);
+    estado(paginas.length
+      ?`${paginas.length} página(s) listas. Se conservará cada página en la exportación.`
+      :'No hay páginas compatibles. Elige PNG, JPEG o WEBP de hasta 30 MB.');
     botones();
   };
 
-  async function abrirPagina(f){
-    const revision=++revisionPaginaCarga;
-    const url=URL.createObjectURL(f);
+  async function abrirPagina(f,sesion){
+    const revision=++revisionPaginaCarga,url=URL.createObjectURL(f);
     try{
       const img=new Image();
       await new Promise((ok,mal)=>{
@@ -44,23 +56,23 @@
         img.onerror=()=>mal(new Error('no se pudo abrir '+f.name+'. Usa JPG, PNG o WEBP.'));
         img.src=url;
       });
-      if(revision!==revisionPaginaCarga)throw new Error('La página cambió durante la carga.');
-      if(img.width*img.height>40e6)throw new Error('una página es demasiado grande');
+      comprobarSesion(sesion);
+      if(revision!==revisionPaginaCarga)throw new Error('la página cambió durante la carga');
+      if(!img.width||!img.height||img.width*img.height>40e6)throw new Error('la página supera el límite seguro de 40 megapíxeles');
       base.width=c.width=img.width;base.height=c.height=img.height;
       b.drawImage(img,0,0);
       texts=[];hist=[];rehacer=[];sel=null;zoom=1;
       name=f.name.replace(/\.\w+$/,'');
       revisionPagina=revision;
       $('vacio').hidden=true;
-      draw();
-      fit();
+      draw();fit();
       return revision;
     }finally{URL.revokeObjectURL(url)}
   }
 
   function dibujarRevision(){
     const lienzo=$('arevisioncanvas'),g=lienzo.getContext('2d');
-    lienzo.width=c.width;lienzo.height=c.height;
+    if(lienzo.width!==c.width||lienzo.height!==c.height){lienzo.width=c.width;lienzo.height=c.height}
     g.drawImage(c,0,0);
     regiones.forEach((r,i)=>{
       g.save();
@@ -68,24 +80,31 @@
       g.strokeStyle=r.accepted?(i===seleccionada?'#57e6ff':'#2ee59d'):(i===seleccionada?'#ffd23f':'#ff4d5a');
       g.lineWidth=2*Math.max(1,c.width/500);
       g.fillRect(r.x,r.y,r.w,r.h);g.strokeRect(r.x,r.y,r.w,r.h);
-      g.fillStyle='#090b16';g.fillRect(r.x,r.y,22,18);
+      const badge=Math.max(22,c.width/45);
+      g.fillStyle='#090b16';g.fillRect(r.x,r.y,badge,badge*.78);
       g.fillStyle=r.accepted?'#2ee59d':'#ff4d5a';
-      g.font=`800 ${Math.max(11,c.width/80)}px Nunito,sans-serif`;
-      g.fillText(String(i+1),r.x+5,r.y+14);
+      g.font=`800 ${Math.max(12,c.width/80)}px Nunito,sans-serif`;
+      g.fillText(String(i+1),r.x+badge*.2,r.y+badge*.6);
+      g.fillStyle=r.accepted?'#2ee59d':'#ff4d5a';
+      g.beginPath();g.arc(r.x+r.w,r.y+r.h,Math.max(7,c.width/100),0,Math.PI*2);g.fill();
       g.restore();
     });
   }
 
   function actualizarRevision(){
     const aceptadas=regiones.filter(r=>r.accepted).length;
-    $('arevisioninfo').textContent=`${regiones.length} región(es): ${aceptadas} aceptada(s). Toca una caja para moverla o redimensionarla por la esquina inferior derecha.`;
+    $('arevisioninfo').textContent=`${regiones.length} regiones · ${aceptadas} aceptadas · ${regiones.length-aceptadas} rechazadas. Arrastra una caja para moverla; usa su tirador redondo para cambiar el tamaño.`;
+    $('arevisiontitulo').textContent=`Página ${paginaRevision+1} de ${paginas.length}`;
+    $('arevisionaplicar').textContent=aceptadas?'Traducir regiones aceptadas':'Continuar sin traducir esta página';
     dibujarRevision();
   }
 
   let arrastreRevision=null;
   function posicionRevision(e){
     const rect=$('arevisioncanvas').getBoundingClientRect();
-    return{x:(e.clientX-rect.left)*c.width/rect.width,y:(e.clientY-rect.top)*c.height/rect.height};
+    const scale=Math.min(rect.width/c.width,rect.height/c.height);
+    const dw=c.width*scale,dh=c.height*scale;
+    return{x:(e.clientX-rect.left-(rect.width-dw)/2)/scale,y:(e.clientY-rect.top-(rect.height-dh)/2)/scale};
   }
   $('arevisioncanvas').onpointerdown=e=>{
     const p=posicionRevision(e);
@@ -93,7 +112,8 @@
       const r=regiones[i];
       if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h){
         seleccionada=i;
-        const resize=p.x>=r.x+r.w-24&&p.y>=r.y+r.h-24;
+        const handle=Math.max(20,c.width/45);
+        const resize=p.x>=r.x+r.w-handle&&p.y>=r.y+r.h-handle;
         arrastreRevision={i,x:p.x,y:p.y,resize};
         $('arevisioncanvas').setPointerCapture(e.pointerId);
         actualizarRevision();return;
@@ -118,102 +138,138 @@
   $('arevisioncanvas').onpointercancel=()=>arrastreRevision=null;
   $('aseleccionada').onclick=()=>{if(seleccionada>=0){regiones[seleccionada].accepted=true;actualizarRevision()}};
   $('arechazar').onclick=()=>{if(seleccionada>=0){regiones[seleccionada].accepted=false;actualizarRevision()}};
+
   $('aacancelar').onclick=()=>{
-    cancelado=true;revisionSesion++;MangaEngine.cancel();
-    ocupado=false;botones();$('aacancelar').hidden=true;$('arevision').hidden=true;
-    estado('Operación cancelada.');
+    cancelado=true;revisionSesion++;MangaEngine.cancel();window.cancelarMangaOCR?.();
+    $('arevision').hidden=true;
+    if(ocupado){
+      $('aacancelar').disabled=true;$('aacancelar').textContent='Cancelando…';
+      estado('Deteniendo después de la operación en curso…');
+    }else{
+      $('aacancelar').hidden=true;$('aacancelar').disabled=false;$('aacancelar').textContent='Cancelar';
+      estado('Operación cancelada. Puedes iniciar de nuevo.');
+    }
   };
 
-  async function revisarPagina(n){
-    if(cancelado||revisionSesion===0)return;
-    ocupado=true;botones();hechas=[];
-    const sesion=revisionSesion;
+  function descargar(blob,nombre){
+    let url,timer;
+    try{
+      url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download=nombre;a.click();
+      timer=setTimeout(()=>URL.revokeObjectURL(url),60_000);
+    }catch(e){
+      if(timer)clearTimeout(timer);
+      if(url)URL.revokeObjectURL(url);
+      throw e;
+    }
+  }
+
+  function imagenActual(){
+    return new Promise((resolve,reject)=>c.toBlob(blob=>{
+      if(blob)resolve(blob);else reject(new Error('no se pudo generar la imagen PNG'));
+    },'image/png'));
+  }
+
+  async function detectarPagina(n,sesion){
+    ocupado=true;botones();$('aacancelar').hidden=false;$('aacancelar').disabled=false;$('aacancelar').textContent='Cancelar';
     try{
       if(n>=paginas.length){
-        estado(hechas.length?'Traducción completada. Descarga el capítulo.':'No se procesó ninguna página.');
-        $('abajar').hidden=!hechas.length;
-        $('arevision').hidden=true;$('aacancelar').hidden=true;
-        ocupado=false;botones();return;
+        ocupado=false;botones();$('aacancelar').hidden=true;$('arevision').hidden=true;
+        $('abajar').hidden=!hechas.length;$('apng').hidden=!hechas.length;
+        estado(hechas.length===paginas.length
+          ?`Capítulo completado: ${hechas.length} de ${paginas.length} páginas listas para exportar.`
+          :`Proceso finalizado: ${hechas.length} de ${paginas.length} páginas están listas.`);
+        barra(100);return;
       }
       paginaRevision=n;
-      estado(`Detectando página ${n+1} de ${paginas.length}…`);
-      barra(n/paginas.length*100);
-      await abrirPagina(paginas[n]);
-      if(sesion!==revisionSesion||cancelado)return;
-      const deteccion=await MangaEngine.detect(c,{detectors:['clasico']});
-      if(sesion!==revisionSesion||cancelado)return;
-      regiones=deteccion.regions.map(r=>({...r,accepted:r.confidence>=.38}));
+      progresoOperacion(`Página ${n+1}/${paginas.length} · detectando regiones…`,n/paginas.length*100);
+      await abrirPagina(paginas[n],sesion);
+      comprobarSesion(sesion);
+      const resultado=await MangaEngine.detect(c,{detectors:['clasico']});
+      comprobarSesion(sesion);
+      regiones=resultado.regions.map(r=>({...r,accepted:r.confidence>=.38}));
       seleccionada=regiones.length?0:-1;
+      const errores=resultado.errors?.length?` Detector: ${resultado.errors.map(e=>e.error).join('; ')}.`:'';
       if(!regiones.length){
-        estado(`No encontré regiones en la página ${n+1}. Puedes abrir el editor manual para corregir.`);
-        if(n+1<paginas.length){await revisarPagina(n+1);return}
-        ocupado=false;botones();return;
+        const original=await imagenActual();
+        comprobarSesion(sesion);
+        hechas.push({name:paginas[n].name,blob:original});
+        progresoOperacion(`Página ${n+1}/${paginas.length}: no se detectaron regiones; se conserva sin cambios.${errores}`,(n+1)/paginas.length*100);
+        ocupado=false;botones();
+        await detectarPagina(n+1,sesion);return;
       }
-      $('arevision').hidden=false;$('aacancelar').hidden=false;
-      actualizarRevision();
-      estado(`Página ${n+1}: acepta, rechaza, mueve o redimensiona las regiones y continúa.`);
+      ocupado=false;botones();$('aacancelar').hidden=true;
+      $('arevision').hidden=false;actualizarRevision();
+      estado(`Página ${n+1}/${paginas.length}: revisa las ${regiones.length} regiones detectadas.${errores}`);
     }catch(e){
-      estado('Falló la detección: '+(e.message||e));
-      $('arevision').hidden=true;
+      if(cancelado||sesion!==revisionSesion){
+        estado('Operación cancelada. Puedes volver a intentarlo.');
+      }else{
+        estado('Falló la detección: '+(e.message||e));
+      }
+      ocupado=false;botones();$('arevision').hidden=true;$('aacancelar').hidden=true;
     }
   }
 
   async function procesarRevision(){
-    if(paginaRevision<0||paginaRevision>=paginas.length||cancelado)return;
+    if(paginaRevision<0||paginaRevision>=paginas.length||cancelado||ocupado)return;
     const sesion=revisionSesion,n=paginaRevision;
     const aceptadas=regiones.filter(r=>r.accepted);
     ocupado=true;botones();$('arevision').hidden=true;$('aacancelar').hidden=false;
     let procesadas=0;
     try{
       for(let i=0;i<aceptadas.length;i++){
-        if(cancelado||sesion!==revisionSesion)return;
-        estado(`Página ${n+1}: traduciendo región ${i+1} de ${aceptadas.length}`);
-        barra((n+(i+1)/Math.max(1,aceptadas.length))/paginas.length*100);
+        comprobarSesion(sesion);
+        progresoOperacion(`Página ${n+1}/${paginas.length} · región ${i+1}/${aceptadas.length} · traducidas ${procesadas}`,(n+(i+1)/Math.max(1,aceptadas.length))/paginas.length*100);
         if(await traducirZona({x:aceptadas[i].x,y:aceptadas[i].y,w:aceptadas[i].w,h:aceptadas[i].h}))procesadas++;
+        comprobarSesion(sesion);
       }
-      if(cancelado||sesion!==revisionSesion)return;
       draw(false);
-      const png=await new Promise(ok=>c.toBlob(ok,'image/png'));
-      if(!png)throw new Error('no se pudo generar el PNG de una página');
-      const imagen=new Uint8Array(await png.arrayBuffer());
-      hechas.push(imagen);
+      const blob=await imagenActual();
+      comprobarSesion(sesion);
+      hechas.push({name:paginas[n].name,blob});
       draw();
-      await revisarPagina(n+1);
     }catch(e){
-      estado('Falló el procesamiento: '+(e.message||e));
+      if(!cancelado&&sesion===revisionSesion)estado('No se pudo procesar la página: '+(e.message||e));
+    }finally{
       ocupado=false;botones();
+      $('aacancelar').hidden=true;$('aacancelar').disabled=false;$('aacancelar').textContent='Cancelar';
     }
+    if(!cancelado&&sesion===revisionSesion){
+      estado(`Página ${n+1}/${paginas.length}: ${procesadas}/${aceptadas.length} regiones traducidas.`);
+      await detectarPagina(n+1,sesion);
+    }else estado('Operación cancelada. Las páginas ya exportadas se conservaron.');
   }
 
   $('arevisionaplicar').onclick=procesarRevision;
   $('atraducir').onclick=()=>{
     if(!paginas.length||ocupado)return;
-    cancelado=false;revisionSesion++;hechas=[];paginaRevision=-1;
-    revisarPagina(0);
+    cancelado=false;revisionSesion++;
+    $('tidioma').value=$('cidioma').value;
+    hechas=[];regiones=[];paginaRevision=-1;
+    $('abajar').hidden=true;$('apng').hidden=true;barra(0);
+    detectarPagina(0,revisionSesion);
   };
 
-  function zip(archivos){
-    const tabla=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
-    const crc=d=>{let r=~0;for(const v of d)r=tabla[(r^v)&255]^(r>>>8);return ~r>>>0};
-    const num=(v,l)=>Array.from({length:l},(_,i)=>(v>>>(8*i))&255);
-    const partes=[],indice=[];let pos=0;
-    for(const [nombre,d] of archivos){
-      const n=new TextEncoder().encode(nombre);
-      const comun=[...num(20,2),...num(0,8),...num(crc(d),4),...num(d.length,4),...num(d.length,4),...num(n.length,2),...num(0,2)];
-      partes.push(new Uint8Array([...num(0x04034b50,4),...comun]),n,d);
-      indice.push(new Uint8Array([...num(0x02014b50,4),...num(20,2),...comun,...num(0,10),...num(pos,4)]),n);
-      pos+=30+n.length+d.length;
-    }
-    const tam=indice.reduce((s,v)=>s+v.length,0),t=archivos.length;
-    return new Blob([...partes,...indice,new Uint8Array([...num(0x06054b50,4),...num(0,4),...num(t,2),...num(t,2),...num(tam,4),...num(pos,4),...num(0,2)])],{type:'application/zip'});
-  }
-  $('abajar').onclick=()=>{
+  $('abajar').onclick=async()=>{
     try{
-      const blob=zip(hechas.map((d,i)=>[String(i+1).padStart(3,'0')+'.png',d]));
-      const url=URL.createObjectURL(blob),a=document.createElement('a');
-      a.href=url;a.download='capitulo-traducido.zip';a.click();
-      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      estado('Preparando el ZIP con todas las páginas…');
+      const archivos=[];
+      for(let i=0;i<hechas.length;i++){
+        const bytes=new Uint8Array(await hechas[i].blob.arrayBuffer());
+        archivos.push([`${String(i+1).padStart(3,'0')}.png`,bytes]);
+      }
+      descargar(MangaEngine.createZip(archivos),'capitulo-traducido.zip');
+      estado(`ZIP descargado con ${archivos.length} página(s).`);
     }catch(e){estado('No se pudo descargar el ZIP: '+(e.message||e))}
+  };
+  $('apng').onclick=()=>{
+    if(!hechas.length)return;
+    try{
+      const pagina=hechas[hechas.length-1];
+      descargar(pagina.blob,pagina.name.replace(/\.[^.]+$/,'-traducida.png'));
+      estado('PNG de la última página descargado.');
+    }catch(e){estado('No se pudo descargar el PNG: '+(e.message||e))}
   };
   $('arevisar').onclick=()=>location.hash='manual';
   botones();

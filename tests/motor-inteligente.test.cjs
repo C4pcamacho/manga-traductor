@@ -10,12 +10,42 @@ const read = name => fs.readFileSync(path.join(root,name),"utf8");
 function loadEngine() {
   const context = {
     window: {},
+    Blob,
+    TextEncoder,
     document: {
       createElement: () => ({width:0,height:0,getContext(){return {drawImage(){},getImageData(){return {data:new Uint8ClampedArray(16)}}}}})
     }
   };
   vm.runInNewContext(read("manga-engine.js"), context, {filename:"manga-engine.js"});
   return context.window.MangaEngine;
+}
+
+function pixelCanvas(width,height,color=[255,255,255,255]) {
+  const data=new Uint8ClampedArray(width*height*4);
+  for(let i=0;i<data.length;i+=4)data.set(color,i);
+  const canvas={width,height};
+  canvas.getContext=()=>({
+    drawImage(){},
+    getImageData(x,y,w,h){
+      const out=new Uint8ClampedArray(w*h*4);
+      for(let row=0;row<h;row++)for(let col=0;col<w;col++){
+        const src=((y+row)*width+x+col)*4,dst=(row*w+col)*4;
+        out.set(data.subarray(src,src+4),dst);
+      }
+      return {data:out,width:w,height:h};
+    },
+    putImageData(image,x,y){
+      for(let row=0;row<image.height;row++)for(let col=0;col<image.width;col++){
+        const src=(row*image.width+col)*4,dst=((y+row)*width+x+col)*4;
+        data.set(image.data.subarray(src,src+4),dst);
+      }
+    }
+  });
+  canvas.pixel=(x,y)=>Array.from(data.subarray((y*width+x)*4,(y*width+x)*4+4));
+  canvas.rect=(x0,y0,x1,y1,color)=>{
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)data.set(color,(y*width+x)*4);
+  };
+  return canvas;
 }
 
 test("the adapter engine merges overlapping regions", () => {
@@ -69,7 +99,7 @@ test("inpainting masks OCR boxes and does not replace the whole balloon", () => 
   assert.match(engine,/for\(const word of boxes\)/);
   assert.match(engine,/fullMask/);
   assert.match(local,/MangaEngine\.inpaintRegion/);
-  assert.match(local,/if\(window\.MangaEngine&&palabras\?\.length\)/);
+  assert.match(local,/OCR no proporcionó cajas seguras/);
 });
 
 test("the worker implements local regions and the app cache includes both engine files", () => {
@@ -80,4 +110,60 @@ test("the worker implements local regions and the app cache includes both engine
   assert.match(worker,/self\.postMessage/);
   assert.match(sw,/manga-engine\.js/);
   assert.match(sw,/manga-worker\.js/);
+});
+
+test("OCR mask removes a word box without erasing neighboring line art", () => {
+  const engine=loadEngine(),canvas=pixelCanvas(40,30);
+  canvas.rect(5,5,35,6,[0,0,0,255]);
+  canvas.rect(5,24,35,25,[0,0,0,255]);
+  canvas.rect(5,5,6,25,[0,0,0,255]);
+  canvas.rect(34,5,35,25,[0,0,0,255]);
+  canvas.rect(14,12,20,18,[0,0,0,255]);
+  const word={bbox:{x0:14,y0:12,x1:20,y1:18},text:"A"};
+  const region={x:5,y:5,w:30,h:20};
+  const mask=engine.textMask(canvas,region,[word]);
+  assert.equal(mask.width,30);
+  assert.ok(mask.data.some(Boolean));
+  const cleaned=engine.inpaintRegion(canvas,region,[word],mask);
+  assert.ok(cleaned>0);
+  assert.ok(canvas.pixel(16,14)[0]>180);
+  assert.deepEqual(canvas.pixel(5,10).slice(0,3),[0,0,0]);
+});
+
+test("chapter ZIP preserves every page in the central directory", async () => {
+  const engine=loadEngine();
+  const zip=await engine.createZip([
+    ["001.png",new Uint8Array([1,2,3])],
+    ["002.png",new Uint8Array([4,5,6,7])]
+  ]).arrayBuffer();
+  const bytes=new Uint8Array(zip),view=new DataView(zip);
+  let end=-1;
+  for(let i=bytes.length-22;i>=0;i--)if(view.getUint32(i,true)===0x06054b50){end=i;break}
+  assert.notEqual(end,-1);
+  assert.equal(view.getUint16(end+10,true),2);
+  const directory=view.getUint32(end+16,true),names=[];
+  let offset=directory;
+  for(let i=0;i<2;i++){
+    assert.equal(view.getUint32(offset,true),0x02014b50);
+    const n=view.getUint16(offset+28,true),extra=view.getUint16(offset+30,true),comment=view.getUint16(offset+32,true);
+    names.push(new TextDecoder().decode(bytes.subarray(offset+46,offset+46+n)));
+    offset+=46+n+extra+comment;
+  }
+  assert.deepEqual(names,["001.png","002.png"]);
+});
+
+test("classic worker detects a synthetic balloon and text region with valid boxes", () => {
+  const width=240,height=180;
+  const pixels=new Uint8ClampedArray(width*height*4);
+  for(let i=0;i<pixels.length;i+=4)pixels.set([255,255,255,255],i);
+  const paint=(x,y,color)=>pixels.set(color,(y*width+x)*4);
+  for(let x=40;x<200;x++){paint(x,35,[0,0,0,255]);paint(x,145,[0,0,0,255])}
+  for(let y=35;y<146;y++){paint(40,y,[0,0,0,255]);paint(199,y,[0,0,0,255])}
+  for(let x=90;x<114;x++)for(let y=80;y<94;y++)paint(x,y,[0,0,0,255]);
+  const result={},self={postMessage:value=>Object.assign(result,value)};
+  vm.runInNewContext(read("manga-worker.js"),{self},{filename:"manga-worker.js"});
+  self.onmessage({data:{width,height,pixels:pixels.buffer,scale:1}});
+  assert.ok(result.regions.some(region=>region.kind==="balloon"));
+  assert.ok(result.regions.some(region=>region.kind==="text-region"));
+  assert.ok(result.regions.every(region=>region.x>=0&&region.y>=0&&region.x+region.w<=width&&region.y+region.h<=height));
 });
