@@ -60,3 +60,14 @@
   $('obajar').onclick=()=>{location.href=enlace};
   aplicar();
 })();
+(()=>{
+  const escena=document.getElementById('guia-escena');
+  if(!escena)return;
+  escena.innerHTML=`<div class="d-tel">
+  <div class="d-top"><i>✕</i><i>↶</i><i class="d-png">PNG</i><i>PDF</i></div>
+  <div class="d-area"><b class="d-mas">＋</b>
+   <div class="d-hoja"><div class="d-globo"><span class="d-jp">こんにちは</span><span class="d-goma"></span><span class="d-es">¡HOLA!</span></div><em class="d-caja"></em><em class="d-luz"></em></div>
+   <b class="d-ok">✓</b></div>
+  <div class="d-dock"><i>✋</i><i class="d-borrar">🧽</i><i>▭</i><i class="d-texto">T</i></div>
+  <span class="d-dedo"></span></div>`;
+})();

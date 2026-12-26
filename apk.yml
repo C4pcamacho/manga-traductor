@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['**.md', '**.svg']
+    paths-ignore: ['**.md', 'tests/**', '*-en.svg', 's-*.svg']
 permissions:
   contents: write
 concurrency:
@@ -34,20 +34,24 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/clave.keystore"
-            export KEYSTORE_FILE="$RUNNER_TEMP/clave.keystore"
-          fi
-          gradle assembleDebug --no-daemon
+          set -euo pipefail
+          umask 077
+          : "${KEYSTORE_B64:?Falta el secreto KEYSTORE_B64}"
+          : "${KEYSTORE_PASSWORD:?Falta el secreto KEYSTORE_PASSWORD}"
+          : "${KEY_ALIAS:?Falta el secreto KEY_ALIAS}"
+          keystore="$RUNNER_TEMP/clave.keystore"
+          trap 'rm -f -- "$keystore"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keystore"
+          test -s "$keystore"
+          export KEYSTORE_FILE="$keystore"
+          gradle assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: manga-traductor-apk
-          path: android/app/build/outputs/apk/debug/*.apk
-      - name: Publicar versión
+          path: android/app/build/outputs/apk/release/*.apk
+      - name: Publicar en Releases
         env:
           GH_TOKEN: ${{ github.token }}
-          FIRMA: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          if [ -z "$FIRMA" ]; then echo "Sin firma fija: no se publica"; exit 0; fi
-          cp android/app/build/outputs/apk/debug/*.apk manga-traductor.apk
+          cp android/app/build/outputs/apk/release/*.apk manga-traductor.apk
           gh release create "v1.0.$GITHUB_RUN_NUMBER" manga-traductor.apk --title "Manga Traductor 1.0.$GITHUB_RUN_NUMBER" --generate-notes --latest
