@@ -161,17 +161,17 @@
     if(boxes?.length){
       for(const word of boxes){
         const b=word.bbox;
-          const bx0=clamp(Math.floor(b.x0),x0,x1), by0=clamp(Math.floor(b.y0),y0,y1);
-          const bx1=clamp(Math.ceil(b.x1),x0,x1), by1=clamp(Math.ceil(b.y1),y0,y1);
-          for(let y=by0;y<by1;y++)for(let x=bx0;x<bx1;x++)mask[(y-y0)*rw+x-x0]=1;
+        const bx0=clamp(Math.floor(b.x0),x0,x1), by0=clamp(Math.floor(b.y0),y0,y1);
+        const bx1=clamp(Math.ceil(b.x1),x0,x1), by1=clamp(Math.ceil(b.y1),y0,y1);
+        for(let y=by0;y<by1;y++)for(let x=bx0;x<bx1;x++)mask[(y-y0)*rw+x-x0]=1;
       }
     }else if(rw&&rh){
       const ctx=canvas.getContext("2d",{willReadFrequently:true});
-        const data=ctx.getImageData(x0,y0,rw,rh).data;
-        for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){
-          const i=(y*rw+x)*4;
+      const data=ctx.getImageData(x0,y0,rw,rh).data;
+      for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){
+        const i=(y*rw+x)*4;
         const lum=data[i]*.299+data[i+1]*.587+data[i+2]*.114;
-          if(lum<125)mask[y*rw+x]=1;
+        if(lum<125)mask[y*rw+x]=1;
       }
     }
     return {x:x0,y:y0,width:rw,height:rh,data:mask};
@@ -183,13 +183,18 @@
     const y0=clamp(Math.floor(region.y),0,canvas.height);
     const x1=clamp(Math.ceil(region.x+region.w),0,canvas.width);
     const y1=clamp(Math.ceil(region.y+region.h),0,canvas.height);
-    if(x1<=x0||y1<=y0)return;
+    if(x1<=x0||y1<=y0)return 0;
     const rw=x1-x0,rh=y1-y0;
     if(rw*rh>4_000_000)throw new Error("la región es demasiado grande para limpiar con seguridad; redúcela en la revisión");
     const image=ctx.getImageData(x0,y0,rw,rh);
     const mask2=new Uint8Array(rw*rh);
     const fullMask=preparedMask||textMask(canvas,region,words);
-    if(fullMask.width!==rw||fullMask.height!==rh)return;
+    if(!fullMask||fullMask.width!==rw||fullMask.height!==rh)
+      throw new Error("la máscara no coincide con la región que se intenta limpiar");
+    if(!fullMask.data||fullMask.data.length!==rw*rh)
+      throw new Error("los datos de la máscara están incompletos");
+    if(Number.isFinite(fullMask.x)&&fullMask.x!==x0||Number.isFinite(fullMask.y)&&fullMask.y!==y0)
+      throw new Error("la posición de la máscara no coincide con la región");
     mask2.set(fullMask.data);
     const pixelsToClean=mask2.reduce((sum,value)=>sum+value,0);
     if(!pixelsToClean)return 0;
@@ -212,6 +217,8 @@
       for(const [p,r,g,b,a] of filled){const i=p*4;image.data[i]=r;image.data[i+1]=g;image.data[i+2]=b;image.data[i+3]=a;mask2[p]=0}
       if(!changed)break;
     }
+    const remaining=mask2.reduce((sum,value)=>sum+value,0);
+    if(remaining>0)return 0;
     ctx.putImageData(image,x0,y0);
     return pixelsToClean;
   }
