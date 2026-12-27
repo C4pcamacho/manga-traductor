@@ -61,13 +61,62 @@
   aplicar();
 })();
 (()=>{
-  const escena=document.getElementById('guia-escena');
-  if(!escena)return;
-  escena.innerHTML=`<div class="d-tel">
-  <div class="d-top"><i>✕</i><i>↶</i><i class="d-png">PNG</i><i>PDF</i></div>
-  <div class="d-area"><b class="d-mas">＋</b>
-   <div class="d-hoja"><div class="d-globo"><span class="d-jp">こんにちは</span><span class="d-goma"></span><span class="d-es">¡HOLA!</span></div><em class="d-caja"></em><em class="d-luz"></em></div>
-   <b class="d-ok">✓</b></div>
-  <div class="d-dock"><i>✋</i><i class="d-borrar">🧽</i><i>▭</i><i class="d-texto">T</i></div>
-  <span class="d-dedo"></span></div>`;
+  const esperas=new Map();
+  let obrero=null,numero=0,arranque=null,activo=false;
+  const leer=()=>{try{return localStorage.getItem('nexo')||''}catch(e){return''}};
+  function pedir(funcion,...args){
+    if(!obrero){
+      obrero=new Worker('nexo-worker.js');
+      obrero.onmessage=({data})=>{const p=esperas.get(data.id);if(p){esperas.delete(data.id);data.error?p[1](new Error(data.error)):p[0](data.valor)}};
+    }
+    return new Promise((ok,mal)=>{esperas.set(++numero,[ok,mal]);obrero.postMessage({id:numero,funcion,args})});
+  }
+  const despertar=()=>arranque||(arranque=pedir('cargar',leer()).then(()=>{activo=true}).catch(e=>{arranque=null;throw e}));
+  async function cambiar(funcion,...args){
+    await despertar();
+    const r=await pedir(funcion,...args);
+    try{localStorage.setItem('nexo',await pedir('guardar'))}catch(e){}
+    return JSON.parse(r);
+  }
+  const conLimite=(p,sino)=>Promise.race([p,new Promise(ok=>setTimeout(()=>ok(sino),1500))]).catch(()=>sino);
+  window.Nexo={
+    async traducir(idioma,original,automatica){
+      despertar().catch(()=>{});
+      if(!activo)return automatica;
+      const memoria=await conLimite(pedir('recordar',idioma,original),'');
+      return memoria||conLimite(pedir('aplicar',automatica),automatica);
+    },
+    cambiar
+  };
+  function enseñar(){
+    for(const t of texts){
+      if(!t.orig)continue;
+      const ahora=t.v.replace(/\s+/g,' ').trim();
+      if(ahora&&ahora.toUpperCase()!==t.orig.frase.toUpperCase()){
+        cambiar('aprender',t.orig.idioma,t.orig.original,ahora).catch(()=>{});
+        t.orig={...t.orig,frase:ahora};
+      }
+    }
+  }
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tok,#save'))enseñar()},true);
+
+  const panel=document.createElement('div');panel.id='nexo';panel.hidden=true;
+  panel.innerHTML=`<div><h3>🧠 Nexo</h3><p>Aprende de tus correcciones y las recuerda en este teléfono.</p>
+  <p id="ninfo" role="status"></p>
+  <b>Corregir un nombre</b>
+  <input id="nmal" type="text" placeholder="Cuando traduzca…" aria-label="Palabra mal traducida">
+  <input id="nbien" type="text" placeholder="Escribe… (vacío = quitar)" aria-label="Palabra correcta">
+  <button type="button" id="nadd">Guardar nombre</button>
+  <button type="button" id="nolvidar">Olvidar todo</button>
+  <button type="button" id="ncerrar">Cerrar</button></div>`;
+  document.body.append(panel);
+  const boton=document.createElement('button');boton.type='button';boton.textContent='🧠 Nexo';
+  document.getElementById('mver').before(boton);
+  const info=t=>document.getElementById('ninfo').textContent=t;
+  const ver=r=>info(`Recuerda ${r.frases} frases y ${r.nombres} nombres.`);
+  const hacer=async(...a)=>{info('Despertando a Nexo…');try{ver(await cambiar(...a))}catch(e){info('Nexo no pudo iniciar: '+e.message)}};
+  boton.onclick=()=>{document.getElementById('menu').hidden=true;panel.hidden=false;hacer('resumen')};
+  document.getElementById('nadd').onclick=()=>{hacer('nombre',document.getElementById('nmal').value,document.getElementById('nbien').value)};
+  document.getElementById('nolvidar').onclick=()=>{if(confirm('¿Borrar todo lo que Nexo recuerda?'))hacer('olvidar')};
+  document.getElementById('ncerrar').onclick=()=>panel.hidden=true;
 })();

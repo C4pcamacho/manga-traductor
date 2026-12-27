@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="polish.css">
 <link rel="stylesheet" href="fx.css">
 <link rel="stylesheet" href="opciones.css">
+<link rel="stylesheet" href="editor.css">
 </head>
 <body data-vista="inicio">
 <div id="carga" aria-hidden="true">
@@ -29,24 +30,20 @@
   <nav>
    <b>Manga Traductor</b>
    <p><small>Autor de la app</small><br>C4pcamacho</p>
-   <button id="mver" type="button">Guía de inicio</button>
+   <button id="mver" type="button">¿Qué incluye?</button>
    <a href="https://github.com/C4pcamacho/manga-traductor" target="_blank" rel="noopener">Proyecto en GitHub</a>
    <button id="mcerrar" type="button">Cerrar</button>
   </nav>
  </div>
-  <div id="bienvenida" role="dialog" aria-modal="true" aria-label="Guía de inicio" hidden>
-   <div class="guia-top"><div><span class="auto-kicker">GUÍA ANIMADA</span><span id="guia-posicion">Paso 1 de 6</span></div><button id="guia-idioma" type="button">🌐 English</button></div>
-   <div id="guia-escena" class="guia-escena importar" aria-hidden="true">
-    <div class="guia-pagina"><span class="guia-viñeta"></span><span class="guia-globo"></span><span class="guia-herramientas"><i>↖</i><i>▱</i><i>T</i><i>↻</i></span></div>
-    <span class="guia-dedo">●</span>
-   </div>
-   <div class="guia-texto"><h2 id="guia-titulo">¡Tu primera página, sin miedo!</h2><p id="guia-descripcion">Una guía rápida para importar, editar y guardar tu manga. Tú tienes el control.</p></div>
-   <div id="guia-puntos" class="guia-puntos" role="group" aria-label="Pasos de la guía"></div>
-   <div class="guia-acciones">
-    <button id="guia-saltar" type="button">Saltar guía</button>
-    <div><button id="guia-anterior" type="button" hidden>Anterior</button><button id="guia-siguiente" type="button">Siguiente</button></div>
-   </div>
-   <button id="bempezar" type="button" hidden>Empezar a editar</button>
+ <div id="bienvenida" role="dialog" aria-label="Bienvenida" hidden>
+  <h2>¡Bienvenido!</h2>
+  <ul>
+   <li><b>✍️ Editor manual</b>Borra, rellena áreas y escribe tu traducción.</li>
+   <li><b>🎨 Estilos</b>Fuentes, colores, contorno y gestos con los dedos.</li>
+   <li><b>⚡ Traducir globo</b>Traducción en el dispositivo. Los modelos se cargan automáticamente al traducir.</li>
+   <li><b>📱 CronosJC</b>Traduce capítulos en tu teléfono. En desarrollo.</li>
+  </ul>
+  <button id="bempezar" type="button">Empezar</button>
  </div>
  <h2>Manga<br>Traductor</h2>
  <p>¿Qué quieres hacer hoy?</p>
@@ -98,8 +95,7 @@
  <label class="btn" aria-label="Abrir página"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
  <button id="undo" aria-label="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
  <button id="redo" aria-label="Rehacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button>
- <button id="save" title="Descarga una copia local; no se sube al servidor">PNG</button>
- <button id="savepdf" type="button" title="Exporta la página actual como PDF" aria-label="Exportar página a PDF" hidden>PDF</button>
+ <button id="save">Guardar</button>
 </header>
 <main>
  <div id="vacio">
@@ -148,22 +144,8 @@
   <button id="abrir">⋯<span>Ajustes</span></button>
  </div>
 </div>
-<dialog id="confirmacionmanual" aria-labelledby="confirmaciontitulo" aria-describedby="confirmacionayuda">
- <section class="confirmacion-hoja">
-  <span class="auto-kicker">EDICIÓN MANUAL</span>
-  <h2 id="confirmaciontitulo">Revisar traducción</h2>
-  <p id="confirmacionayuda">La imagen no cambiará hasta que pulses Aplicar. Nada se sube al servidor.</p>
-  <div class="confirmacion-texto"><small>Texto reconocido</small><p id="textooriginal"></p></div>
-  <div class="confirmacion-texto"><small>Traducción</small><p id="textotraduccion"></p></div>
-  <div class="confirmacion-acciones">
-   <button id="cancelarcambio" type="button">Cancelar</button>
-   <button id="aplicarcambio" type="button">Aplicar a la imagen</button>
-  </div>
- </section>
-</dialog>
 <div id="lupa" hidden><canvas width="260" height="260"></canvas></div>
 <div id="puntero" hidden></div>
-<script src="pdf-export.js"></script>
 <script src="app.js"></script>
 <script src="manga-engine.js"></script>
 <script src="local.js"></script>
@@ -171,5 +153,6 @@
 <script src="fx.js"></script>
 <script src="opciones.js"></script>
 <script src="color.js"></script>
+<script src="editor.js"></script>
 </body>
 </html>

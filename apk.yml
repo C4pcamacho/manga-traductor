@@ -1,14 +1,6 @@
 name: Crear APK
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore: ['**.md', 'tests/**', '*-en.svg', 's-*.svg']
-permissions:
-  contents: write
-concurrency:
-  group: apk
-  cancel-in-progress: true
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -27,6 +19,13 @@ jobs:
           mkdir -p android/app/src/main/assets android/app/src/main/res/drawable
           cp *.html *.js *.css *.json *.png *.jpg android/app/src/main/assets/
           cp icon-512.png android/app/src/main/res/drawable/icono.png
+      - name: Incluir Python para Nexo
+        run: |
+          mkdir -p android/app/src/main/assets/pyodide
+          cp nexo.py android/app/src/main/assets/
+          for f in pyodide.js pyodide.asm.js pyodide.asm.wasm python_stdlib.zip pyodide-lock.json; do
+            curl -fsSL "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/$f" -o "android/app/src/main/assets/pyodide/$f"
+          done
       - name: Compilar
         working-directory: android
         env:
@@ -49,9 +48,3 @@ jobs:
         with:
           name: manga-traductor-apk
           path: android/app/build/outputs/apk/release/*.apk
-      - name: Publicar en Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp android/app/build/outputs/apk/release/*.apk manga-traductor.apk
-          gh release create "v1.0.$GITHUB_RUN_NUMBER" manga-traductor.apk --title "Manga Traductor 1.0.$GITHUB_RUN_NUMBER" --generate-notes --latest
