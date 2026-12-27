@@ -150,7 +150,7 @@
     const rgb=[0,1,2].map(i=>Math.round(puntos.reduce((s,d)=>s+d[i],0)/puntos.length));
     const oscuro=rgb[0]*.3+rgb[1]*.6+rgb[2]*.1<120;
     const t={v:ajuste.lineas.join('\n'),x:r.x+r.w/2,y:r.y+r.h/2,r:0,s:ajuste.s,c:oscuro?'#ffffff':'#000000',f:'Comic Neue',o:null,ow:ajuste.s*.2};
-    texts.push(t);draw();return t;
+    texts.push(t);draw();
   }
   window.extraerTextoOCR=async caja=>{
     const x0=Math.max(0,Math.round(Math.min(caja.x,caja.x+caja.w))),y0=Math.max(0,Math.round(Math.min(caja.y,caja.y+caja.h)));
@@ -200,13 +200,11 @@
       const base_={eng:'',kor:'opus-mt-ko-en'}[idioma]??'opus-mt-ja-en';
       const ingles=base_?await porFrases(limpiarFrase(original),t=>traducir(base_,t)):limpiarFrase(original);
       paginaActual();
-      let frase=await porFrases(limpiarFrase(ingles),t=>traducir('opus-mt-en-es',t));
-      if(window.Nexo)frase=await Nexo.traducir(idioma,original,frase);
+      const frase=await porFrases(limpiarFrase(ingles),t=>traducir('opus-mt-en-es',t));
       paginaActual();
       await document.fonts.load('bold 30px "Comic Neue"');
       paginaActual();
-      const puesto=escribir(r,frase,ocr.words);
-      if(puesto)puesto.orig={idioma,original,frase};
+      escribir(r,frase,ocr.words);
       aviso(`Leí: ${original}`);return true;
     }catch(err){aviso('No se pudo: '+(err.message||err));return false}
     finally{ocupado=false}
