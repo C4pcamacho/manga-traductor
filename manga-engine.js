@@ -59,7 +59,7 @@
     const boxes=words.map(word=>word.bbox);
     const x0=Math.min(...boxes.map(box=>box.x0)),y0=Math.min(...boxes.map(box=>box.y0));
     const x1=Math.max(...boxes.map(box=>box.x1)),y1=Math.max(...boxes.map(box=>box.y1));
-    const pad=Math.max(8,Math.min(32,Math.round((y1-y0)*.8)));
+    const pad=Math.max(6,Math.min(12,Math.round((y1-y0)*.2)));
     const left=clamp(Math.floor(x0-pad),0,width),top=clamp(Math.floor(y0-pad),0,height);
     const right=clamp(Math.ceil(x1+pad),0,width),bottom=clamp(Math.ceil(y1+pad),0,height);
     return{x:left,y:top,w:right-left,h:bottom-top};
@@ -132,7 +132,7 @@
         if(/sin conexión|network|failed to fetch|cancelad/i.test(message))break;
       }
     }
-    return{regions:mergeRegions(mergeNearbyTextRegions(confirmed,width,height,language),width,height),errors};
+    return{regions:mergeRegions(confirmed,width,height),errors};
   }
 
   function detectorClassic(canvas) {

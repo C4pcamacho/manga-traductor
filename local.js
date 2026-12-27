@@ -83,6 +83,9 @@
     return worker;
   }
   async function traducir(modelo,texto,progreso=()=>{}){
+    if(/[A-Z]/.test(texto)&&texto===texto.toUpperCase()){
+      texto=texto.toLowerCase().replace(/(^|[.!?]\s+)([a-z])/g,(m,p,l)=>p+l.toUpperCase()).replace(/\bi\b/g,'I');
+    }
     const claveLexicon=`${name}|${modelo}|${texto.trim()}`;
     if(traduccionesPagina.has(claveLexicon))return traduccionesPagina.get(claveLexicon);
     if(temporizadorWorker){clearTimeout(temporizadorWorker);temporizadorWorker=null}
