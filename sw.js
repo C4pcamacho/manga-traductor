@@ -1,14 +1,5 @@
-const CACHE='manga-v34';
-const FILES=[
-  './','index.html',
-  'styles.css','manga.css','auto.css','polish.css',
-  'app.js','manga-engine.js','manga-worker.js','local.js','auto.js','translation-worker.js',
-  'fx.js','fx.css','opciones.js','opciones.css','pdf-export.js','color.js',
-  'avatar.jpg','manifest.json','icon-192.png','icon-512.png','icon-maskable.png',
-  'boton-en.svg','boton.svg','portada-en.svg','portada.svg',
-  's-funciones-en.svg','s-funciones.svg','s-futuro-en.svg','s-futuro.svg',
-  's-gestos-en.svg','s-gestos.svg','s-uso-en.svg','s-uso.svg','separador.svg'
-];
+const CACHE='manga-v32';
+const FILES=['./','index.html','styles.css','manga.css','auto.css','polish.css','app.js','manga-engine.js','manga-worker.js','local.js','auto.js','fx.js','fx.css','opciones.js','opciones.css','avatar.jpg','color.js','editor.js','editor.css','manifest.json','icon-192.png','icon-512.png','icon-maskable.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(file=>new Request(new URL(file,self.registration.scope),{cache:'reload'})))));
   self.skipWaiting();

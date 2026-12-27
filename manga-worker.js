@@ -197,6 +197,16 @@ function buscarTexto(d,W,H){
       }
     }
   }
+  unido=true;
+  while(unido){
+    unido=false;
+    for(let i=0;i<letras.length;i++)for(let j=letras.length-1;j>i;j--){
+      const a=letras[i],b=letras[j],ox=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),hueco=Math.max(a.y0,b.y0)-Math.min(a.y1,b.y1);
+      if(ox>.8*Math.min(a.x1-a.x0,b.x1-b.x0)&&hueco<=14*u){
+        a.x0=Math.min(a.x0,b.x0);a.y0=Math.min(a.y0,b.y0);a.x1=Math.max(a.x1,b.x1);a.y1=Math.max(a.y1,b.y1);a.n+=b.n;letras.splice(j,1);unido=true;
+      }
+    }
+  }
   const p=6*u;
   return letras.filter(a=>a.n>=4&&a.x1-a.x0>30*u&&a.y1-a.y0>12*u)
     .map(a=>({x:Math.max(0,a.x0-p),y:Math.max(0,a.y0-p),w:Math.min(W,a.x1+p)-Math.max(0,a.x0-p),h:Math.min(H,a.y1+p)-Math.max(0,a.y0-p)}))
