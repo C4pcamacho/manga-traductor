@@ -142,7 +142,6 @@
     cancelado=true;revisionSesion++;MangaEngine.cancel();
     let finOCR,errorOCR;
     try{finOCR=window.cancelarMangaOCR?.()}catch(e){errorOCR=e}
-    try{window.cancelarMangaTraduccion?.()}catch(e){errorOCR??=e}
     window.alProgreso=null;
     $('arevision').hidden=true;
     if(ocupado){
@@ -249,10 +248,11 @@
     const aceptadas=regiones.filter(r=>r.accepted);
     ocupado=true;botones();$('arevision').hidden=true;$('aacancelar').hidden=false;
     let actualRegion=0;
-    window.alProgreso=(texto,porcentaje)=>{
+    window.alProgreso=texto=>{
       estado(texto);
-      if(Number.isFinite(porcentaje)&&aceptadas.length){
-        barra((n+(actualRegion+porcentaje/100)/aceptadas.length)/paginas.length*100);
+      const porcentaje=texto.match(/(\d{1,3})%/);
+      if(porcentaje&&aceptadas.length){
+        barra((n+(actualRegion+Number(porcentaje[1])/100)/aceptadas.length)/paginas.length*100);
       }
     };
     let procesadas=0;
@@ -261,7 +261,7 @@
         actualRegion=i;
         comprobarSesion(sesion);
         progresoOperacion(`Página ${n+1}/${paginas.length} · región ${i+1}/${aceptadas.length} · traducidas ${procesadas}`,(n+(i+1)/Math.max(1,aceptadas.length))/paginas.length*100);
-        const zona=aceptadas[i],caja={x:zona.x,y:zona.y,w:zona.w,h:zona.h,automatic:true};
+        const zona=aceptadas[i],caja={x:zona.x,y:zona.y,w:zona.w,h:zona.h};
         if(zona.words?.length)caja.ocr={text:zona.text,words:zona.words,language:zona.language};
         if(await traducirZona(caja))procesadas++;
         comprobarSesion(sesion);

@@ -8,10 +8,11 @@ let revisionPagina=0;
 function draw(showSel=true){
   x.drawImage(base,0,0);
   for(const t of texts){
-    x.font=`${t.b===false?400:700} ${t.s}px "${t.f}",sans-serif`;
+    x.font=`${t.it?'italic ':''}${t.b===false?400:700} ${t.s}px "${t.f}",sans-serif`;
     x.save();x.translate(t.x,t.y);x.rotate(t.r||0);
     x.textAlign='center';x.textBaseline='middle';x.fillStyle=t.c;
-    const lines=t.v.split(/\n|\//),h=t.s*1.15;
+    const lines=(t.up?t.v.toUpperCase():t.v).split(/\n|\//),h=t.s*(t.lh||1.15);
+    if(t.bg){const m=Math.max(...lines.map(q=>x.measureText(q.trim()).width))+t.s*.6,n=lines.length*h+t.s*.3;x.fillStyle=t.bg;x.fillRect(-m/2,-n/2,m,n);x.fillStyle=t.c}
     lines.forEach((l,i)=>{
       const y=(i-(lines.length-1)/2)*h,w=Math.max(...lines.map(q=>x.measureText(q.trim()).width)),half=x.measureText(l.trim()).width/2;
       const px=t.al==='left'?half-w/2:t.al==='right'?w/2-half:0;
@@ -55,7 +56,7 @@ $('file').onchange=e=>{
     if(img.width*img.height>40e6)return alert(ui('La imagen es demasiado grande. Divídela en partes.'));
     base.width=c.width=img.width;base.height=c.height=img.height;
     b.drawImage(img,0,0);texts=[];hist=[];rehacer=[];sel=null;zoom=1;
-    name=f.name.replace(/\.\w+$/,'');$('vacio').hidden=true;$('savepdf').hidden=false;
+    name=f.name.replace(/\.\w+$/,'');$('vacio').hidden=true;
     fit();draw();
   };
   img.onerror=img.onabort=()=>{liberar();if(revision===revisionPagina)alert(ui('No se pudo abrir la imagen. Prueba con JPG, PNG o WEBP.'))};
@@ -96,16 +97,6 @@ $('save').onclick=()=>{
     }
     draw();
   },'image/png');
-};
-$('savepdf').onclick=async()=>{
-  if(!c.width)return alert(ui('Primero abre una página.'));
-  draw(false);
-  try{
-    await MangaPDF.download(c,name+'-traducida.pdf');
-    alert(ui('PDF descargado. La página actual se guardó localmente.'));
-  }catch(error){
-    alert(ui('No se pudo generar el PDF: ')+(error.message||error));
-  }finally{draw()}
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 
@@ -357,54 +348,9 @@ for(const id of ['cauto','color'])$(id).addEventListener(id==='color'?'input':'c
 document.querySelectorAll('[data-m]').forEach(o=>o.addEventListener('click',ayuda));
 
 const bienvenida=v=>$('bienvenida').hidden=!v;
-const pasosGuia=[
-  {escena:'importar',titulo:'¡Tu primera página, sin miedo!',descripcion:'Una guía rápida para importar, editar y guardar tu manga. Tú tienes el control.'},
-  {escena:'importar',titulo:'1. Abre tu página',descripcion:'Toca Añadir o la carpeta y elige una imagen JPG, PNG o WEBP. La página se queda en este dispositivo.'},
-  {escena:'herramientas',titulo:'2. Edita a mano',descripcion:'Mover coloca textos; Borrar pinta sobre el original; Área rellena una zona; Texto añade una caja nueva.'},
-  {escena:'estilo',titulo:'3. Dale estilo',descripcion:'Selecciona una caja para cambiar fuente, tamaño, color, contorno, opacidad, posición o giro. Deshacer y Rehacer te ayudan a corregir.'},
-  {escena:'exportar',titulo:'4. Guarda tu página',descripcion:'Descarga el resultado como PNG o como PDF de una sola página. En traducción automática puedes guardar el capítulo completo en ZIP.'},
-  {escena:'automatico',titulo:'5. Traduce con revisión',descripcion:'Elige japonés, coreano o inglés. Detectar y revisar muestra candidatos con texto; acepta, rechaza o ajusta antes de traducir.'}
-];
-let pasoGuia=0;
-const puntosGuia=pasosGuia.map((_,i)=>{
-  const boton=document.createElement('button');
-  boton.type='button';boton.className='guia-punto';boton.dataset.paso=i;
-  boton.setAttribute('aria-label',`Paso ${i+1}`);
-  boton.onclick=()=>{pasoGuia=i;actualizarGuia()};
-  return boton;
-});
-$('guia-puntos').replaceChildren(...puntosGuia);
-function actualizarGuia(){
-  const paso=pasosGuia[pasoGuia];
-  $('guia-posicion').textContent=`${ui('Paso')} ${pasoGuia+1} ${ui('de')} ${pasosGuia.length}`;
-  $('guia-titulo').textContent=ui(paso.titulo);
-  $('guia-descripcion').textContent=ui(paso.descripcion);
-  $('guia-escena').className=`guia-escena ${paso.escena}`;
-  puntosGuia.forEach((boton,i)=>{
-    boton.classList.toggle('activo',i===pasoGuia);
-    if(i===pasoGuia)boton.setAttribute('aria-current','step');
-    else boton.removeAttribute('aria-current');
-  });
-  $('guia-anterior').hidden=pasoGuia===0;
-  $('guia-siguiente').hidden=pasoGuia===pasosGuia.length-1;
-  $('bempezar').hidden=pasoGuia!==pasosGuia.length-1;
-}
-function cerrarGuia(){
-  bienvenida(false);
-  try{localStorage.setItem('visto','1')}catch(e){}
-}
-function abrirGuia(){
-  pasoGuia=0;actualizarGuia();bienvenida(true);
-}
-$('guia-anterior').onclick=()=>{if(pasoGuia>0){pasoGuia--;actualizarGuia()}};
-$('guia-siguiente').onclick=()=>{if(pasoGuia<pasosGuia.length-1){pasoGuia++;actualizarGuia()}};
-$('guia-saltar').onclick=cerrarGuia;
-$('bempezar').onclick=cerrarGuia;
-$('guia-idioma').onclick=()=>window.alternarIdioma?.();
-window.abrirGuia=abrirGuia;
-actualizarGuia();
 try{bienvenida(!localStorage.getItem('visto'))}catch(e){bienvenida(true)}
+$('bempezar').onclick=()=>{bienvenida(false);try{localStorage.setItem('visto','1')}catch(e){}};
 $('mabrir').onclick=()=>$('menu').hidden=false;
 $('mcerrar').onclick=()=>$('menu').hidden=true;
 $('menu').onclick=e=>{if(e.target===$('menu'))$('menu').hidden=true};
-$('mver').onclick=()=>{$('menu').hidden=true;abrirGuia()};
+$('mver').onclick=()=>{$('menu').hidden=true;bienvenida(true)};
