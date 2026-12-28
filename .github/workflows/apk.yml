@@ -19,6 +19,13 @@ jobs:
           mkdir -p android/app/src/main/assets android/app/src/main/res/drawable
           cp *.html *.js *.css *.json *.png *.jpg android/app/src/main/assets/
           cp icon-512.png android/app/src/main/res/drawable/icono.png
+      - name: Incluir Python para Nexo
+        run: |
+          mkdir -p android/app/src/main/assets/pyodide
+          cp nexo.py android/app/src/main/assets/
+          for f in pyodide.js pyodide.asm.js pyodide.asm.wasm python_stdlib.zip pyodide-lock.json; do
+            curl -fsSL "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/$f" -o "android/app/src/main/assets/pyodide/$f"
+          done
       - name: Compilar
         working-directory: android
         env:
