@@ -1,7 +1,7 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src https:; base-uri 'none'; form-action 'none'">
-<title>Crear manga o manhwa</title><link rel="stylesheet" href="crear.css"></head><body>
+<title>Crear manga o manhwa</title><link rel="stylesheet" href="crear.css"><link rel="stylesheet" href="tema.css"></head><body>
 <a href="index.html">‹ Volver</a><h1>Crear manga o manhwa</h1>
 <div class="fila"><select id="formato"><option value="1200">Página manga</option><option value="2400">Tira manhwa</option></select>
 <button id="nueva">Nueva</button><label><input type="checkbox" id="bn"> Blanco y negro</label></div>
@@ -18,6 +18,6 @@
 <p>Usa tu clave de Google AI Studio. Lo que generes o traduzcas se envía a Google y puede tener costo. La clave se guarda en este navegador.</p>
 <input type="password" id="clave" placeholder="Clave de Gemini">
 <label>Modelo de imagen <input id="mimagen"></label><label>Modelo de texto <input id="mtexto"></label>
-<label><input type="checkbox" id="trad"> Traducir con IA en la traducción automática</label></details>
+<label><input type="checkbox" id="trad"> Traducir con Gemini en el modo automático (envía el texto a Google)</label></details>
 <p id="estado" role="status"></p>
 <script src="ia.js"></script><script src="crear.js"></script></body></html>

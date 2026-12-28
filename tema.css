@@ -1,0 +1,22 @@
+:root{--ink:#0f0f17;--panel:#191a27;--line:#32344a;--txt:#f6f4ee;--yellow:#ffd23f;--red:#ff4d5a;--r:16px;--borde:2px solid #000;--sombra:4px 4px 0 #000,0 10px 24px #0006}
+body{-webkit-font-smoothing:antialiased;letter-spacing:.1px}
+button,.btn{border-radius:14px!important;border:var(--borde)!important;background:linear-gradient(180deg,#262841,#1b1c2c);box-shadow:3px 3px 0 #000;font-weight:800}
+button:active,.btn:active{transform:translate(2px,2px)!important;box-shadow:1px 1px 0 #000}
+button.on,[aria-pressed=true]{background:linear-gradient(180deg,#ff6b75,#e8394a)!important;color:#fff!important}
+#save,#listo,#tok,#bempezar,.primario{background:linear-gradient(180deg,#ffe06b,#ffc61f)!important;color:#15151f!important}
+input[type=text],input[type=password],input:not([type]),select,textarea{border:var(--borde)!important;border-radius:12px!important;background:#10111c!important;color:var(--txt)!important;box-shadow:inset 0 0 0 1px var(--line)}
+:is(input,select,textarea):focus{box-shadow:inset 0 0 0 2px var(--yellow)!important;outline:0}
+input[type=range]{accent-color:var(--yellow)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--red)}
+.opcion{border:var(--borde)!important;border-radius:20px!important;background:linear-gradient(135deg,#242640,#171826)!important;box-shadow:6px 6px 0 var(--red)!important}
+.opcion[href="crear.html"]{box-shadow:6px 6px 0 #7b2ff7!important}
+.opcion[href="crear.html"]::before{content:"🎨"!important}
+.opcion[href="#auto"]{box-shadow:6px 6px 0 #00b4d8!important}
+header{gap:8px}
+.pastilla,#talla,#tbar{border:var(--borde)!important;border-radius:22px!important;background:#191a27f5!important;box-shadow:var(--sombra)!important}
+.pastilla button{box-shadow:none;border:0!important;background:none}
+footer,#tx,#menu nav,#opciones>div,#nexo>div,#reporte form,#paleta .hoja{background:linear-gradient(180deg,#1f2033,#161724)!important;border:var(--borde)!important;box-shadow:var(--sombra)!important}
+.grupo,.paso,#opciones section,.ficha,#auto details{border:var(--borde)!important;border-radius:var(--r)!important;background:#151625!important;box-shadow:3px 3px 0 #000}
+#auto :is(section,article,[class*=card],[class*=panel]){border-radius:var(--r)}
+#zoomcaja button,.asa{border-radius:50%!important;background:#fff!important;color:#111!important}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}

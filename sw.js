@@ -1,5 +1,5 @@
 const CACHE='manga-v35';
-const FILES=['./','index.html','styles.css','manga.css','auto.css','polish.css','app.js','nexo-worker.js','nexo.py','manga-engine.js','manga-worker.js','local.js','auto.js','fx.js','fx.css','opciones.js','opciones.css','avatar.jpg','color.js','editor.js','editor.css','crear.html','crear.css','crear.js','ia.js','manifest.json','icon-192.png','icon-512.png','icon-maskable.png'];
+const FILES=['./','index.html','styles.css','manga.css','auto.css','polish.css','app.js','tema.css','ia.js','crear.html','crear.css','crear.js','nexo-worker.js','nexo.py','manga-engine.js','manga-worker.js','local.js','auto.js','fx.js','fx.css','opciones.js','opciones.css','avatar.jpg','color.js','editor.js','editor.css','manifest.json','icon-192.png','icon-512.png','icon-maskable.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(file=>new Request(new URL(file,self.registration.scope),{cache:'reload'})))));
   self.skipWaiting();

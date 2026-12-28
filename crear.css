@@ -1,5 +1,22 @@
-body{background:#0c0b14;color:#fff;font:15px system-ui,sans-serif;margin:0 auto;max-width:820px;padding:12px}
-a{color:#6ee7f0}.fila{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
-button,select,input,textarea{font:inherit;border-radius:8px;padding:8px;border:1px solid #555;background:#1c1a2b;color:#fff}
-button.on{background:#ff4d5e}textarea,#clave{width:100%;box-sizing:border-box}
-canvas{width:100%;touch-action:none;background:#fff}details{margin:12px 0}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:760px;padding:calc(12px + env(safe-area-inset-top)) 12px 32px;color:var(--txt);font:14px "Nunito",system-ui,sans-serif;background:radial-gradient(#2f3150 1.5px,transparent 1.6px) 0 0/22px 22px,var(--ink)}
+body>a{display:inline-block;padding:10px 16px;border:var(--borde);border-radius:30px;background:var(--panel);color:var(--txt);text-decoration:none;font-weight:800;box-shadow:3px 3px 0 var(--red)}
+h1{margin:16px 0;font:400 34px "Bangers",Impact,sans-serif;letter-spacing:1px;color:var(--yellow);text-shadow:3px 3px 0 var(--red)}
+.fila,details,body>label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px;border:var(--borde);border-radius:var(--r);background:var(--panel);box-shadow:3px 3px 0 #000}
+button,select,input,textarea{font:inherit;color:var(--txt);min-height:42px;padding:8px 12px}
+.fila label{display:flex;align-items:center;gap:6px;font-weight:800}
+#herr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#herr button{padding:6px 2px;font-size:12px}
+input[type=color]{width:46px;height:46px;padding:2px;border:var(--borde);border-radius:50%;background:#fff}
+input[type=range]{min-height:28px;padding:0;width:130px}
+input[type=checkbox]{min-height:0;padding:0}
+textarea,#clave,#prompt{width:100%;min-height:70px}
+#clave{min-height:42px}
+input[type=file]{max-width:100%;padding:0}
+canvas{display:block;width:100%;margin:0 0 12px;touch-action:none;background:#fff;border:3px solid #000;border-radius:8px;box-shadow:6px 6px 0 var(--red)}
+details{display:block}
+summary{cursor:pointer;font-weight:800;color:var(--yellow);min-height:28px}
+details>*:not(summary){margin-top:10px}
+details label{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#generar{background:linear-gradient(135deg,#7b2ff7,#00b4d8)}
+#estado{font-weight:800;color:#57e6ff}

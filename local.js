@@ -205,6 +205,7 @@
       paginaActual();
       let frase=await porFrases(limpiarFrase(ingles),t=>traducir('opus-mt-en-es',t));
       frase=aMexicano(frase);
+      if(window.IA&&IA.activa())frase=await IA.traducir(original).catch(()=>{aviso('Gemini falló, uso el traductor del teléfono.');return frase});
       if(window.Nexo)frase=await Nexo.traducir(idioma,original,frase);
       paginaActual();
       await document.fonts.load('bold 30px "Comic Neue"');
