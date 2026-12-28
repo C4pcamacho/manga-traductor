@@ -95,6 +95,8 @@
     }
     return{color,w:Math.max(r.w*1.05,Math.min(w,r.w*1.2)),h:Math.max(r.h*1.15,Math.min(h,r.h*1.5))};
   }
+  const MX=[['vosotros','ustedes'],['vosotras','ustedes'],['vuestro','su'],['vuestra','su'],['vuestros','sus'],['vuestras','sus'],['sois','son'],['estáis','están'],['tenéis','tienen'],['podéis','pueden'],['queréis','quieren'],['sabéis','saben'],['habéis','han'],['vais','van'],['coche','carro'],['coches','carros'],['ordenador','computadora'],['móvil','celular'],['patata','papa'],['patatas','papas'],['zumo','jugo'],['conducir','manejar'],['enfadado','enojado'],['enfadada','enojada'],['chaval','chavo'],['gilipollas','idiota'],['guay','padre'],['vale','está bien'],['coger','agarrar'],['aparcar','estacionar'],['piso','departamento'],['gafas','lentes']];
+  const aMexicano=t=>MX.reduce((s,[es,mx])=>s.replace(new RegExp(es==='vale'?'(?<![\\p{L} ])vale(?=[,.!?]|$)':'(?<!\\p{L})'+es+'(?!\\p{L})','giu'),m=>m[0]===m[0].toUpperCase()?mx[0].toUpperCase()+mx.slice(1):mx),t);
   const limpiarFrase=t=>String(t).replace(/^[\s\-–—•·.,:;]+/,'').replace(/[¥©®€£§¤|~^_<>{}\\\[\]=*#]+/g,' ').replace(/\s+/g,' ').trim();
   async function porFrases(texto,traducirUna){
     const partes=texto.match(/[^.!?。！？]+[.!?。！？…]*/g)||[texto],salida=[];
@@ -148,7 +150,8 @@
       [r.x+r.w-Math.min(3,r.w*.1),r.y+r.h*.5]
     ].map(([px,py])=>b.getImageData(Math.max(0,Math.min(c.width-1,px|0)),Math.max(0,Math.min(c.height-1,py|0)),1,1).data);
     const rgb=[0,1,2].map(i=>Math.round(puntos.reduce((s,d)=>s+d[i],0)/puntos.length));
-    const oscuro=rgb[0]*.3+rgb[1]*.6+rgb[2]*.1<120;
+    const tono=globo?globo.color.match(/\d+/g).map(Number):rgb;
+    const oscuro=tono[0]*.3+tono[1]*.6+tono[2]*.1<120;
     const t={v:ajuste.lineas.join('\n'),x:r.x+r.w/2,y:r.y+r.h/2,r:0,s:ajuste.s,c:oscuro?'#ffffff':'#000000',f:'Comic Neue',o:null,ow:ajuste.s*.2};
     texts.push(t);draw();return t;
   }
@@ -165,7 +168,7 @@
     const revision=revisionPagina,epoch=epochOperacion;
     const data=await leer(lienzo,idioma);
     if(revision!==revisionPagina||epoch!==epochOperacion)throw new Error('operación cancelada o página cambiada');
-    const texto=data.text.replace(/\s+/g,idioma.startsWith('jpn')?'':' ').trim();
+    const texto=data.text.replace(/[¥©®¤§|~^_<>{}]+/g,' ').replace(/\s+/g,idioma.startsWith('jpn')?'':' ').trim();
     const palabras=palabrasOriginales(data,r);
     const resultado={text:texto,words:palabras,language:idioma,region:r};
     ocrCache.set(clave,resultado);
@@ -201,6 +204,7 @@
       const ingles=base_?await porFrases(limpiarFrase(original),t=>traducir(base_,t)):limpiarFrase(original);
       paginaActual();
       let frase=await porFrases(limpiarFrase(ingles),t=>traducir('opus-mt-en-es',t));
+      frase=aMexicano(frase);
       if(window.Nexo)frase=await Nexo.traducir(idioma,original,frase);
       paginaActual();
       await document.fonts.load('bold 30px "Comic Neue"');

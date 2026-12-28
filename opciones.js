@@ -120,3 +120,44 @@
   document.getElementById('nolvidar').onclick=()=>{if(confirm('¿Borrar todo lo que Nexo recuerda?'))hacer('olvidar')};
   document.getElementById('ncerrar').onclick=()=>panel.hidden=true;
 })();
+
+(()=>{
+  const original=window.traducirZona;
+  if(!original)return;
+  const caja=document.createElement('div');caja.id='vivo';caja.hidden=true;
+  caja.innerHTML='<div><b id="vtitulo"></b><canvas id="vlienzo"></canvas><p id="vestado" role="status"></p><button type="button" id="vcerrar">Ocultar</button></div>';
+  document.body.append(caja);
+  const lienzo=caja.querySelector('canvas'),g=lienzo.getContext('2d');
+  const antes=document.createElement('canvas');
+  let cuadro=0,reloj=0,oculto='';
+  caja.querySelector('#vcerrar').onclick=()=>{oculto=name;caja.hidden=true};
+  function pintar(z,t,fundido){
+    const k=lienzo.width/c.width;
+    g.globalAlpha=1;g.drawImage(c,0,0,lienzo.width,lienzo.height);
+    if(fundido!==undefined){g.globalAlpha=1-fundido;g.drawImage(antes,0,0);g.globalAlpha=1}
+    const x0=Math.min(z.x,z.x+z.w)*k,y0=Math.min(z.y,z.y+z.h)*k,w=Math.abs(z.w)*k,h=Math.abs(z.h)*k;
+    g.strokeStyle=fundido===undefined?'#57e6ff':'#2ee59d';g.lineWidth=3;g.strokeRect(x0,y0,w,h);
+    if(fundido===undefined){g.fillStyle='#57e6ff88';g.fillRect(x0,y0+(t/900%1)*h,w,4)}
+  }
+  window.traducirZona=async z=>{
+    if(location.hash!=='#auto'||oculto===name)return original(z);
+    clearTimeout(reloj);cancelAnimationFrame(cuadro);
+    caja.hidden=false;
+    lienzo.width=Math.min(640,c.width);lienzo.height=Math.round(lienzo.width*c.height/c.width);
+    antes.width=lienzo.width;antes.height=lienzo.height;antes.getContext('2d').drawImage(c,0,0,antes.width,antes.height);
+    $('vtitulo').textContent=name;$('vestado').textContent='🔍 Leyendo y traduciendo…';
+    const animar=t=>{pintar(z,t);cuadro=requestAnimationFrame(animar)};
+    cuadro=requestAnimationFrame(animar);
+    let listo=false;
+    try{listo=await original(z);return listo}
+    finally{
+      cancelAnimationFrame(cuadro);
+      $('vestado').textContent=listo?'✨ Limpiado y traducido':'⏭ Sin texto que traducir';
+      const inicio=performance.now();
+      const fundir=t=>{const a=Math.min(1,(t-inicio)/500);pintar(z,t,Math.max(0,a));if(a<1)cuadro=requestAnimationFrame(fundir)};
+      cuadro=requestAnimationFrame(fundir);
+      reloj=setTimeout(()=>caja.hidden=true,3000);
+    }
+  };
+  addEventListener('hashchange',()=>caja.hidden=true);
+})();

@@ -82,6 +82,9 @@
             [box.x0,box.y0,box.x1,box.y1].every(Number.isFinite)&&box.x1>box.x0&&box.y1>box.y0;
         });
         if(!words.length||!isRecognizableText(result.text,language))continue;
+        const letras=(String(result.text).match(/\p{L}/gu)||[]).length,visibles=String(result.text).replace(/\s/g,'').length;
+        const seguridad=words.reduce((s,w)=>s+(Number.isFinite(w.confidence)?w.confidence:100),0)/words.length;
+        if(letras<2||letras/visibles<.6||seguridad<45||(String(language).startsWith('eng')&&!/[aeiouy]/i.test(result.text)))continue;
         const bounds=boundsFromWords(words,width,height);
         confirmed.push({
           ...(candidate.source==="letras"?{x:Math.min(bounds.x,candidate.x),y:Math.min(bounds.y,candidate.y),
