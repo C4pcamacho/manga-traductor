@@ -1,0 +1,23 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src https:; base-uri 'none'; form-action 'none'">
+<title>Crear manga o manhwa</title><link rel="stylesheet" href="crear.css"></head><body>
+<a href="index.html">‹ Volver</a><h1>Crear manga o manhwa</h1>
+<div class="fila"><select id="formato"><option value="1200">Página manga</option><option value="2400">Tira manhwa</option></select>
+<button id="nueva">Nueva</button><label><input type="checkbox" id="bn"> Blanco y negro</label></div>
+<div class="fila" id="herr"><button data-h="lapiz" class="on">Lápiz</button><button data-h="pincel">Pincel</button><button data-h="borrar">Borrador</button><button data-h="vineta">Viñeta</button><button data-h="texto">Texto</button></div>
+<div class="fila"><input type="color" id="color" aria-label="Color" value="#111111"><label>Grosor <input type="range" id="grosor" min="1" max="60" value="5"></label><label>Opacidad <input type="range" id="opacidad" min="5" max="100" value="100"></label></div>
+<div class="fila"><select id="capa"><option value="1">Capa tinta</option><option value="0">Capa boceto</option></select><label><input type="checkbox" id="ver" checked> Ver boceto</label><button id="deshacer">Deshacer</button><button id="png">Guardar PNG</button></div>
+<label>Abrir un manga para editar sus textos <input type="file" id="abrir" accept="image/*"></label>
+<div class="fila"><textarea id="txt" placeholder="Escribe aquí y toca la página con la herramienta Texto. Toca un texto para editarlo o arrástralo."></textarea><label>Tamaño <input type="range" id="tam" min="14" max="90" value="30"></label><label><input type="checkbox" id="globo" checked> Globo</label><button id="quitar">Quitar texto</button></div>
+<canvas id="lienzo"></canvas>
+<details><summary>Crear con IA</summary>
+<textarea id="prompt" placeholder="Describe la historia, personajes, viñetas y estilo. Para corregir, escribe qué cambiar."></textarea>
+<div class="fila"><button id="generar">Generar</button><button id="corregir">Corregir la página actual</button></div></details>
+<details><summary>Ajustes de IA y traducción</summary>
+<p>Usa tu clave de Google AI Studio. Lo que generes o traduzcas se envía a Google y puede tener costo. La clave se guarda en este navegador.</p>
+<input type="password" id="clave" placeholder="Clave de Gemini">
+<label>Modelo de imagen <input id="mimagen"></label><label>Modelo de texto <input id="mtexto"></label>
+<label><input type="checkbox" id="trad"> Traducir con IA en la traducción automática</label></details>
+<p id="estado" role="status"></p>
+<script src="ia.js"></script><script src="crear.js"></script></body></html>

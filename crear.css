@@ -1,0 +1,5 @@
+body{background:#0c0b14;color:#fff;font:15px system-ui,sans-serif;margin:0 auto;max-width:820px;padding:12px}
+a{color:#6ee7f0}.fila{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+button,select,input,textarea{font:inherit;border-radius:8px;padding:8px;border:1px solid #555;background:#1c1a2b;color:#fff}
+button.on{background:#ff4d5e}textarea,#clave{width:100%;box-sizing:border-box}
+canvas{width:100%;touch-action:none;background:#fff}details{margin:12px 0}

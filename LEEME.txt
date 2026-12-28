@@ -1,0 +1,23 @@
+# Actualización mínima: botón «Crear manga o manhwa» — C4pcamacho
+
+## Qué cambia
+- `index.html`: añade una opción independiente en la pantalla de inicio que abre `crear.html`.
+- `sw.js`: conserva el service worker original, cambia la versión de caché y añade los cuatro archivos nuevos a la precarga.
+- `crear.html`, `crear.css`, `crear.js`, `ia.js`: nueva herramienta independiente de creación.
+
+## Qué NO cambia
+No se reemplazan ni se editan `app.js`, `auto.js`, `local.js`, `manga-engine.js`, `editor.js`, `editor.css`, `pdf-export.js` ni el resto del motor original de Manga Traductor.
+
+## Instalación desde el teléfono
+1. Descomprime este ZIP.
+2. En GitHub, abre el repositorio `C4pcamacho/manga-traductor`.
+3. Reemplaza `index.html` y `sw.js` por los de este ZIP.
+4. Sube también `crear.html`, `crear.css`, `crear.js` e `ia.js` a la raíz del repositorio (al mismo nivel que `index.html`; no crees carpetas).
+5. Guarda/commitea los cambios.
+6. Abre la web y recarga. Si aparece la versión anterior, cierra la PWA y vuelve a abrirla o borra los datos/caché del sitio.
+
+## Nota sobre IA
+La herramienta de dibujo funciona localmente en el navegador. Las funciones de generación con Gemini son opcionales: requieren una clave propia y conexión a Internet. El prompt y la imagen que se envíe a Gemini se comparten con Google. Comprueba los nombres de modelos disponibles en tu cuenta antes de usarlos; los campos de modelo se pueden editar en «Ajustes de IA y traducción».
+
+## Precaución
+Haz una copia/commit del estado actual del repositorio antes de reemplazar archivos. Esta actualización está diseñada para mantener intacto el traductor y añadir una pantalla separada.
